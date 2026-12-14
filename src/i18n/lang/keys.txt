@@ -441,6 +441,7 @@ RAM
 Rain
 Ready to paste; each one is saved in your Screenshots folder too
 Really delete all notes?
+Really start again?
 Recent
 Recovery
 Reminder
@@ -475,6 +476,7 @@ Search the web for “{}”
 Second screen only
 Secured
 Set new password
+Set the file aside and start again
 Set up
 Setting up
 Settings
@@ -556,7 +558,7 @@ The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The notes couldn't be deleted.
 The notes file can't be read.
-The notes file can't be read. Deleting it starts again with a new password.
+The notes file can't be read. It is set aside, and you start again with a new password.
 The one playing
 The passwords don't match.
 The picture service didn't answer

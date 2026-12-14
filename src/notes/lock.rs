@@ -36,6 +36,9 @@ pub const UNREADABLE: &str = k!("The notes file can't be read.");
 /// What the tab shows.
 #[derive(PartialEq)]
 pub enum Screen {
+    /// Not read since the tab was last closed (or made): nothing is shown
+    /// and nothing can be done until it is.
+    Unread,
     /// No password yet: one is chosen.
     New,
     /// The reset codes, once, right after they were made.
@@ -206,6 +209,9 @@ pub struct Lock {
     /// Where a wrong answer goes back to.
     from: Screen,
     pub locked: Option<Locked>,
+    /// The file is there but can't be read or understood. It is never
+    /// written; starting again only sets it aside.
+    pub unreadable: bool,
     pub key: Option<Key>,
     pub tries: Tries,
     /// Raised by every try and every closing: older answers are dropped.
@@ -226,9 +232,10 @@ impl Lock {
             fields[s as usize].masked = true;
         }
         Lock {
-            screen: Screen::Locked,
+            screen: Screen::Unread,
             from: Screen::Locked,
             locked: None,
+            unreadable: false,
             key: None,
             tries: Tries::default(),
             ticket: 0,
@@ -323,7 +330,8 @@ impl Lock {
         self.clear_fields();
         self.key = None;
         self.locked = None;
-        self.screen = Screen::Locked;
+        self.unreadable = false;
+        self.screen = Screen::Unread;
         self.from = Screen::Locked;
         self.said = None;
         self.copied = false;
@@ -343,6 +351,11 @@ impl Lock {
         }
         self.wipe_armed = Some(tick_ms());
         false
+    }
+
+    /// Starting again is offered: no code is left, or the file can't be read.
+    pub fn can_wipe(&self) -> bool {
+        self.screen == Screen::Reset && (self.unreadable || self.locked.as_ref().is_some_and(|l| vault::codes_left(l) == 0))
     }
 
     pub fn wipe_armed(&self) -> bool {
@@ -425,15 +438,18 @@ impl Lock {
             Screen::Reset if self.codes_left() > 0 => {
                 (tr("Reset the password"), trf("Type a reset code and a new password. {} codes are left after this.", &[&(self.codes_left() - 1)]))
             }
-            Screen::Reset if self.locked.is_none() => (tr("Start again"), tr("The notes file can't be read. Deleting it starts again with a new password.").into()),
+            Screen::Reset if self.unreadable => (tr("Start again"), tr("The notes file can't be read. It is set aside, and you start again with a new password.").into()),
             Screen::Reset => (tr("No reset codes left"), tr("Without the password, the notes can't be opened again.").into()),
             Screen::Change => (tr("Password and codes"), tr("Type your password to change it, or to make new reset codes in place of the old ones.").into()),
-            Screen::Locked | Screen::Open | Screen::Working => (tr("Notes are locked"), tr("Type your password to open them.").into()),
+            Screen::Locked | Screen::Open | Screen::Working | Screen::Unread => (tr("Notes are locked"), tr("Type your password to open them.").into()),
         }
     }
 
     /// The lock screen in `area`.
     pub fn draw(&mut self, p: &mut Painter, area: RectF, now: i64, hits: &mut Vec<HitRegion>) {
+        if self.screen == Screen::Unread {
+            return;
+        }
         let theme = p.theme.clone();
         self.wipe_armed = self.wipe_armed.filter(|t| clear_confirmed(Some(*t), tick_ms()));
         let left = RectF { w: LEFT_W, ..area };
@@ -446,12 +462,12 @@ impl Lock {
         let mut y = left.y + 32.0;
         y += paragraph(p, title, left.x, y, left.w, &TextStyle { size: 14.0, weight: 600, color: theme.text, ..TextStyle::default() }) + 4.0;
         y += paragraph(p, &about, left.x, y, left.w, &TextStyle { size: 11.5, color: theme.subtext, ..TextStyle::default() }) + 8.0;
-        let broken = (self.screen == Screen::Locked && self.locked.is_none()).then_some(UNREADABLE);
+        let broken = (self.screen == Screen::Locked && self.unreadable).then_some(UNREADABLE);
         if let Some(line) = self.wait_line(now).or_else(|| self.said.or(broken).map(|s| tr(s).to_string())) {
             paragraph(p, &line, left.x, y, left.w, &TextStyle { size: 11.5, weight: 600, color: DANGER, ..TextStyle::default() });
         }
         let link = match self.screen {
-            Screen::Locked => Some((tr("Forgot password?"), NoteAction::Forgot)),
+            Screen::Locked if self.locked.is_some() || self.unreadable => Some((tr("Forgot password?"), NoteAction::Forgot)),
             Screen::Reset | Screen::Change => Some((tr("Back"), NoteAction::Back)),
             _ => None,
         };
@@ -490,12 +506,17 @@ impl Lock {
                     f.draw(p, RectF { x: r.x + 12.0, w: r.w - 24.0, ..r }, tr(hint(*s, &self.screen)), 12.5);
                     hits.push(HitRegion { rect: r, action: Action::Note(NoteAction::Focus(*s)), drag: false });
                 }
-                let wipe = if self.wipe_armed.is_some() { tr("Really delete all notes?") } else { tr("Delete all notes and start again") };
+                let wipe = match (self.unreadable, self.wipe_armed.is_some()) {
+                    (true, false) => tr("Set the file aside and start again"),
+                    (true, true) => tr("Really start again?"),
+                    (false, false) => tr("Delete all notes and start again"),
+                    (false, true) => tr("Really delete all notes?"),
+                };
                 let those: &[(&str, NoteAction, Look)] = match self.screen {
                     Screen::New => &[(tr("Lock notes"), NoteAction::Submit, Look::Main)],
                     Screen::Locked if self.locked.is_some() => &[(tr("Open"), NoteAction::Submit, Look::Main)],
                     Screen::Reset if self.codes_left() > 0 => &[(tr("Set new password"), NoteAction::Submit, Look::Main)],
-                    Screen::Reset => &[(wipe, NoteAction::WipeAll, Look::Danger)],
+                    Screen::Reset if self.can_wipe() => &[(wipe, NoteAction::WipeAll, Look::Danger)],
                     Screen::Change => &[(tr("New reset codes"), NoteAction::NewCodes, Look::Plain), (tr("Change password"), NoteAction::Submit, Look::Main)],
                     _ => &[],
                 };

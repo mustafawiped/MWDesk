@@ -83,6 +83,16 @@ fn faint(c: Rgba, a: u8) -> Rgba {
     Rgba(c.0, c.1, c.2, a)
 }
 
+/// A free name beside `file` for setting it aside: "notes.bad", then
+/// "notes-1.bad" and so on, so an older one is never written over.
+fn set_aside(file: &std::path::Path) -> PathBuf {
+    let stem = file.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    (0..)
+        .map(|i| file.with_file_name(if i == 0 { format!("{stem}.bad") } else { format!("{stem}-{i}.bad") }))
+        .find(|p| !p.exists())
+        .unwrap_or_else(|| file.with_extension("bad"))
+}
+
 /// Runs the slow part of a try on its own thread.
 fn spawn(job: Job, tx: &EventSender) {
     let tx = tx.clone();
@@ -111,6 +121,7 @@ impl NotesPanel {
     pub(super) fn open_file(&mut self, file: PathBuf) {
         self.lock.tries = tries::load(&tries_file(&file));
         self.lock.locked = None;
+        self.lock.unreadable = false;
         self.lock.said = None;
         self.notes.clear();
         self.lock.screen = match kept::read(&file) {
@@ -126,12 +137,14 @@ impl NotesPanel {
                 }
                 Err(e) => {
                     log::debug(&format!("the notes can't be understood: {e}"));
+                    self.lock.unreadable = true;
                     self.lock.said = Some(UNREADABLE);
                     Screen::Locked
                 }
             },
             Err(e) => {
                 log::debug(&format!("reading the notes failed: {e}"));
+                self.lock.unreadable = true;
                 self.lock.said = Some(UNREADABLE);
                 Screen::Locked
             }
@@ -232,6 +245,9 @@ impl NotesPanel {
 
     /// What a click does on any of the screens; a try to run, if any.
     pub(super) fn act(&mut self, a: &NoteAction, hwnd: HWND, now: i64) -> Option<Job> {
+        if self.lock.screen == Screen::Unread {
+            return None;
+        }
         let open = self.lock.screen == Screen::Open;
         if open {
             self.written();
@@ -245,7 +261,7 @@ impl NotesPanel {
             NoteAction::Delete if open => self.delete(),
             NoteAction::Submit => return self.lock.request(now, &self.notes, false),
             NoteAction::NewCodes if self.lock.screen == Screen::Change => return self.lock.request(now, &self.notes, true),
-            NoteAction::Forgot if self.lock.screen == Screen::Locked => self.show(Screen::Reset, hwnd),
+            NoteAction::Forgot if self.lock.screen == Screen::Locked && (self.lock.locked.is_some() || self.lock.unreadable) => self.show(Screen::Reset, hwnd),
             NoteAction::Back if self.lock.screen == Screen::Reset => self.show(Screen::Locked, hwnd),
             NoteAction::Back if self.lock.screen == Screen::Change => self.show(Screen::Open, hwnd),
             NoteAction::ChangePassword if open => {
@@ -261,7 +277,7 @@ impl NotesPanel {
                 }
             }
             NoteAction::CodesKept if matches!(self.lock.screen, Screen::Codes(_)) => self.lock.show(Screen::Open),
-            NoteAction::WipeAll if self.lock.screen == Screen::Reset && self.lock.codes_left() == 0 => self.wipe_all(),
+            NoteAction::WipeAll if self.lock.can_wipe() => self.wipe_all(),
             NoteAction::Focus(s) => self.lock.focus(*s, hwnd),
             _ => {}
         }
@@ -276,19 +292,23 @@ impl NotesPanel {
         }
     }
 
-    /// Both password and codes are lost: the notes go, and a new start.
+    /// A new start. Without a code left, the notes are deleted: nothing can
+    /// open them. A file that can't be read may only be held by another
+    /// program or account for now, so it is set aside like `kept` does.
     fn wipe_all(&mut self) {
         if !self.lock.wipe_confirmed() {
             return;
         }
         let Some(file) = self.file.clone() else { return };
-        if let Err(e) = std::fs::remove_file(&file).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) }) {
-            log::debug(&format!("deleting the notes failed: {e}"));
+        let gone = if self.lock.unreadable { std::fs::rename(&file, set_aside(&file)) } else { std::fs::remove_file(&file) };
+        if let Err(e) = gone.or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) }) {
+            log::debug(&format!("starting the notes again failed: {e}"));
             self.lock.said = Some(k!("The notes couldn't be deleted."));
             return;
         }
         self.lock.tries.passed();
         self.save_tries();
+        self.lock.unreadable = false;
         self.lock.locked = None;
         self.notes.clear();
         self.lock.show(Screen::New);
@@ -452,6 +472,10 @@ impl Panel for NotesPanel {
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        // Shown without on_open (the tabs were arranged anew while open).
+        if self.lock.screen == Screen::Unread {
+            self.open_file(self.file.clone().unwrap_or_else(|| data_dir().join("notes.json")));
+        }
         if self.lock.screen != Screen::Open {
             self.lock.draw(p, area, now_unix_ms(), hits);
             return;
@@ -654,7 +678,8 @@ mod tests {
         let mut n = panel("notes-close");
         write(&mut n, "Milk");
         n.close();
-        assert!(n.lock.screen == Screen::Locked);
+        // Locked, and read again (as locked) at the next opening.
+        assert!(n.lock.screen == Screen::Unread);
         assert!(n.lock.key.is_none() && n.notes.is_empty() && n.text.text().is_empty());
         tidy(&kept::test_file("notes-close"));
     }
@@ -764,7 +789,7 @@ mod tests {
         let job = n.lock.request(now_unix_ms(), &n.notes, false).unwrap();
         n.close();
         assert!(!n.answered(job.run(), now_unix_ms()));
-        assert!(n.lock.screen == Screen::Locked && n.lock.key.is_none());
+        assert!(n.lock.screen == Screen::Unread && n.lock.key.is_none());
         tidy(&file);
     }
 
@@ -780,6 +805,64 @@ mod tests {
         assert!(n.lock.request(now_unix_ms(), &n.notes, false).is_none());
         assert_eq!(n.lock.said, Some("Choose a password."));
         assert!(!kept::test_file("notes-differ").exists());
+    }
+
+    /// Locked with "pw", every code used up.
+    fn no_codes_left() -> vault::Locked {
+        let (mut l, _, codes) = vault::create("pw", &[Note { text: "n".into(), at_ms: 1 }], CHEAP).unwrap();
+        for c in &codes {
+            let (key, used) = vault::unlock_with_code(&l, c).unwrap();
+            vault::reset(&mut l, &key, used, "pw").unwrap();
+        }
+        assert_eq!(vault::codes_left(&l), 0);
+        l
+    }
+
+    fn start_again(n: &mut NotesPanel) {
+        let now = now_unix_ms();
+        n.act(&NoteAction::Forgot, HWND::default(), now);
+        assert!(n.lock.screen == Screen::Reset && n.lock.can_wipe());
+        n.act(&NoteAction::WipeAll, HWND::default(), now);
+        assert!(n.lock.screen == Screen::Reset, "the first click only asks");
+        n.act(&NoteAction::WipeAll, HWND::default(), now);
+        assert!(n.lock.screen == Screen::New);
+    }
+
+    #[test]
+    fn a_wiped_unreadable_file_is_set_aside_not_deleted() {
+        let file = kept::test_file("notes-aside");
+        let older = file.with_extension("bad");
+        let aside = file.with_file_name(format!("{}-1.bad", file.file_stem().unwrap().to_string_lossy()));
+        std::fs::write(&older, "older").unwrap();
+        std::fs::write(&file, "{\"version\":1, garbage").unwrap();
+        let mut n = fresh("notes-aside");
+        start_again(&mut n);
+        assert!(!file.exists());
+        assert_eq!(std::fs::read_to_string(&older).unwrap(), "older", "an older one is kept");
+        assert_eq!(std::fs::read_to_string(&aside).unwrap(), "{\"version\":1, garbage");
+        for f in [&older, &aside] {
+            std::fs::remove_file(f).unwrap();
+        }
+        tidy(&file);
+    }
+
+    #[test]
+    fn with_no_code_left_starting_again_deletes_the_notes() {
+        let file = kept::test_file("notes-none-left");
+        kept::write(&file, serde_json::to_vec(&no_codes_left()).unwrap()).unwrap();
+        let mut n = fresh("notes-none-left");
+        start_again(&mut n);
+        assert!(!file.exists() && !file.with_extension("bad").exists());
+        tidy(&file);
+    }
+
+    #[test]
+    fn a_tab_never_read_offers_nothing() {
+        let mut n = NotesPanel::new();
+        assert!(n.lock.screen == Screen::Unread && !n.lock.can_wipe());
+        assert!(n.act(&NoteAction::Forgot, HWND::default(), now_unix_ms()).is_none());
+        assert!(n.lock.screen == Screen::Unread);
+        assert_eq!(n.lock.said, None);
     }
 
     #[test]
@@ -888,11 +971,16 @@ mod tests {
         *n.lock.field_mut(Slot::Code) = typed(Slot::Code, "abcd efgh jkmn pqrs");
         n.lock.said = Some("That code doesn't work.");
         shot("tab-notes-reset", &mut n);
-        n.lock.locked = None;
+        n.lock.locked = Some(no_codes_left());
         n.lock.show(Screen::Reset);
         shot("tab-notes-none-left", &mut n);
+        n.lock.locked = None;
+        n.lock.unreadable = true;
         n.lock.show(Screen::Locked);
         shot("tab-notes-unreadable", &mut n);
+        n.lock.show(Screen::Reset);
+        shot("tab-notes-start-again", &mut n);
+        n.lock.unreadable = false;
         n.lock.show(Screen::New);
         *n.lock.field_mut(Slot::Pw) = typed(Slot::Pw, "a long password of many words");
         n.lock.said = Some("The passwords don't match.");
