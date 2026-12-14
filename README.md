@@ -96,6 +96,8 @@ Settings. Every tab can be switched on or off there.
 | **Screen time**: how long you used each app, today and in the last 7 days.<br>![Screen time](docs/pictures/screentime.png) | **Clipboard**: what you copied, to paste, pin, search or drag out.<br>![Clipboard](docs/pictures/clipboard.png) |
 | **Notifications**: the same ones as in Windows' notification centre.<br>![Notifications](docs/pictures/notifications.png) | **Quick Controls**: volume, brightness, Wi-Fi, Bluetooth, night light and more.<br>![Quick Controls](docs/pictures/controls.png) |
 
+**Quick launch**: your own apps, started as the apps installed on your PC, not in the browser. See [Quick launch](#quick-launch).
+
 **Todo**: tasks to tick off. Write "pay rent friday" and it gets that day; overdue ones turn red, and done ones fold away under "3 done".
 
 **Popups**: volume, brightness, microphone, Caps Lock, Bluetooth devices,
@@ -181,6 +183,25 @@ A click on a tile switches it. The **›** opens a page inside the island: Wi-Fi
 networks, Bluetooth devices, accessibility, projecting and casting. Scroll over
 the tiles for the second page. What your PC doesn't have, such as Wi-Fi on a
 desktop with a cable, is grey and comes last.
+
+### Quick launch
+
+Up to 21 apps, a click away. Each is found by the name Start shows for it. One
+that isn't found stays grey with "Not on this PC". Then write where it is:
+
+```toml
+[launch]
+apps = [
+    "Claude",
+    "Visual Studio Code",
+    { name = "TairaDPI", target = 'C:\Apps\TairaDPI\TairaDPI.exe' },
+    { name = "WhatsApp", target = 'shell:AppsFolder\5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App' },
+]
+```
+
+A target is a program (`.exe`), a shortcut (`.lnk`) or a Start app
+(`shell:AppsFolder\…`). The apps are looked for each time the tab opens, and
+never in between.
 
 ## The dock
 

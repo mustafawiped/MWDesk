@@ -705,3 +705,6 @@ Start on the dock	在程序坞上显示“开始”
 Off: the Windows key still opens Start	关闭：仍可用 Windows 键打开“开始”
 Todo	待办
 {} done	已完成 {} 项
+Quick launch	快速启动
+Not on this PC	此电脑上没有
+Its apps are listed in config.toml, under [launch]	应用列在 config.toml 的 [launch] 下

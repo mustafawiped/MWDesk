@@ -705,3 +705,6 @@ Start on the dock	Start trên dock
 Off: the Windows key still opens Start	Tắt: phím Windows vẫn mở Start
 Todo	Việc cần làm
 {} done	Đã xong {}
+Quick launch	Khởi chạy nhanh
+Not on this PC	Không có trên PC này
+Its apps are listed in config.toml, under [launch]	Các ứng dụng được liệt kê trong config.toml, mục [launch]

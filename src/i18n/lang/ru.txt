@@ -705,3 +705,6 @@ Start on the dock	«Пуск» на доке
 Off: the Windows key still opens Start	Выкл.: клавиша Windows по-прежнему открывает «Пуск»
 Todo	Задачи
 {} done	Выполнено: {}
+Quick launch	Быстрый запуск
+Not on this PC	Нет на этом ПК
+Its apps are listed in config.toml, under [launch]	Приложения перечислены в config.toml, в разделе [launch]

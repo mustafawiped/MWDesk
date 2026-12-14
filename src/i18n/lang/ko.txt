@@ -705,3 +705,6 @@ Start on the dock	독에 시작 단추
 Off: the Windows key still opens Start	끄기: Windows 키로 계속 시작을 열 수 있습니다
 Todo	할 일
 {} done	완료 {}개
+Quick launch	빠른 실행
+Not on this PC	이 PC에 없음
+Its apps are listed in config.toml, under [launch]	앱 목록은 config.toml의 [launch]에 있습니다

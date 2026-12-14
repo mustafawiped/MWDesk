@@ -705,3 +705,6 @@ Start on the dock	Dock'ta Başlat
 Off: the Windows key still opens Start	Kapalı: Windows tuşu Başlat'ı yine açar
 Todo	Yapılacaklar
 {} done	{} tamamlandı
+Quick launch	Hızlı erişim
+Not on this PC	Bu bilgisayarda yok
+Its apps are listed in config.toml, under [launch]	Uygulamaları config.toml dosyasında, [launch] altında

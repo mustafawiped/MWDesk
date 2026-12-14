@@ -219,6 +219,7 @@ It is in {}
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
 Items to keep
+Its apps are listed in config.toml, under [launch]
 Its level; a click opens the volume, the wheel over it turns it
 Its settings and history are gone too.
 Its settings are kept for the next time.
@@ -324,6 +325,7 @@ Not connected
 Not converted
 Not converted: {}
 Not converted: {} and {} more
+Not on this PC
 Not read yet
 Not set up
 Not supported on this Windows build
@@ -413,6 +415,7 @@ Project page
 Push the pointer against the edge to bring the dock back
 Quick
 Quick Controls
+Quick launch
 Quick settings
 Quick settings button
 Quit

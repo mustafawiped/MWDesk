@@ -705,3 +705,6 @@ Start on the dock	ドックにスタート
 Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
 Todo	ToDo
 {} done	完了 {} 件
+Quick launch	クイック起動
+Not on this PC	この PC にありません
+Its apps are listed in config.toml, under [launch]	アプリは config.toml の [launch] に書かれています

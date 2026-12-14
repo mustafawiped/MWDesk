@@ -93,6 +93,8 @@ pub enum AppEvent {
     OpenControls,
     /// Found by the Search tab's background threads.
     Search(crate::search::News),
+    /// The Quick launch tab's apps, looked up on this PC.
+    Launch(Vec<crate::launch::Tile>),
     /// A file was loaded for the preview.
     Preview(crate::preview::News),
     /// For the Tools tab.

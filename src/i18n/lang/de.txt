@@ -705,3 +705,6 @@ Start on the dock	Start auf dem Dock
 Off: the Windows key still opens Start	Aus: Die Windows-Taste öffnet Start weiterhin
 Todo	Aufgaben
 {} done	{} erledigt
+Quick launch	Schnellstart
+Not on this PC	Nicht auf diesem PC
+Its apps are listed in config.toml, under [launch]	Die Apps stehen in config.toml unter [launch]

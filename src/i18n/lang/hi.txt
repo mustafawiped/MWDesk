@@ -705,3 +705,6 @@ Start on the dock	डॉक पर Start
 Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
 Todo	कार्य सूची
 {} done	{} पूरे
+Quick launch	त्वरित लॉन्च
+Not on this PC	इस पीसी पर नहीं
+Its apps are listed in config.toml, under [launch]	इसके ऐप config.toml में [launch] के नीचे हैं

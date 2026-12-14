@@ -705,3 +705,6 @@ Start on the dock	Iniciar no dock
 Off: the Windows key still opens Start	Desligado: a tecla Windows continua abrindo o Iniciar
 Todo	Tarefas
 {} done	{} concluídas
+Quick launch	Inicialização rápida
+Not on this PC	Não está neste PC
+Its apps are listed in config.toml, under [launch]	Os apps ficam no config.toml, em [launch]

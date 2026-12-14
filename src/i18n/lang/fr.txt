@@ -705,3 +705,6 @@ Start on the dock	Démarrer sur le dock
 Off: the Windows key still opens Start	Désactivé : la touche Windows ouvre toujours Démarrer
 Todo	Tâches
 {} done	{} terminées
+Quick launch	Lancement rapide
+Not on this PC	Absente de ce PC
+Its apps are listed in config.toml, under [launch]	Ses applis sont listées dans config.toml, sous [launch]
