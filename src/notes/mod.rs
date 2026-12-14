@@ -2,6 +2,7 @@
 //! encrypted when they have a password (`vault`).
 
 pub mod panel;
+pub mod tries;
 pub mod vault;
 
 use serde::{Deserialize, Serialize};
