@@ -707,18 +707,18 @@ Todo	Yapılacaklar
 {} done	{} tamamlandı
 Back	Geri
 Change password	Parolayı değiştir
-Choose a password.	Bir parola seç.
-Choose a password. Notes asks for it every time it opens.	Bir parola seç. Notlar, her açılışta bunu ister.
+Choose a password.	Bir parola seçin.
+Choose a password. Notes asks for it every time it opens.	Bir parola seçin. Notlar, her açılışta bunu ister.
 Copied	Kopyalandı
 Current password	Mevcut parola
 Delete all notes and start again	Tüm notları sil ve baştan başla
-Each one opens your notes once if you forget the password. They are shown only now.	Her biri, parolanı unutursan notlarını bir kez açar. Yalnızca şimdi gösterilir.
-Forgot password?	Parolayı mı unuttun?
+Each one opens your notes once if you forget the password. They are shown only now.	Her biri, parolanızı unutursanız notlarınızı bir kez açar. Yalnızca şimdi gösterilir.
+Forgot password?	Parolayı mı unuttunuz?
 I've kept them	Sakladım
 Just a moment…	Bir saniye…
 Keep these reset codes	Bu sıfırlama kodlarını sakla
 Lock notes	Notları kilitle
-Lock your notes	Notlarını kilitle
+Lock your notes	Notlarınızı kilitleyin
 New password	Yeni parola
 New password again	Yeni parola (tekrar)
 New reset codes	Yeni sıfırlama kodları
@@ -734,15 +734,15 @@ Set new password	Yeni parolayı ayarla
 Set the file aside and start again	Dosyayı kenara koy ve baştan başla
 Start again	Baştan başla
 That code doesn't work.	Bu kod çalışmıyor.
-That didn't work. Try again.	Olmadı. Tekrar dene.
+That didn't work. Try again.	Olmadı. Tekrar deneyin.
 The notes couldn't be deleted.	Notlar silinemedi.
 The notes file can't be read.	Not dosyası okunamıyor.
-The notes file can't be read. It is set aside, and you start again with a new password.	Not dosyası okunamıyor. Kenara konuldu; yeni bir parolayla baştan başlarsın.
+The notes file can't be read. It is set aside, and you start again with a new password.	Not dosyası okunamıyor. Kenara alındı; yeni bir parolayla baştan başlayacaksınız.
 The passwords don't match.	Parolalar eşleşmiyor.
-Try again in {}	{} sonra tekrar dene
-Type a reset code and a new password. {} codes are left after this.	Bir sıfırlama kodu ve yeni bir parola yaz. Bundan sonra {} kod kalır.
-Type your password to change it, or to make new reset codes in place of the old ones.	Değiştirmek veya eski kodların yerine yeni sıfırlama kodları oluşturmak için parolanı yaz.
-Type your password to open them.	Notları açmak için parolanı yaz.
+Try again in {}	{} sonra tekrar deneyin
+Type a reset code and a new password. {} codes are left after this.	Bir sıfırlama kodu ve yeni bir parola yazın. Bundan sonra {} kod kalacak.
+Type your password to change it, or to make new reset codes in place of the old ones.	Değiştirmek veya eski kodların yerine yeni sıfırlama kodları oluşturmak için parolanızı yazın.
+Type your password to open them.	Notları açmak için parolanızı yazın.
 Without the password, the notes can't be opened again.	Parola olmadan notlar bir daha açılamaz.
 Wrong password.	Yanlış parola.
 {}s	{}sn

@@ -76,15 +76,15 @@ comments and order stay.
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
 | `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
-
-The Notes tab keeps `data\notes.json` encrypted behind a password of the
-user's own (`notes/vault.rs`), with 8 one-time reset codes (`notes/lock.rs`).
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
 | `settings/` | the Settings window |
 | `setup/`, `update/` | installing, package identity, removing; updates |
 | `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
+
+The Notes tab keeps `data\notes.json` encrypted behind a password of the
+user's own (`notes/vault.rs`), with 8 one-time reset codes (`notes/lock.rs`).
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
 

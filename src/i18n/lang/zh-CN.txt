@@ -708,25 +708,25 @@ Todo	待办
 Back	返回
 Change password	更改密码
 Choose a password.	请设置密码。
-Choose a password. Notes asks for it every time it opens.	请设置密码。每次打开便笺都会要求输入。
+Choose a password. Notes asks for it every time it opens.	请设置密码。每次打开笔记都会要求输入。
 Copied	已复制
 Current password	当前密码
-Delete all notes and start again	删除所有便笺并重新开始
-Each one opens your notes once if you forget the password. They are shown only now.	忘记密码时,每个代码可打开一次便笺。代码只在此刻显示。
+Delete all notes and start again	删除所有笔记并重新开始
+Each one opens your notes once if you forget the password. They are shown only now.	忘记密码时,每个代码可打开一次笔记。代码只在此刻显示。
 Forgot password?	忘记密码?
 I've kept them	我已保存
 Just a moment…	请稍候…
 Keep these reset codes	请保存这些重置代码
-Lock notes	锁定便笺
-Lock your notes	锁定你的便笺
+Lock notes	锁定笔记
+Lock your notes	锁定你的笔记
 New password	新密码
 New password again	再次输入新密码
 New reset codes	新的重置代码
 No reset codes left	重置代码已用完
-Notes are locked	便笺已锁定
+Notes are locked	笔记已锁定
 Password	密码
 Password and codes	密码和代码
-Really delete all notes?	确定要删除所有便笺吗?
+Really delete all notes?	确定要删除所有笔记吗?
 Really start again?	确定要重新开始吗?
 Reset code	重置代码
 Reset the password	重置密码
@@ -735,14 +735,14 @@ Set the file aside and start again	将文件搁置并重新开始
 Start again	重新开始
 That code doesn't work.	此代码无效。
 That didn't work. Try again.	没有成功,请重试。
-The notes couldn't be deleted.	无法删除便笺。
-The notes file can't be read.	无法读取便笺文件。
-The notes file can't be read. It is set aside, and you start again with a new password.	无法读取便笺文件。它会被搁置,你将用新密码重新开始。
+The notes couldn't be deleted.	无法删除笔记。
+The notes file can't be read.	无法读取笔记文件。
+The notes file can't be read. It is set aside, and you start again with a new password.	无法读取笔记文件。它会被搁置,你将用新密码重新开始。
 The passwords don't match.	两次输入的密码不一致。
 Try again in {}	请在 {} 后重试
 Type a reset code and a new password. {} codes are left after this.	请输入重置代码和新密码。之后还剩 {} 个代码。
 Type your password to change it, or to make new reset codes in place of the old ones.	输入密码以更改它,或生成新的重置代码来替换旧代码。
 Type your password to open them.	输入密码以打开。
-Without the password, the notes can't be opened again.	没有密码,便笺将无法再打开。
+Without the password, the notes can't be opened again.	没有密码,笔记将无法再打开。
 Wrong password.	密码错误。
 {}s	{} 秒
