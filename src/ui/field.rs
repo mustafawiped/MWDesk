@@ -1,6 +1,8 @@
 //! A one-line text field in the island: what is typed, and the keyboard,
 //! which it takes when clicked and hands back when done.
 
+use std::borrow::Cow;
+
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
 
@@ -74,13 +76,27 @@ pub struct Field {
     keys: Keyboard,
     /// Ctrl+A chose all of it: the next key replaces it (#39).
     selected: bool,
+    /// Shows a dot for each character, for passwords.
+    pub masked: bool,
 }
 
 impl Field {
     /// Being typed into, for a picture: without a window.
     #[cfg(test)]
     pub fn typed(text: &str) -> Field {
-        Field { text: text.into(), keys: Keyboard { active: true, ..Keyboard::default() }, selected: false }
+        Field { text: text.into(), keys: Keyboard { active: true, ..Keyboard::default() }, selected: false, masked: false }
+    }
+
+    /// Overwrites the text with zeros before dropping it, so a secret that
+    /// was typed doesn't linger in memory.
+    pub fn clear(&mut self) {
+        // Zero bytes are valid UTF-8, so the string stays valid throughout.
+        for b in unsafe { self.text.as_bytes_mut() } {
+            unsafe { std::ptr::write_volatile(b, 0) };
+        }
+        std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+        self.text.clear();
+        self.selected = false;
     }
 
     pub fn active(&self) -> bool {
@@ -125,7 +141,8 @@ impl Field {
     /// The text (or `hint` while empty and unused) in `r`, with a caret.
     pub fn draw(&self, p: &mut Painter, r: RectF, hint: &str, size: f32) {
         let hinting = self.text.is_empty() && !self.active();
-        let (text, color) = if hinting { (hint, p.theme.subtext) } else { (self.text.as_str(), p.theme.text) };
+        let masked = shown(&self.text, self.masked);
+        let (text, color) = if hinting { (hint, p.theme.subtext) } else { (masked.as_ref(), p.theme.text) };
         let st = TextStyle { size, color, ..TextStyle::default() };
         let tw = p.text_width(text, &st).ceil();
         // Too long while typing: its end shows, where the typing is.
@@ -153,7 +170,12 @@ impl Field {
     }
 }
 
-/// `text` after typing `c` (Backspace deletes, Esc clears; other control
+/// What is drawn for `text`: itself, or one dot per character when masked.
+fn shown(text: &str, masked: bool) -> Cow<'_, str> {
+    if masked { Cow::Owned("\u{2022}".repeat(text.chars().count())) } else { Cow::Borrowed(text) }
+}
+
+/// `text` after typing `c`(Backspace deletes, Esc clears; other control
 /// characters are ignored). At most `MAX_TEXT` characters.
 fn edited(text: &str, c: char) -> String {
     match c {
@@ -176,6 +198,20 @@ fn caret_x(field_x: f32, field_w: f32, text_w: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_masked_field_shows_dots_not_letters() {
+        assert_eq!(shown("abc", true), "•••");
+        assert_eq!(shown("abc", false), "abc");
+    }
+
+    #[test]
+    fn clearing_leaves_nothing() {
+        let mut f = Field::default();
+        "secret".chars().for_each(|c| f.type_char(c));
+        f.clear();
+        assert!(f.text.is_empty());
+    }
 
     #[test]
     fn caret_sits_after_the_text_and_never_past_the_field() {

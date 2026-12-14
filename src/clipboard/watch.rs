@@ -343,12 +343,36 @@ pub fn write(hwnd: HWND, p: Payload) -> Result<()> {
     res
 }
 
+/// Puts `text` on the clipboard marked private: our history and Windows'
+/// (and its cloud sync) leave it out. For reset codes and the like.
+pub fn write_private_text(hwnd: HWND, text: &str) -> Result<()> {
+    if !open(hwnd) {
+        return Err(windows::core::Error::from_thread());
+    }
+    let res = (|| unsafe {
+        EmptyClipboard()?;
+        let wide: Vec<u8> = text.encode_utf16().chain([0]).flat_map(|u| u.to_le_bytes()).collect();
+        set(CF_UNICODETEXT.0 as u32, &wide)?;
+        set(format(PRIVATE_FORMATS[0]), &[])?;
+        set(format("CanIncludeInClipboardHistory"), &0u32.to_le_bytes())
+    })();
+    unsafe {
+        let _ = CloseClipboard();
+    }
+    res
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn le32(b: &[u8], at: usize) -> u32 {
         u32::from_le_bytes(b[at..at + 4].try_into().unwrap())
+    }
+
+    #[test]
+    fn a_private_copy_is_skipped_by_our_history() {
+        assert_eq!(capture_decision(false, &PRIVATE_FORMATS.map(String::from), Some(0), false), None);
     }
 
     #[test]
