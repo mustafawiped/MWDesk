@@ -1,6 +1,8 @@
-//! The Notes tab: short notes, kept in `data\notes.json` by themselves.
+//! The Notes tab: short notes, kept in `data\notes.json` by themselves,
+//! encrypted when they have a password (`vault`).
 
 pub mod panel;
+pub mod vault;
 
 use serde::{Deserialize, Serialize};
 
