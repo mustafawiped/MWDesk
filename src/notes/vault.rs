@@ -258,16 +258,26 @@ pub fn create(password: &str, notes: &[Note], cost: Cost) -> Option<(Locked, Key
     Some((locked, master, shown))
 }
 
-fn read_notes(l: &Locked, key: &Key) -> Option<Vec<Note>> {
-    serde_json::from_slice(&open(key, &l.notes)?).ok()
+/// The notes, or `None` when they were changed or can't be understood: with
+/// a key that opened, that means a damaged file, not a wrong password.
+pub fn open_notes(l: &Locked, key: &Key) -> Option<Vec<Note>> {
+    let mut plain = open(key, &l.notes)?;
+    let notes = serde_json::from_slice(&plain).ok();
+    wipe(&mut plain);
+    notes
 }
 
-pub fn unlock(l: &Locked, password: &str) -> Option<(Key, Vec<Note>)> {
+/// The key, when `password` is the right one; the notes aren't looked at.
+pub fn unwrap_password(l: &Locked, password: &str) -> Option<Key> {
     if password.is_empty() {
         return None;
     }
-    let key = unwrap_key(&l.password, password.as_bytes(), l.cost_password)?;
-    let notes = read_notes(l, &key)?;
+    unwrap_key(&l.password, password.as_bytes(), l.cost_password)
+}
+
+pub fn unlock(l: &Locked, password: &str) -> Option<(Key, Vec<Note>)> {
+    let key = unwrap_password(l, password)?;
+    let notes = open_notes(l, &key)?;
     Some((key, notes))
 }
 
@@ -402,15 +412,39 @@ mod tests {
         assert_eq!(unlock(&l, "pw").unwrap().1, vec![note("one", 1)]);
     }
 
-    #[test]
-    fn a_tampered_file_opens_nothing() {
-        let (l, _, _) = create("pw", &[note("n", 1)], CHEAP).unwrap();
-        let mut json: serde_json::Value = serde_json::to_value(&l).unwrap();
+    /// `l` with one character of its sealed notes changed.
+    fn damaged(l: &Locked) -> Locked {
+        let mut json: serde_json::Value = serde_json::to_value(l).unwrap();
         let d = json["notes"]["data"].as_str().unwrap().to_string();
         let flipped = if d.starts_with('0') { format!("1{}", &d[1..]) } else { format!("0{}", &d[1..]) };
         json["notes"]["data"] = flipped.into();
-        let bad: Locked = serde_json::from_value(json).unwrap();
-        assert!(unlock(&bad, "pw").is_none());
+        serde_json::from_value(json).unwrap()
+    }
+
+    #[test]
+    fn a_tampered_file_opens_nothing() {
+        let (l, _, _) = create("pw", &[note("n", 1)], CHEAP).unwrap();
+        assert!(unlock(&damaged(&l), "pw").is_none());
+    }
+
+    #[test]
+    fn damaged_notes_still_tell_a_right_password_from_a_wrong_one() {
+        let (l, _, codes) = create("pw", &[note("n", 1)], CHEAP).unwrap();
+        let bad = damaged(&l);
+        let key = unwrap_password(&bad, "pw").unwrap();
+        assert!(open_notes(&bad, &key).is_none());
+        assert!(unwrap_password(&bad, "nope").is_none());
+        assert!(unwrap_password(&bad, "").is_none());
+        let (key, _) = unlock_with_code(&bad, &codes[0]).unwrap();
+        assert!(open_notes(&bad, &key).is_none());
+    }
+
+    #[test]
+    fn the_key_from_a_code_opens_the_notes() {
+        let notes = vec![note("n", 1)];
+        let (l, _, codes) = create("pw", &notes, CHEAP).unwrap();
+        let (key, _) = unlock_with_code(&l, &codes[5]).unwrap();
+        assert_eq!(open_notes(&l, &key).unwrap(), notes);
     }
 
     #[test]
