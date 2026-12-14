@@ -705,3 +705,44 @@ Start on the dock	독에 시작 단추
 Off: the Windows key still opens Start	끄기: Windows 키로 계속 시작을 열 수 있습니다
 Todo	할 일
 {} done	완료 {}개
+Back	뒤로
+Change password	암호 변경
+Choose a password.	암호를 정하세요.
+Choose a password. Notes asks for it every time it opens.	암호를 정하세요. 메모를 열 때마다 암호를 묻습니다.
+Copied	복사됨
+Current password	현재 암호
+Delete all notes and start again	모든 메모를 삭제하고 처음부터 시작
+Each one opens your notes once if you forget the password. They are shown only now.	암호를 잊었을 때 각 코드로 메모를 한 번 열 수 있습니다. 지금만 표시됩니다.
+Forgot password?	암호를 잊으셨나요?
+I've kept them	보관했어요
+Just a moment…	잠시만요…
+Keep these reset codes	이 재설정 코드를 보관하세요
+Lock notes	메모 잠그기
+Lock your notes	메모 잠그기
+New password	새 암호
+New password again	새 암호 다시 입력
+New reset codes	새 재설정 코드
+No reset codes left	남은 재설정 코드가 없습니다
+Notes are locked	메모가 잠겨 있습니다
+Password	암호
+Password and codes	암호와 코드
+Really delete all notes?	정말 모든 메모를 삭제할까요?
+Really start again?	정말 처음부터 시작할까요?
+Reset code	재설정 코드
+Reset the password	암호 재설정
+Set new password	새 암호 설정
+Set the file aside and start again	파일을 따로 보관하고 처음부터 시작
+Start again	처음부터 시작
+That code doesn't work.	이 코드는 사용할 수 없습니다.
+That didn't work. Try again.	실패했습니다. 다시 시도하세요.
+The notes couldn't be deleted.	메모를 삭제하지 못했습니다.
+The notes file can't be read.	메모 파일을 읽을 수 없습니다.
+The notes file can't be read. It is set aside, and you start again with a new password.	메모 파일을 읽을 수 없습니다. 파일은 따로 보관되고, 새 암호로 처음부터 시작합니다.
+The passwords don't match.	암호가 일치하지 않습니다.
+Try again in {}	{} 후에 다시 시도하세요
+Type a reset code and a new password. {} codes are left after this.	재설정 코드와 새 암호를 입력하세요. 이후 남는 코드는 {}개입니다.
+Type your password to change it, or to make new reset codes in place of the old ones.	암호를 변경하거나 기존 코드 대신 새 재설정 코드를 만들려면 암호를 입력하세요.
+Type your password to open them.	메모를 열려면 암호를 입력하세요.
+Without the password, the notes can't be opened again.	암호가 없으면 메모를 다시 열 수 없습니다.
+Wrong password.	암호가 틀렸습니다.
+{}s	{}초

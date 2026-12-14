@@ -705,3 +705,44 @@ Start on the dock	Start trên dock
 Off: the Windows key still opens Start	Tắt: phím Windows vẫn mở Start
 Todo	Việc cần làm
 {} done	Đã xong {}
+Back	Quay lại
+Change password	Đổi mật khẩu
+Choose a password.	Hãy chọn một mật khẩu.
+Choose a password. Notes asks for it every time it opens.	Hãy chọn một mật khẩu. Ghi chú sẽ hỏi mật khẩu mỗi lần mở.
+Copied	Đã sao chép
+Current password	Mật khẩu hiện tại
+Delete all notes and start again	Xóa tất cả ghi chú và bắt đầu lại
+Each one opens your notes once if you forget the password. They are shown only now.	Mỗi mã mở ghi chú của bạn một lần nếu bạn quên mật khẩu. Chúng chỉ hiện lúc này.
+Forgot password?	Quên mật khẩu?
+I've kept them	Tôi đã lưu
+Just a moment…	Chờ một chút…
+Keep these reset codes	Hãy giữ các mã đặt lại này
+Lock notes	Khóa ghi chú
+Lock your notes	Khóa ghi chú của bạn
+New password	Mật khẩu mới
+New password again	Nhập lại mật khẩu mới
+New reset codes	Mã đặt lại mới
+No reset codes left	Đã hết mã đặt lại
+Notes are locked	Ghi chú đã bị khóa
+Password	Mật khẩu
+Password and codes	Mật khẩu và mã
+Really delete all notes?	Thật sự xóa tất cả ghi chú?
+Really start again?	Thật sự bắt đầu lại?
+Reset code	Mã đặt lại
+Reset the password	Đặt lại mật khẩu
+Set new password	Đặt mật khẩu mới
+Set the file aside and start again	Để tệp sang một bên và bắt đầu lại
+Start again	Bắt đầu lại
+That code doesn't work.	Mã này không dùng được.
+That didn't work. Try again.	Không được. Hãy thử lại.
+The notes couldn't be deleted.	Không thể xóa ghi chú.
+The notes file can't be read.	Không đọc được tệp ghi chú.
+The notes file can't be read. It is set aside, and you start again with a new password.	Không đọc được tệp ghi chú. Tệp được để sang một bên và bạn bắt đầu lại với mật khẩu mới.
+The passwords don't match.	Mật khẩu không khớp.
+Try again in {}	Thử lại sau {}
+Type a reset code and a new password. {} codes are left after this.	Nhập mã đặt lại và mật khẩu mới. Sau đó còn lại {} mã.
+Type your password to change it, or to make new reset codes in place of the old ones.	Nhập mật khẩu của bạn để đổi mật khẩu, hoặc tạo mã đặt lại mới thay cho mã cũ.
+Type your password to open them.	Nhập mật khẩu của bạn để mở.
+Without the password, the notes can't be opened again.	Không có mật khẩu thì không thể mở lại ghi chú.
+Wrong password.	Sai mật khẩu.
+{}s	{}s

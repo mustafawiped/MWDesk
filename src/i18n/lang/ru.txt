@@ -705,3 +705,44 @@ Start on the dock	«Пуск» на доке
 Off: the Windows key still opens Start	Выкл.: клавиша Windows по-прежнему открывает «Пуск»
 Todo	Задачи
 {} done	Выполнено: {}
+Back	Назад
+Change password	Сменить пароль
+Choose a password.	Выберите пароль.
+Choose a password. Notes asks for it every time it opens.	Выберите пароль. Заметки будут спрашивать его при каждом открытии.
+Copied	Скопировано
+Current password	Текущий пароль
+Delete all notes and start again	Удалить все заметки и начать заново
+Each one opens your notes once if you forget the password. They are shown only now.	Каждый код один раз откроет заметки, если вы забудете пароль. Они показываются только сейчас.
+Forgot password?	Забыли пароль?
+I've kept them	Я сохранил(а)
+Just a moment…	Секунду…
+Keep these reset codes	Сохраните эти коды сброса
+Lock notes	Заблокировать заметки
+Lock your notes	Заблокируйте заметки
+New password	Новый пароль
+New password again	Новый пароль ещё раз
+New reset codes	Новые коды сброса
+No reset codes left	Кодов сброса не осталось
+Notes are locked	Заметки заблокированы
+Password	Пароль
+Password and codes	Пароль и коды
+Really delete all notes?	Точно удалить все заметки?
+Really start again?	Точно начать заново?
+Reset code	Код сброса
+Reset the password	Сбросить пароль
+Set new password	Задать новый пароль
+Set the file aside and start again	Отложить файл и начать заново
+Start again	Начать заново
+That code doesn't work.	Этот код не подходит.
+That didn't work. Try again.	Не получилось. Попробуйте ещё раз.
+The notes couldn't be deleted.	Не удалось удалить заметки.
+The notes file can't be read.	Не удаётся прочитать файл заметок.
+The notes file can't be read. It is set aside, and you start again with a new password.	Не удаётся прочитать файл заметок. Он отложен, а вы начнёте заново с новым паролем.
+The passwords don't match.	Пароли не совпадают.
+Try again in {}	Повторите через {}
+Type a reset code and a new password. {} codes are left after this.	Введите код сброса и новый пароль. После этого останется кодов: {}.
+Type your password to change it, or to make new reset codes in place of the old ones.	Введите пароль, чтобы сменить его или создать новые коды сброса вместо старых.
+Type your password to open them.	Введите пароль, чтобы открыть их.
+Without the password, the notes can't be opened again.	Без пароля заметки больше не открыть.
+Wrong password.	Неверный пароль.
+{}s	{} с
