@@ -109,6 +109,8 @@ pub enum AppEvent {
     Identity(crate::setup::identity::Outcome),
     /// An app added, changed or removed a tray icon.
     TrayChanged,
+    /// What a try at the notes' password found (only the Notes tab gets it).
+    Notes(Box<crate::notes::panel::Answer>),
 }
 
 /// Cloneable, thread-safe handle for sending events to the UI thread.

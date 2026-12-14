@@ -1,21 +1,28 @@
-//! The notes at the left, the open one at the right, ready to write in.
+//! The notes at the left, the open one at the right, ready to write in;
+//! behind a password (`lock`), asked for at every opening.
 
 use std::path::PathBuf;
 
+use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
 
-use super::{MOST, Note, tidied};
+use super::lock::{Job, Lock, Screen, Slot, UNREADABLE, tries_file};
+use super::vault::{self, Stored};
+use super::{MOST, Note, tidied, tries};
 use crate::clipboard::panel::{clear_confirmed, now_unix_ms, relative_time, tick_ms};
 use crate::config::{Rgba, data_dir};
-use crate::events::AppEvent;
+use crate::events::{AppEvent, EventSender};
 use crate::i18n::{tr, trf};
 use crate::kept;
 use crate::layout::RectF;
 use crate::log;
 use crate::panels::{Ctx, Panel, PanelId};
+use crate::ui::field::wipe;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 use crate::ui::textbox::TextBox;
+
+pub use super::lock::Answer;
 
 const LIST_W: f32 = 158.0;
 const GAP: f32 = 10.0;
@@ -32,6 +39,7 @@ const DANGER: Rgba = Rgba(0xFF, 0x6B, 0x62, 0xFF);
 
 const GLYPH_NEW: char = '\u{E710}';
 const GLYPH_DELETE: char = '\u{E74D}';
+const GLYPH_KEY: char = '\u{E8D7}';
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum NoteAction {
@@ -39,38 +47,251 @@ pub enum NoteAction {
     Open(usize),
     /// The open one; only the second click does it.
     Delete,
+    /// Try what was typed on a lock screen.
+    Submit,
+    Forgot,
+    Back,
+    CopyCodes,
+    CodesKept,
+    /// The key in the open tab: to change the password or the codes.
+    ChangePassword,
+    NewCodes,
+    /// When no reset code is left; only the second click does it.
+    WipeAll,
+    /// Type in this field.
+    Focus(Slot),
 }
 
-#[derive(Default)]
 pub struct NotesPanel {
-    notes: Vec<Note>,
+    pub(super) notes: Vec<Note>,
     open: usize,
-    text: TextBox,
+    pub(super) text: TextBox,
     /// Where they are kept, once read.
     file: Option<PathBuf>,
     /// Written in since it was saved.
-    dirty: bool,
+    pub(super) dirty: bool,
     saved_at: u64,
     delete_armed: Option<u64>,
     scroll: f32,
     /// The list as drawn last, to know what the wheel is over.
     list: RectF,
     over_list: bool,
+    pub(super) lock: Lock,
 }
 
 fn faint(c: Rgba, a: u8) -> Rgba {
     Rgba(c.0, c.1, c.2, a)
 }
 
+/// Runs the slow part of a try on its own thread.
+fn spawn(job: Job, tx: &EventSender) {
+    let tx = tx.clone();
+    crate::net::spawn("notes", move || tx.send(AppEvent::Notes(Box::new(job.run()))));
+}
+
 impl NotesPanel {
     pub fn new() -> Self {
-        Self::default()
+        NotesPanel {
+            notes: Vec::new(),
+            open: 0,
+            text: TextBox::default(),
+            file: None,
+            dirty: false,
+            saved_at: 0,
+            delete_armed: None,
+            scroll: 0.0,
+            list: RectF::default(),
+            over_list: false,
+            lock: Lock::new(),
+        }
     }
 
-    fn load(&mut self, file: PathBuf) {
-        self.notes = tidied(&kept::load::<Vec<Note>>(&file));
+    /// Reads `file` as it is now: locked, plain (no password yet), missing,
+    /// or damaged. A damaged one is left exactly as it is.
+    pub(super) fn open_file(&mut self, file: PathBuf) {
+        self.lock.tries = tries::load(&tries_file(&file));
+        self.lock.locked = None;
+        self.lock.said = None;
+        self.notes.clear();
+        self.lock.screen = match kept::read(&file) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Screen::New,
+            Ok(bytes) => match serde_json::from_slice::<Stored>(&bytes) {
+                Ok(Stored::Plain(notes)) => {
+                    self.notes = tidied(&notes);
+                    Screen::New
+                }
+                Ok(Stored::Locked(l)) => {
+                    self.lock.locked = Some(l);
+                    Screen::Locked
+                }
+                Err(e) => {
+                    log::debug(&format!("the notes can't be understood: {e}"));
+                    self.lock.said = Some(UNREADABLE);
+                    Screen::Locked
+                }
+            },
+            Err(e) => {
+                log::debug(&format!("reading the notes failed: {e}"));
+                self.lock.said = Some(UNREADABLE);
+                Screen::Locked
+            }
+        };
         self.file = Some(file);
+    }
+
+    /// Saved, then everything of them out of memory: locked again.
+    pub(super) fn close(&mut self) {
+        self.text.keys.release();
+        if self.lock.key.is_some() {
+            self.written();
+            self.save(true);
+        }
+        self.lock.forget();
+        self.notes.iter_mut().for_each(|n| wipe(&mut n.text));
+        self.notes.clear();
+        self.text.set("");
+        self.open = 0;
+        self.scroll = 0.0;
+        self.dirty = false;
+        self.delete_armed = None;
+    }
+
+    /// What a try found; false when nobody waits for it any more.
+    pub(super) fn answered(&mut self, a: Answer, now: i64) -> bool {
+        if a.ticket() != self.lock.ticket {
+            return false;
+        }
+        match a {
+            Answer::Created { locked, key, codes, notes, .. } => {
+                self.unlocked(locked, key, notes);
+                // The plain file is replaced at once.
+                self.keep_now();
+                self.lock.screen = Screen::Codes(codes);
+            }
+            Answer::Opened { key, notes, .. } => match self.lock.locked.take() {
+                Some(l) => {
+                    self.unlocked(l, key, notes);
+                    self.lock.screen = Screen::Open;
+                }
+                None => self.lock.back(),
+            },
+            Answer::Reset { locked, key, notes, .. } => {
+                self.unlocked(locked, key, notes);
+                // The code is spent for good.
+                self.keep_now();
+                self.lock.screen = Screen::Open;
+            }
+            Answer::Changed { locked, codes, .. } => {
+                self.passed();
+                self.lock.release_fields();
+                self.lock.locked = Some(locked);
+                self.keep_now();
+                self.lock.screen = codes.map_or(Screen::Open, Screen::Codes);
+            }
+            Answer::Wrong { .. } => {
+                self.lock.tries.failed(now);
+                self.save_tries();
+                self.lock.back();
+                self.lock.said = Some(if self.lock.screen == Screen::Reset { k!("That code doesn't work.") } else { k!("Wrong password.") });
+            }
+            Answer::Unreadable { .. } => {
+                self.lock.back();
+                self.lock.said = Some(UNREADABLE);
+            }
+            Answer::Failed { .. } => {
+                self.lock.back();
+                self.lock.said = Some(k!("That didn't work. Try again."));
+            }
+        }
+        true
+    }
+
+    fn unlocked(&mut self, locked: vault::Locked, key: vault::Key, notes: Vec<Note>) {
+        self.passed();
+        self.lock.release_fields();
+        self.lock.locked = Some(locked);
+        self.lock.key = Some(key);
+        self.notes = tidied(&notes);
+        self.scroll = 0.0;
         self.open_note(0);
+    }
+
+    /// A right password or code: the wrong ones before it are forgotten.
+    fn passed(&mut self) {
+        if self.lock.tries != tries::Tries::default() {
+            self.lock.tries.passed();
+            self.save_tries();
+        }
+    }
+
+    fn save_tries(&self) {
+        if let Some(f) = &self.file {
+            tries::save(&tries_file(f), &self.lock.tries);
+        }
+    }
+
+    /// What a click does on any of the screens; a try to run, if any.
+    pub(super) fn act(&mut self, a: &NoteAction, hwnd: HWND, now: i64) -> Option<Job> {
+        let open = self.lock.screen == Screen::Open;
+        if open {
+            self.written();
+        }
+        match a {
+            NoteAction::New if open => {
+                self.new_note();
+                self.text.keys.focus(hwnd);
+            }
+            NoteAction::Open(i) if open => self.open_note(*i),
+            NoteAction::Delete if open => self.delete(),
+            NoteAction::Submit => return self.lock.request(now, &self.notes, false),
+            NoteAction::NewCodes if self.lock.screen == Screen::Change => return self.lock.request(now, &self.notes, true),
+            NoteAction::Forgot if self.lock.screen == Screen::Locked => self.show(Screen::Reset, hwnd),
+            NoteAction::Back if self.lock.screen == Screen::Reset => self.show(Screen::Locked, hwnd),
+            NoteAction::Back if self.lock.screen == Screen::Change => self.show(Screen::Open, hwnd),
+            NoteAction::ChangePassword if open => {
+                self.text.keys.release();
+                self.show(Screen::Change, hwnd);
+            }
+            NoteAction::CopyCodes => {
+                if let Screen::Codes(codes) = &self.lock.screen {
+                    match crate::clipboard::watch::write_private_text(hwnd, &codes.join("\r\n")) {
+                        Ok(()) => self.lock.copied(),
+                        Err(e) => log::debug(&format!("copying the codes failed: {e}")),
+                    }
+                }
+            }
+            NoteAction::CodesKept if matches!(self.lock.screen, Screen::Codes(_)) => self.lock.show(Screen::Open),
+            NoteAction::WipeAll if self.lock.screen == Screen::Reset && self.lock.codes_left() == 0 => self.wipe_all(),
+            NoteAction::Focus(s) => self.lock.focus(*s, hwnd),
+            _ => {}
+        }
+        None
+    }
+
+    /// Another screen, typing in its first field.
+    fn show(&mut self, s: Screen, hwnd: HWND) {
+        self.lock.show(s);
+        if let Some(f) = self.lock.first_slot() {
+            self.lock.focus(f, hwnd);
+        }
+    }
+
+    /// Both password and codes are lost: the notes go, and a new start.
+    fn wipe_all(&mut self) {
+        if !self.lock.wipe_confirmed() {
+            return;
+        }
+        let Some(file) = self.file.clone() else { return };
+        if let Err(e) = std::fs::remove_file(&file).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) }) {
+            log::debug(&format!("deleting the notes failed: {e}"));
+            self.lock.said = Some(k!("The notes couldn't be deleted."));
+            return;
+        }
+        self.lock.tries.passed();
+        self.save_tries();
+        self.lock.locked = None;
+        self.notes.clear();
+        self.lock.show(Screen::New);
     }
 
     /// There always is an open one: a blank one when there are none.
@@ -85,6 +306,9 @@ impl NotesPanel {
 
     /// Takes what is in the text box over into the open note.
     fn written(&mut self) {
+        if self.lock.screen != Screen::Open {
+            return;
+        }
         let Some(n) = self.notes.get_mut(self.open) else { return };
         if n.text != self.text.text() {
             *n = Note { text: self.text.text().to_string(), at_ms: now_unix_ms() };
@@ -92,13 +316,23 @@ impl NotesPanel {
         }
     }
 
+    fn keep_now(&mut self) {
+        self.dirty = true;
+        self.save(true);
+    }
+
+    /// Sealed with the key, and through `kept` so the Store's seal is on top.
     fn save(&mut self, at_once: bool) {
         if !self.dirty || (!at_once && tick_ms().saturating_sub(self.saved_at) < SAVE_MS) {
             return;
         }
-        let Some(file) = &self.file else { return };
+        let (Some(file), Some(locked), Some(key)) = (&self.file, &mut self.lock.locked, &self.lock.key) else { return };
         self.saved_at = tick_ms();
-        match kept::save(file, &tidied(&self.notes)) {
+        let kept = vault::put_notes(locked, key, &tidied(&self.notes))
+            .ok_or_else(|| std::io::Error::other("not encrypted"))
+            .and_then(|()| Ok(serde_json::to_vec(locked)?))
+            .and_then(|bytes| kept::write(file, bytes));
+        match kept {
             Ok(()) => self.dirty = false,
             Err(e) => log::debug(&format!("keeping the notes failed: {e}")),
         }
@@ -123,6 +357,15 @@ impl NotesPanel {
         self.dirty = true;
         self.open_note(self.open);
         self.save(true);
+    }
+
+    /// Does the slow part here and now, as the thread would.
+    #[cfg(test)]
+    pub(super) fn answer_now(&mut self) {
+        let now = now_unix_ms();
+        if let Some(job) = self.lock.request(now, &self.notes, false) {
+            self.answered(job.run(), now);
+        }
     }
 
     fn draw_list(&mut self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
@@ -163,12 +406,18 @@ impl NotesPanel {
         let foot = RectF { x: r.x + PAD, y: r.y + r.h - FOOT_H - 6.0, w: r.w - 2.0 * PAD, h: FOOT_H };
         let area = RectF { x: r.x + PAD, y: r.y + PAD - 2.0, w: r.w - 2.0 * PAD, h: foot.y - r.y - PAD - 2.0 };
         self.text.draw(p, area, tr("Write something down…"), TEXT);
+        let asking = clear_confirmed(self.delete_armed, tick_ms());
+        if !asking {
+            let key = RectF { x: foot.x + foot.w - 48.0, w: 24.0, ..foot };
+            p.icon(GLYPH_KEY, key, 12.0, theme.subtext);
+            hits.push(HitRegion { rect: key, action: Action::Note(NoteAction::ChangePassword), drag: false });
+        }
         let Some(n) = self.notes.get(self.open).filter(|n| !n.is_blank()) else { return };
         let small = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
         let now = now_unix_ms();
         let words = if now - n.at_ms < 60_000 { tr("Saved just now").to_string() } else { trf("Saved {} ago", &[&relative_time(now, n.at_ms)]) };
         p.text(if self.dirty { "…" } else { &words }, RectF { w: foot.w - 110.0, ..foot }, &small);
-        let bin = if clear_confirmed(self.delete_armed, tick_ms()) {
+        let bin = if asking {
             let b = RectF { x: foot.x + foot.w - 96.0, w: 100.0, ..foot };
             p.round_rect(b, b.h / 2.0, faint(DANGER, 0x33));
             p.text(tr("Delete it?"), b, &TextStyle { weight: 600, color: DANGER, align: Align::Center, ..small });
@@ -180,6 +429,10 @@ impl NotesPanel {
         };
         hits.push(HitRegion { rect: bin, action: Action::Note(NoteAction::Delete), drag: false });
     }
+
+    fn typing_here(&self) -> bool {
+        self.lock.screen == Screen::Open && self.text.keys.active()
+    }
 }
 
 impl Panel for NotesPanel {
@@ -187,25 +440,22 @@ impl Panel for NotesPanel {
         PanelId::Notes
     }
 
+    /// Asks for the password again every time.
     fn on_open(&mut self, _ctx: &mut Ctx) {
-        if self.file.is_none() {
-            self.load(data_dir().join("notes.json"));
+        if self.lock.key.is_none() {
+            self.open_file(data_dir().join("notes.json"));
         }
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
-        self.text.keys.release();
-        self.written();
-        self.save(true);
-        // In order again next time, with the same one open.
-        let same = self.notes.get(self.open).cloned();
-        self.notes = tidied(&self.notes);
-        self.open = same.and_then(|s| self.notes.iter().position(|n| *n == s)).unwrap_or(0);
-        self.open_note(self.open);
-        self.scroll = 0.0;
+        self.close();
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        if self.lock.screen != Screen::Open {
+            self.lock.draw(p, area, now_unix_ms(), hits);
+            return;
+        }
         self.save(false);
         self.delete_armed = self.delete_armed.filter(|t| clear_confirmed(Some(*t), tick_ms()));
         self.draw_list(p, RectF { w: LIST_W, ..area }, hits);
@@ -214,14 +464,8 @@ impl Panel for NotesPanel {
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Note(a) = a else { return false };
-        self.written();
-        match a {
-            NoteAction::New => {
-                self.new_note();
-                self.text.keys.focus(ctx.hwnd);
-            }
-            NoteAction::Open(i) => self.open_note(*i),
-            NoteAction::Delete => self.delete(),
+        if let Some(job) = self.act(a, ctx.hwnd, now_unix_ms()) {
+            spawn(job, ctx.tx);
         }
         true
     }
@@ -230,32 +474,59 @@ impl Panel for NotesPanel {
         false
     }
 
-    /// Only until what was written is kept, or the question is gone.
+    fn on_own_event(&mut self, e: AppEvent, _ctx: &mut Ctx) -> bool {
+        let AppEvent::Notes(a) = e else { return false };
+        self.answered(*a, now_unix_ms())
+    }
+
+    /// Only until what was written is kept, a question is gone, or a wait
+    /// has run out.
     fn tick_ms(&self) -> Option<u32> {
-        (self.dirty || self.delete_armed.is_some()).then_some(500)
+        match self.lock.screen {
+            Screen::Open => (self.dirty || self.delete_armed.is_some()).then_some(500),
+            _ if self.lock.wipe_armed() => Some(500),
+            _ => self.lock.wait_line(now_unix_ms()).map(|_| 1000),
+        }
     }
 
     fn on_char(&mut self, c: char, ctx: &mut Ctx) -> bool {
-        if !self.text.keys.active() {
-            return false;
-        }
-        if c == '\u{1b}' {
-            self.text.keys.release();
+        if self.lock.screen == Screen::Open {
+            if !self.text.keys.active() {
+                return false;
+            }
+            if c == '\u{1b}' {
+                self.text.keys.release();
+                return true;
+            }
+            self.text.on_char(c, ctx.hwnd);
+            self.written();
             return true;
         }
-        self.text.on_char(c, ctx.hwnd);
-        self.written();
+        let Some(s) = self.lock.active_slot() else { return false };
+        match c {
+            '\r' => {
+                if let Some(job) = self.lock.request(now_unix_ms(), &self.notes, false) {
+                    spawn(job, ctx.tx);
+                }
+            }
+            '\u{1b}' => self.lock.field_mut(s).release(),
+            '\t' => self.lock.next_field(s, ctx.hwnd),
+            c => {
+                self.lock.field_mut(s).type_char(c);
+                self.lock.said = None;
+            }
+        }
         true
     }
 
     fn on_key(&mut self, key: VIRTUAL_KEY, _ctx: &mut Ctx) -> bool {
-        let meant = self.text.keys.active() && self.text.on_key(key);
+        let meant = self.typing_here() && self.text.on_key(key);
         self.written();
         meant
     }
 
     fn on_press(&mut self, x: f32, y: f32, ctx: &mut Ctx) -> bool {
-        if !self.text.press(x, y) {
+        if self.lock.screen != Screen::Open || !self.text.press(x, y) {
             return false;
         }
         self.text.keys.focus(ctx.hwnd);
@@ -263,18 +534,28 @@ impl Panel for NotesPanel {
     }
 
     fn on_press_move(&mut self, x: f32, y: f32) {
-        self.text.drag(x, y);
+        if self.lock.screen == Screen::Open {
+            self.text.drag(x, y);
+        }
     }
 
     fn on_hover(&mut self, x: f32, y: f32) {
         self.over_list = self.list.contains(x, y);
     }
 
+    /// While typing, while a try runs, and while the codes are shown.
     fn holds_open(&self) -> bool {
-        self.text.keys.has_keyboard()
+        match self.lock.screen {
+            Screen::Open => self.text.keys.has_keyboard(),
+            Screen::Codes(_) | Screen::Working => true,
+            _ => self.lock.has_keyboard(),
+        }
     }
 
     fn on_wheel(&mut self, delta: i32) -> bool {
+        if self.lock.screen != Screen::Open {
+            return false;
+        }
         if self.over_list {
             self.scroll -= delta as f32 / 120.0 * WHEEL_STEP;
         } else {
@@ -284,22 +565,229 @@ impl Panel for NotesPanel {
     }
 }
 
+/// Saved once more, but only what was open: a locked or damaged file is
+/// never written.
 impl Drop for NotesPanel {
     fn drop(&mut self) {
-        self.written();
-        self.save(true);
+        if self.lock.key.is_some() {
+            self.written();
+            self.save(true);
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::Foundation::HWND;
+    use crate::notes::lock::{Screen, Slot, tries_file};
+    use crate::notes::tries::FREE;
+    use crate::notes::vault::{self, CHEAP};
+    use crate::ui::field::Field;
 
-    fn panel(name: &str) -> NotesPanel {
+    fn type_in(n: &mut NotesPanel, s: Slot, text: &str) {
+        text.chars().for_each(|c| n.lock.field_mut(s).type_char(c));
+    }
+
+    fn fresh(name: &str) -> NotesPanel {
         let mut n = NotesPanel::new();
-        n.load(kept::test_file(name));
+        n.lock.cost = CHEAP;
+        n.open_file(kept::test_file(name));
         n
+    }
+
+    /// Opened with "pw", made first when there is no file.
+    fn panel(name: &str) -> NotesPanel {
+        let mut n = fresh(name);
+        type_in(&mut n, Slot::Pw, "pw");
+        if n.lock.screen == Screen::New {
+            type_in(&mut n, Slot::Pw2, "pw");
+        }
+        n.answer_now();
+        if matches!(n.lock.screen, Screen::Codes(_)) {
+            n.lock.screen = Screen::Open;
+        }
+        assert!(n.lock.screen == Screen::Open);
+        n
+    }
+
+    /// A file locked with "pw", holding `notes`.
+    fn locked_file(name: &str, notes: &[Note]) -> PathBuf {
+        let file = kept::test_file(name);
+        let (l, _, _) = vault::create("pw", notes, CHEAP).unwrap();
+        kept::write(&file, serde_json::to_vec(&l).unwrap()).unwrap();
+        file
+    }
+
+    fn tidy(file: &std::path::Path) {
+        let _ = std::fs::remove_file(file);
+        let _ = std::fs::remove_file(tries_file(file));
+    }
+
+    #[test]
+    fn the_first_opening_asks_for_a_new_password() {
+        let n = fresh("notes-first");
+        assert!(n.lock.screen == Screen::New);
+    }
+
+    #[test]
+    fn an_old_plain_file_is_locked_without_losing_notes() {
+        let file = kept::test_file("notes-plain");
+        std::fs::write(&file, r#"[{"text":"Milk","at_ms":1}]"#).unwrap();
+        let mut n = fresh("notes-plain");
+        assert!(n.lock.screen == Screen::New);
+        type_in(&mut n, Slot::Pw, "pw");
+        type_in(&mut n, Slot::Pw2, "pw");
+        n.answer_now();
+        assert!(matches!(&n.lock.screen, Screen::Codes(c) if c.len() == vault::CODES));
+        n.close();
+        assert!(!String::from_utf8_lossy(&kept::read(&file).unwrap()).contains("Milk"));
+        n.open_file(file.clone());
+        assert!(n.lock.screen == Screen::Locked);
+        type_in(&mut n, Slot::Pw, "pw");
+        n.answer_now();
+        assert_eq!(titles(&n), ["Milk"]);
+        tidy(&file);
+    }
+
+    #[test]
+    fn closing_locks_and_forgets_the_notes() {
+        let mut n = panel("notes-close");
+        write(&mut n, "Milk");
+        n.close();
+        assert!(n.lock.screen == Screen::Locked);
+        assert!(n.lock.key.is_none() && n.notes.is_empty() && n.text.text().is_empty());
+        tidy(&kept::test_file("notes-close"));
+    }
+
+    #[test]
+    fn a_wrong_password_counts_and_the_sixth_try_waits() {
+        let file = locked_file("notes-wrong", &[]);
+        let mut n = fresh("notes-wrong");
+        let now = now_unix_ms();
+        for _ in 0..FREE {
+            type_in(&mut n, Slot::Pw, "nope");
+            let job = n.lock.request(now, &n.notes, false).expect("no wait before this one");
+            n.answered(job.run(), now);
+            assert_eq!(n.lock.said, Some("Wrong password."));
+        }
+        type_in(&mut n, Slot::Pw, "pw");
+        assert!(n.lock.request(now, &n.notes, false).is_none());
+        assert!(n.lock.wait_line(now).is_some() && n.lock.screen == Screen::Locked);
+        // Restarting doesn't help.
+        assert!(fresh("notes-wrong").lock.wait_line(now).is_some());
+        tidy(&file);
+    }
+
+    #[test]
+    fn a_damaged_locked_file_is_never_overwritten() {
+        let file = kept::test_file("notes-damaged");
+        std::fs::write(&file, "{\"version\":1, garbage").unwrap();
+        let mut n = fresh("notes-damaged");
+        assert!(n.lock.screen == Screen::Locked);
+        assert_eq!(n.lock.said, Some("The notes file can't be read."));
+        n.close();
+        drop(n);
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"version\":1, garbage");
+        assert!(!file.with_extension("bad").exists());
+        tidy(&file);
+    }
+
+    #[test]
+    fn damaged_notes_behind_the_right_password_are_not_a_wrong_try() {
+        let file = kept::test_file("notes-broken");
+        let (l, _, codes) = vault::create("pw", &[Note { text: "n".into(), at_ms: 1 }], CHEAP).unwrap();
+        let mut json = serde_json::to_value(&l).unwrap();
+        let d = json["notes"]["data"].as_str().unwrap().to_string();
+        json["notes"]["data"] = format!("{}{}", if d.starts_with('0') { '1' } else { '0' }, &d[1..]).into();
+        std::fs::write(&file, json.to_string()).unwrap();
+        let mut n = fresh("notes-broken");
+        type_in(&mut n, Slot::Pw, "pw");
+        n.answer_now();
+        assert_eq!((n.lock.said, n.lock.tries.wrong), (Some("The notes file can't be read."), 0));
+        assert!(n.lock.screen == Screen::Locked && n.lock.key.is_none());
+        // Nor is a code spent on them.
+        n.lock.show(Screen::Reset);
+        type_in(&mut n, Slot::Code, &codes[0]);
+        type_in(&mut n, Slot::Pw, "new");
+        type_in(&mut n, Slot::Pw2, "new");
+        n.answer_now();
+        assert!(n.lock.screen == Screen::Reset);
+        let back: vault::Locked = serde_json::from_slice(&kept::read(&file).unwrap()).unwrap();
+        assert_eq!(vault::codes_left(&back), vault::CODES);
+        tidy(&file);
+    }
+
+    #[test]
+    fn a_reset_code_sets_a_new_password_and_is_spent() {
+        let file = kept::test_file("notes-reset");
+        let (l, _, codes) = vault::create("pw", &[Note { text: "Keep".into(), at_ms: 1 }], CHEAP).unwrap();
+        kept::write(&file, serde_json::to_vec(&l).unwrap()).unwrap();
+        let mut n = fresh("notes-reset");
+        n.lock.show(Screen::Reset);
+        type_in(&mut n, Slot::Code, &codes[2]);
+        type_in(&mut n, Slot::Pw, "new");
+        type_in(&mut n, Slot::Pw2, "new");
+        n.answer_now();
+        assert!(n.lock.screen == Screen::Open);
+        assert_eq!(titles(&n), ["Keep"]);
+        let back: vault::Locked = serde_json::from_slice(&kept::read(&file).unwrap()).unwrap();
+        assert_eq!(vault::codes_left(&back), vault::CODES - 1);
+        assert!(vault::unlock(&back, "new").is_some());
+        tidy(&file);
+    }
+
+    #[test]
+    fn the_password_changes_while_open_and_new_codes_are_shown() {
+        let mut n = panel("notes-change");
+        n.lock.show(Screen::Change);
+        type_in(&mut n, Slot::Old, "pw");
+        type_in(&mut n, Slot::Pw, "other");
+        type_in(&mut n, Slot::Pw2, "other");
+        n.answer_now();
+        assert!(n.lock.screen == Screen::Open);
+        let file = kept::test_file("notes-change");
+        let back: vault::Locked = serde_json::from_slice(&kept::read(&file).unwrap()).unwrap();
+        assert!(vault::unlock(&back, "other").is_some() && vault::unlock(&back, "pw").is_none());
+        n.lock.show(Screen::Change);
+        type_in(&mut n, Slot::Old, "other");
+        let job = n.lock.request(now_unix_ms(), &n.notes, true).unwrap();
+        n.answered(job.run(), now_unix_ms());
+        assert!(matches!(&n.lock.screen, Screen::Codes(c) if c.len() == vault::CODES));
+        tidy(&file);
+    }
+
+    #[test]
+    fn an_answer_after_closing_is_ignored() {
+        let file = locked_file("notes-late", &[]);
+        let mut n = fresh("notes-late");
+        type_in(&mut n, Slot::Pw, "pw");
+        let job = n.lock.request(now_unix_ms(), &n.notes, false).unwrap();
+        n.close();
+        assert!(!n.answered(job.run(), now_unix_ms()));
+        assert!(n.lock.screen == Screen::Locked && n.lock.key.is_none());
+        tidy(&file);
+    }
+
+    #[test]
+    fn different_new_passwords_are_refused_at_once() {
+        let mut n = fresh("notes-differ");
+        type_in(&mut n, Slot::Pw, "a");
+        type_in(&mut n, Slot::Pw2, "b");
+        assert!(n.lock.request(now_unix_ms(), &n.notes, false).is_none());
+        assert!(n.lock.screen == Screen::New);
+        assert_eq!(n.lock.said, Some("The passwords don't match."));
+        n.lock.field_mut(Slot::Pw).clear();
+        assert!(n.lock.request(now_unix_ms(), &n.notes, false).is_none());
+        assert_eq!(n.lock.said, Some("Choose a password."));
+        assert!(!kept::test_file("notes-differ").exists());
+    }
+
+    #[test]
+    fn a_wait_is_said_in_seconds_then_minutes() {
+        use crate::notes::lock::wait_text;
+        assert_eq!(wait_text(30_000), "30s");
+        assert_eq!(wait_text(1), "1s");
+        assert_eq!(wait_text(61_000), "2m");
     }
 
     fn write(n: &mut NotesPanel, s: &str) {
@@ -334,6 +822,7 @@ mod tests {
         n.new_note();
         assert_eq!((n.notes.len(), n.open), (2, 0));
         n.dirty = false;
+        tidy(&kept::test_file("notes-blank"));
     }
 
     #[test]
@@ -352,11 +841,22 @@ mod tests {
         std::fs::remove_file(kept::test_file("notes-delete")).unwrap();
     }
 
+    fn shot(name: &str, n: &mut NotesPanel) {
+        crate::ui::painter::shot::tab_as(name, PanelId::Notes, |p, area, hits| n.draw(p, area, hits));
+    }
+
+    fn typed(slot: Slot, text: &str) -> Field {
+        let mut f = Field::typed(text);
+        f.masked = slot != Slot::Code;
+        f
+    }
+
     #[test]
     #[ignore = "a picture for the README"]
     fn picture_notes() {
         let ago = |text: &str, m: i64| Note { text: text.into(), at_ms: now_unix_ms() - m * 60_000 };
         let mut n = NotesPanel::new();
+        n.lock.screen = Screen::Open;
         n.notes = vec![
             ago("Trip to the hills\n\nTickets: coach B, seats 14 and 15\nTake: torch, rain jacket, charger\n\nAsk Mira about the guest house", 2),
             ago("Shopping", 90),
@@ -365,5 +865,49 @@ mod tests {
         ];
         n.open_note(0);
         crate::ui::painter::shot::tab(PanelId::Notes, |p, area, hits| n.draw(p, area, hits));
+        // Opening the door to the password and codes.
+        n.lock.show(Screen::Change);
+        *n.lock.field_mut(Slot::Old) = typed(Slot::Old, "my old one");
+        n.lock.said = Some("Wrong password.");
+        shot("tab-notes-change", &mut n);
+    }
+
+    #[test]
+    #[ignore = "a picture of the lock screens"]
+    fn picture_notes_locked() {
+        let mut n = NotesPanel::new();
+        n.lock.locked = Some(vault::create("pw", &[], CHEAP).unwrap().0);
+        n.lock.screen = Screen::Locked;
+        shot("tab-notes-locked", &mut n);
+        *n.lock.field_mut(Slot::Pw) = typed(Slot::Pw, "hunter2");
+        n.lock.said = Some("Wrong password.");
+        n.lock.tries = crate::notes::tries::Tries { wrong: 6, until_ms: now_unix_ms() + 59_000 };
+        shot("tab-notes-wait", &mut n);
+        n.lock.tries = Default::default();
+        n.lock.show(Screen::Reset);
+        *n.lock.field_mut(Slot::Code) = typed(Slot::Code, "abcd efgh jkmn pqrs");
+        n.lock.said = Some("That code doesn't work.");
+        shot("tab-notes-reset", &mut n);
+        n.lock.locked = None;
+        n.lock.show(Screen::Reset);
+        shot("tab-notes-none-left", &mut n);
+        n.lock.show(Screen::Locked);
+        shot("tab-notes-unreadable", &mut n);
+        n.lock.show(Screen::New);
+        *n.lock.field_mut(Slot::Pw) = typed(Slot::Pw, "a long password of many words");
+        n.lock.said = Some("The passwords don't match.");
+        shot("tab-notes-new", &mut n);
+        n.lock.said = None;
+        n.lock.screen = Screen::Working;
+        shot("tab-notes-working", &mut n);
+    }
+
+    #[test]
+    #[ignore = "a picture of the reset codes, made up"]
+    fn picture_notes_codes() {
+        let mut n = NotesPanel::new();
+        let codes = ["ABCD-EFGH-JKMN-PQRS", "TUVW-XYZ2-3456-789A", "WWWW-MMMM-WWWW-MMMM", "BCDE-FGHJ-KMNP-QRST", "UVWX-YZ23-4567-89AB", "CDEF-GHJK-MNPQ-RSTU", "VWXY-Z234-5678-9ABC", "DEFG-HJKM-NPQR-STUV"];
+        n.lock.screen = Screen::Codes(codes.map(String::from).to_vec());
+        shot("tab-notes-codes", &mut n);
     }
 }

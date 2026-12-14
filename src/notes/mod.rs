@@ -1,6 +1,8 @@
-//! The Notes tab: short notes, kept in `data\notes.json` by themselves,
-//! encrypted when they have a password (`vault`).
+//! The Notes tab: short notes behind a password, asked for at every opening
+//! (`lock`). They are kept in `data\notes.json`, encrypted (`vault`); wrong
+//! tries are counted in `data\notes-tries.json` (`tries`).
 
+mod lock;
 pub mod panel;
 pub mod tries;
 pub mod vault;

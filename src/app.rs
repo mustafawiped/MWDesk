@@ -994,6 +994,16 @@ impl App {
         }
     }
 
+    /// Hands an event to the one tab it is for.
+    fn give(&mut self, id: PanelId, e: AppEvent) {
+        let Some(i) = self.panels.iter().position(|p| p.id() == id) else { return };
+        let hwnd = self.tx.hwnd();
+        let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+        if self.panels[i].on_own_event(e, &mut ctx) && self.size == SizeClass::Expanded && self.active == i {
+            self.redraw();
+        }
+    }
+
     fn expand(&mut self) {
         if self.paused || self.presence == Presence::Hidden || self.size == SizeClass::Expanded {
             return;
@@ -1209,6 +1219,7 @@ impl App {
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
             AppEvent::CloseIsland => self.collapse(),
+            AppEvent::Notes(a) => self.give(PanelId::Notes, AppEvent::Notes(a)),
             AppEvent::Tool(n) => {
                 self.on_tool(&n);
                 self.route_to_panels(&AppEvent::Tool(n));

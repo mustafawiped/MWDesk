@@ -163,6 +163,11 @@ pub trait Panel {
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>);
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool;
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool;
+    /// An event for this tab alone, handed over whole: it holds what can't
+    /// be copied, such as a key.
+    fn on_own_event(&mut self, _e: AppEvent, _ctx: &mut Ctx) -> bool {
+        false
+    }
     fn strip_indicator(&self) -> Option<StripIndicator> {
         None
     }

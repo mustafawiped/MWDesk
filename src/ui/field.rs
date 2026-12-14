@@ -90,13 +90,15 @@ impl Field {
     /// Overwrites the text with zeros before dropping it, so a secret that
     /// was typed doesn't linger in memory.
     pub fn clear(&mut self) {
-        // Zero bytes are valid UTF-8, so the string stays valid throughout.
-        for b in unsafe { self.text.as_bytes_mut() } {
-            unsafe { std::ptr::write_volatile(b, 0) };
-        }
-        std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
-        self.text.clear();
+        wipe(&mut self.text);
         self.selected = false;
+    }
+
+    /// Takes the keyboard over from `other`, which keeps knowing nothing of
+    /// it: the window to give it back to afterwards stays the same.
+    pub fn take_keys_from(&mut self, other: &mut Field) {
+        self.keys = std::mem::take(&mut other.keys);
+        other.selected = false;
     }
 
     pub fn active(&self) -> bool {
@@ -170,6 +172,16 @@ impl Field {
     }
 }
 
+/// Overwrites `text` with zeros, then empties it: for secrets.
+pub fn wipe(text: &mut String) {
+    // Zero bytes are valid UTF-8, so the string stays valid throughout.
+    for b in unsafe { text.as_bytes_mut() } {
+        unsafe { std::ptr::write_volatile(b, 0) };
+    }
+    std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+    text.clear();
+}
+
 /// What is drawn for `text`: itself, or one dot per character when masked.
 fn shown(text: &str, masked: bool) -> Cow<'_, str> {
     if masked { Cow::Owned("\u{2022}".repeat(text.chars().count())) } else { Cow::Borrowed(text) }
@@ -203,6 +215,21 @@ mod tests {
     fn a_masked_field_shows_dots_not_letters() {
         assert_eq!(shown("abc", true), "•••");
         assert_eq!(shown("abc", false), "abc");
+    }
+
+    #[test]
+    fn the_keyboard_moves_to_the_next_field_without_going_elsewhere() {
+        let mut a = Field::typed("x");
+        let mut b = Field::default();
+        b.take_keys_from(&mut a);
+        assert!(b.active() && !a.active());
+    }
+
+    #[test]
+    fn wiping_zeroes_the_text_and_empties_it() {
+        let mut s = String::from("hunter2");
+        wipe(&mut s);
+        assert!(s.is_empty());
     }
 
     #[test]
