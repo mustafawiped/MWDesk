@@ -772,6 +772,26 @@ mod tests {
 
     #[test]
     #[ignore = "shows a window and reads its pixels"]
+    fn live_outline_goes_round_the_island_and_follows_it() {
+        let (stage, mut v) = Stage::new();
+        v.set_theme(&solid(Rgba(0, 0, 0, 255))).unwrap();
+        v.set_shape(Vector2 { x: 200.0, y: 40.0 }, Vector2 { x: 20.0, y: 10.0 }, 12.0, None, 0.0, false).unwrap();
+        v.set_outline(Some((RED, 2.0))).unwrap();
+        wait(300);
+        assert_eq!(red(stage.at), Some((20, 10, 220, 50)), "on the island's edge, inside it");
+        let mid = crate::tools::capture::grab(RectI { left: stage.at.left + 120, top: stage.at.top + 30, right: stage.at.left + 121, bottom: stage.at.top + 31 }).unwrap();
+        assert!(mid.px[2] < 60, "the middle stays the island's own colour");
+        // It springs with the island.
+        v.set_shape(Vector2 { x: 300.0, y: 50.0 }, Vector2 { x: 60.0, y: 4.0 }, 12.0, None, 0.0, true).unwrap();
+        wait(1200);
+        assert_eq!(red(stage.at), Some((60, 4, 360, 54)));
+        v.set_outline(None).unwrap();
+        wait(200);
+        assert_eq!(red(stage.at), None, "and goes");
+    }
+
+    #[test]
+    #[ignore = "shows a window and reads its pixels"]
     fn live_shape_is_where_it_was_put() {
         let (stage, mut v) = Stage::new();
         v.set_theme(&solid(RED)).unwrap();

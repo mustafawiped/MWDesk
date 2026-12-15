@@ -79,7 +79,15 @@ The setup window shares it.
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
 keys are reported, and edits take effect at once (`config/watch.rs`). The
 Settings window only changes single keys in the text (`settings/edit.rs`), so
-comments and order stay.
+comments and order stay. One choice is no key: the island's size `preset`
+is written as its width, height and corners (`edit::expand`), and Settings
+reads it back from them (`layout::preset_of`).
+
+The island is a fixed notch by default (`[island] fixed`): it never becomes
+the thin line, whatever `dodge`, `idle` and `music_line` say. Its own colour
+(`color`) goes through `config::closed_theme`, which also keeps the words
+readable on it; the outline (`outline`) is a shape visual in
+`render/island.rs` that follows the island's clip by expression.
 
 | Folder | What is in it |
 |---|---|

@@ -26,8 +26,8 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
   and next to no processor time.
 - **Private.** No account and no tracking. What it keeps stays in one folder on
   your PC.
-- **Out of the way.** It hides for games and fullscreen videos, and shrinks to
-  a thin line over maximised windows.
+- **Out of the way.** It hides for games and fullscreen videos. If you like,
+  it shrinks to a thin line over maximised windows.
 
 ![The closed island](docs/pictures/closed.png)
 
@@ -101,6 +101,13 @@ with Windows' notification sound unless Do not disturb is on. Both are in
 
 **Colours**: in **Settings, Appearance** there are several sets. "Wallpaper"
 takes its colour from your desktop picture and changes with it.
+
+**Your own island**: it stays a pill at the top, like a phone's island, and
+never shrinks to a line (switch off **Fixed notch** in **Settings, General**
+for the thin line over maximised windows). In **Settings, Appearance** the
+closed island can have a colour of its own (black, as on a phone), a thin
+outline, and a size: Phone, Compact, Standard or Wide, or your own with the
+sliders. **When nothing is playing** can show a camera dot at its end.
 
 *The pictures are drawn by the app itself with made-up content.*
 
