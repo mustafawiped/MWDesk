@@ -35,6 +35,7 @@ use windows::core::{BOOL, HSTRING, Interface, PCWSTR, Result, w};
 
 use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
+use super::launch::{self as launch_page, LaunchHit};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, pages_for, slider_toml, slider_value, toggle_panel};
@@ -106,6 +107,7 @@ enum Hit {
     InstallUpdate,
     Cal(CalHit),
     Apps(AppsHit),
+    Launch(LaunchHit),
 }
 
 /// Looks again while a calendar link is being checked.
@@ -168,6 +170,18 @@ pub fn open(dev: &RenderDevice) {
     }
     if let Err(e) = create(dev) {
         log::debug(&format!("settings window failed: {e}"));
+    }
+}
+
+/// Opens Settings at the page titled `title` (its English key), when it
+/// has one.
+pub fn open_at(dev: &RenderDevice, title: &str) {
+    open(dev);
+    if let Some(w) = state(HWND(OPEN.get() as *mut _))
+        && let Some(i) = w.view.pages.iter().position(|p| p.title == title)
+    {
+        w.show_page(i);
+        w.redraw();
     }
 }
 
@@ -528,23 +542,28 @@ impl Win {
         self.hits.iter().rev().find(|(r, _)| x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h).map(|(_, h)| h.clone())
     }
 
+    fn show_page(&mut self, i: usize) {
+        if i >= self.view.pages.len() {
+            return;
+        }
+        self.view.page = i;
+        self.view.scroll = 0.0;
+        self.view.apps_said = None;
+        if self.view.pages[i].rows.iter().any(|r| matches!(r.control, Control::AiAdd | Control::LaunchAdd)) {
+            // What was installed since is found too.
+            apps::look_again();
+            unsafe {
+                SetTimer(Some(self.hwnd), TIMER_APPS, CHECK_MS, None);
+            }
+        }
+    }
+
     fn on_down(&mut self, (x, y): (f32, f32)) {
         let Some(hit) = self.hit_at((x, y)) else {
             return;
         };
         match hit {
-            Hit::Nav(i) => {
-                self.view.page = i;
-                self.view.scroll = 0.0;
-                self.view.apps_said = None;
-                if self.view.pages[i].rows.iter().any(|r| matches!(r.control, Control::AiAdd)) {
-                    // What was installed since is found too.
-                    apps::look_again();
-                    unsafe {
-                        SetTimer(Some(self.hwnd), TIMER_APPS, CHECK_MS, None);
-                    }
-                }
-            }
+            Hit::Nav(i) => self.show_page(i),
             Hit::Toggle(t, k, on) => {
                 self.start_slide(t, k, on);
                 self.write(t, k, &on.to_string());
@@ -585,6 +604,7 @@ impl Win {
             }
             Hit::Cal(h) => self.on_calendar(h),
             Hit::Apps(h) => self.on_apps(h),
+            Hit::Launch(h) => self.on_launch(h),
         }
         self.redraw();
     }
@@ -619,6 +639,19 @@ impl Win {
             }
             AppsHit::Player(id) => self.write("music", "player", &toml_string(&id)),
         }
+    }
+
+    fn on_launch(&mut self, h: LaunchHit) {
+        let items = &self.view.cfg.launch.apps;
+        let list = match h {
+            LaunchHit::Letter(l) => return launch_page::choose(l),
+            LaunchHit::Remove(i) => crate::launch::removing(items, i),
+            LaunchHit::Add(name, id) => match crate::launch::adding(items, &name, &id) {
+                Some(list) => list,
+                None => return,
+            },
+        };
+        self.write("launch", "apps", &crate::launch::apps_toml(&list));
     }
 
     fn on_calendar(&mut self, h: CalHit) {
@@ -899,6 +932,15 @@ impl View {
                 calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
                 hits.extend(cal.into_iter().map(|(r, h)| (r, Hit::Cal(h))));
             }
+            Control::LaunchMine | Control::LaunchAdd => {
+                let mut got = Vec::new();
+                if matches!(row.control, Control::LaunchMine) {
+                    launch_page::draw_mine(p, &self.ptr, r, &self.cfg, &mut got);
+                } else {
+                    launch_page::draw_add(p, &self.ptr, r, &self.cfg, &mut got);
+                }
+                hits.extend(got.into_iter().map(|(r, h)| (r, Hit::Launch(h))));
+            }
             Control::AiAssistants | Control::AiAdd | Control::Player => {
                 let mut got = Vec::new();
                 match row.control {
@@ -1114,6 +1156,8 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::AiAssistants => apps::assistants_height(cfg, w),
         Control::AiAdd => apps::add_height(cfg, w),
         Control::Player => apps::player_height(cfg, w),
+        Control::LaunchMine => launch_page::mine_height(cfg, w),
+        Control::LaunchAdd => launch_page::add_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
         Control::DataFolder => 150.0,
         Control::Updates => 112.0,
@@ -1341,6 +1385,22 @@ mod tests {
         let mut m = view("Music", Pointer::default());
         m.cfg.music.player = "Spotify.exe".into();
         drawn("settings-music", &m);
+    }
+
+    #[test]
+    #[ignore = "pictures to look at"]
+    fn picture_settings_launch() {
+        let names = ["Calculator", "Camera", "Clock", "Mail", "Maps", "Notepad", "Paint", "Photos", "Snipping Tool", "Spotify", "Steam", "Sticky Notes", "Terminal", "Weather", "Zoom", "7-Zip"];
+        apps::set_list(names.iter().map(|n| (n.to_string(), format!("Example.{}!App", n.replace([' ', '-'], "")))).collect());
+        launch_page::choose('S');
+        let mut v = view("Quick launch", Pointer { at: Some((520.0, 200.0)), down: false });
+        v.cfg.launch.apps = ["Notepad", "Terminal", "A long name that does not fit at all", "Gone"].map(|n| config::LaunchItem::Name(n.into())).to_vec();
+        drawn("settings-launch", &v);
+        let mut narrow = view("Quick launch", Pointer::default());
+        narrow.size = (MIN_W, MIN_H - 32.0);
+        narrow.cfg = v.cfg.clone();
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::take("settings-launch-narrow", MIN_W as u32, (MIN_H - 32.0) as u32, |p| narrow.draw(p, &mut hits));
     }
 
     #[test]

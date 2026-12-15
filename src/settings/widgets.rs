@@ -314,16 +314,26 @@ pub const OWN: Rgba = Rgba(0x9C, 0x8C, 0xFF, 0xFF);
 /// A choice among many, as a chip of a grid: `name`, and under it `sub`
 /// if any; the chosen one is in the accent colour with a check mark.
 pub fn chip(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>, on: bool) {
-    chip_as(p, ptr, r, name, sub, on.then_some(SIGNAL), on)
+    chip_as(p, ptr, r, name, sub, on.then_some(SIGNAL), on, 0.0)
 }
 
 /// The user's own entry: marked in its own colour, without a check mark
-/// (the × beside it takes it away).
+/// (the × beside it takes it away, so the words leave it room).
 pub fn own_chip(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>) {
-    chip_as(p, ptr, r, name, sub, Some(OWN), false)
+    chip_as(p, ptr, r, name, sub, Some(OWN), false, CROSS_ROOM)
 }
 
-fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>, tone: Option<Rgba>, tick: bool) {
+/// Room the × at a chip's end takes from its words.
+const CROSS_ROOM: f32 = 22.0;
+
+/// A small key with one letter or sign in its middle, lit when chosen.
+pub fn key(p: &mut Painter, ptr: &Pointer, r: RectF, label: &str, on: bool) {
+    chip_as(p, ptr, r, "", None, on.then_some(SIGNAL), false, 0.0);
+    let st = TextStyle { size: 13.0, weight: if on { 600 } else { 400 }, color: if on { WHITE } else { faint(0xDC) }, align: Align::Center, ..TextStyle::default() };
+    p.text(label, r, &st);
+}
+
+fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&str>, tone: Option<Rgba>, tick: bool, room: f32) {
     let look = ptr.look(r);
     let marked = tone.is_some();
     match tone {
@@ -337,7 +347,7 @@ fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&st
         }
     }
     // The check mark sits at the end of the last line, which leaves it room.
-    let check = if tick { 22.0 } else { 0.0 };
+    let check = if tick { 22.0 } else { room };
     let words = RectF { x: r.x + 12.0, w: r.w - 24.0, ..r };
     let short = RectF { w: words.w - check, ..words };
     let st = TextStyle { size: 12.5, weight: if marked { 600 } else { 400 }, color: if marked { WHITE } else { faint(0xDC) }, ..TextStyle::default() };

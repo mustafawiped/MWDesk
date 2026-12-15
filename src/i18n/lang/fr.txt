@@ -768,4 +768,13 @@ Wrong password.	Mot de passe incorrect.
 {}s	{} s
 Quick launch	Lancement rapide
 Not on this PC	Absente de ce PC
-Its apps are listed in config.toml, under [launch]	Ses applis sont listées dans config.toml, sous [launch]
+Add an app	Ajouter une app
+Every app on this PC is in Quick launch already.	Toutes les apps de ce PC sont déjà dans Lancement rapide.
+In the order the tab shows them; × takes one out	Dans l'ordre de l'onglet ; × en retire une
+Its apps are chosen on the Quick launch page	Ses apps se choisissent sur la page Lancement rapide
+None yet: add some below.	Aucune pour l'instant : ajoutez-en ci-dessous.
+Pick a letter, then click an app	Choisissez une lettre, puis cliquez sur une app
+Quick launch is full: remove one to add another.	Lancement rapide est plein : retirez-en une pour en ajouter une autre.
+The apps the Quick launch tab starts	Les apps que lance l'onglet Lancement rapide
+Your apps	Vos apps
+Add	Ajouter

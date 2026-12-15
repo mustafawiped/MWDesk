@@ -98,9 +98,116 @@ pub fn look(items: Vec<LaunchItem>, tx: crate::events::EventSender) {
     }
 }
 
+// --- Choosing the apps, in Settings ---------------------------------------
+
+/// Whether the app Start lists as (`name`, `id`) is in `items` already, by
+/// its name or by its place.
+pub fn has(items: &[LaunchItem], name: &str, id: &str) -> bool {
+    let place = format!("{APPS_FOLDER}{id}");
+    items.iter().any(|i| i.target().trim().eq_ignore_ascii_case(&place) || (i.target().trim().is_empty() && i.name().trim().eq_ignore_ascii_case(name.trim())))
+}
+
+/// Whether another app fits in the tab.
+pub fn has_room(items: &[LaunchItem]) -> bool {
+    items.iter().filter(|i| !i.name().trim().is_empty()).count() < MAX_TILES
+}
+
+/// `items` with the app (`name`, `id`) at the end, kept by its place so a
+/// renamed or same-named app can't take its tile. None when it is there
+/// already, the tab is full, or the id can't be started.
+pub fn adding(items: &[LaunchItem], name: &str, id: &str) -> Option<Vec<LaunchItem>> {
+    let fits = has_room(items) && !has(items, name, id) && crate::taskbar::pins::valid_app_id(id) && !name.trim().is_empty();
+    fits.then(|| items.iter().cloned().chain([LaunchItem::Full { name: name.trim().to_string(), target: format!("{APPS_FOLDER}{id}") }]).collect())
+}
+
+/// `items` without number `i`.
+pub fn removing(items: &[LaunchItem], i: usize) -> Vec<LaunchItem> {
+    items.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, it)| it.clone()).collect()
+}
+
+/// `items` as the TOML value of `launch.apps`.
+pub fn apps_toml(items: &[LaunchItem]) -> String {
+    use crate::settings::edit::toml_string;
+    let each: Vec<String> = items
+        .iter()
+        .map(|i| match i {
+            LaunchItem::Name(n) => toml_string(n),
+            LaunchItem::Full { name, target } => format!("{{ name = {}, target = {} }}", toml_string(name), toml_string(target)),
+        })
+        .collect();
+    format!("[{}]", each.join(", "))
+}
+
+/// The letter an app is filed under: its first letter, or `#`.
+pub fn letter_of(name: &str) -> char {
+    match name.trim().chars().next() {
+        Some(c) if c.is_alphabetic() => c.to_uppercase().next().unwrap_or(c),
+        _ => '#',
+    }
+}
+
+/// The apps Start lists that can be added: not in `items`, startable, each
+/// name once, by name.
+pub fn addable<'a>(apps: &'a [(String, String)], items: &[LaunchItem]) -> Vec<&'a (String, String)> {
+    let mut list: Vec<&(String, String)> =
+        apps.iter().filter(|(n, id)| !n.trim().is_empty() && crate::taskbar::pins::valid_app_id(id) && !has(items, n, id)).collect();
+    list.sort_by_key(|(n, _)| n.trim().to_lowercase());
+    list.dedup_by(|a, b| a.0.trim().eq_ignore_ascii_case(b.0.trim()));
+    list
+}
+
+/// The letters that have apps to add, in order (`#` first).
+pub fn letters(apps: &[&(String, String)]) -> Vec<char> {
+    let mut l: Vec<char> = apps.iter().map(|(n, _)| letter_of(n)).collect();
+    l.sort_by_key(|c| (*c != '#', c.to_lowercase().collect::<String>()));
+    l.dedup();
+    l
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_app_is_added_once_by_its_place_and_only_while_there_is_room() {
+        let items = vec![named("Claude")];
+        assert_eq!(adding(&items, "Claude", "Claude_pzs8sxrjxfjjc!Claude"), None, "there by its name");
+        let added = adding(&items, "PowerShell", "Microsoft.PowerShell_8wekyb3d8bbwe!App").expect("added");
+        assert_eq!(added[1], placed("PowerShell", r"shell:AppsFolder\Microsoft.PowerShell_8wekyb3d8bbwe!App"));
+        assert_eq!(adding(&added, "Another name", "Microsoft.PowerShell_8wekyb3d8bbwe!App"), None, "there by its place");
+        let full: Vec<LaunchItem> = (0..MAX_TILES).map(|i| named(&format!("App {i}"))).collect();
+        assert_eq!(adding(&full, "PowerShell", "Microsoft.PowerShell_8wekyb3d8bbwe!App"), None, "full");
+        assert_eq!(adding(&items, "Odd", "x\"y"), None, "can't be started");
+    }
+
+    #[test]
+    fn removing_takes_away_only_that_one() {
+        let items = vec![named("A"), named("B"), named("C")];
+        assert_eq!(removing(&items, 1), vec![named("A"), named("C")]);
+        assert_eq!(removing(&items, 9), items);
+    }
+
+    #[test]
+    fn the_list_is_written_as_toml_the_config_reads_back() {
+        let items = vec![named("Claude"), placed("Shell \"x\"", r"shell:AppsFolder\Microsoft.PowerShell_8wekyb3d8bbwe!App")];
+        let text = format!("[launch]\napps = {}\n", apps_toml(&items));
+        assert_eq!(crate::config::parse(&text).expect("parses").launch.apps, items);
+        assert_eq!(apps_toml(&[]), "[]");
+    }
+
+    #[test]
+    fn apps_to_add_are_those_not_there_by_name_and_filed_by_letter() {
+        let list = apps();
+        let items = vec![named("claude")];
+        let can = addable(&list, &items);
+        let names: Vec<&str> = can.iter().map(|(n, _)| n.as_str()).collect();
+        assert_eq!(names, ["PowerShell", "Windows PowerShell", "YouTube Music"]);
+        assert_eq!(letters(&can), ['P', 'W', 'Y']);
+        assert_eq!(letter_of("  çay"), 'Ç');
+        assert_eq!(letter_of("7-Zip"), '#');
+        let odd = [("7-Zip".to_string(), "7zip.7zip!App".to_string()), ("ant".to_string(), "Ant.Ant!App".to_string())];
+        assert_eq!(letters(&odd.iter().collect::<Vec<_>>()), ['#', 'A'], "# first, case aside");
+    }
 
     fn named(n: &str) -> LaunchItem {
         LaunchItem::Name(n.into())

@@ -768,4 +768,13 @@ Wrong password.	암호가 틀렸습니다.
 {}s	{}초
 Quick launch	빠른 실행
 Not on this PC	이 PC에 없음
-Its apps are listed in config.toml, under [launch]	앱 목록은 config.toml의 [launch]에 있습니다
+Add an app	앱 추가
+Every app on this PC is in Quick launch already.	이 PC의 모든 앱이 이미 빠른 실행에 있습니다.
+In the order the tab shows them; × takes one out	탭에 보이는 순서대로, ×로 하나를 뺍니다
+Its apps are chosen on the Quick launch page	앱은 빠른 실행 페이지에서 고릅니다
+None yet: add some below.	아직 없습니다. 아래에서 추가하세요.
+Pick a letter, then click an app	글자를 고른 다음 앱을 클릭하세요
+Quick launch is full: remove one to add another.	빠른 실행이 가득 찼습니다. 다른 앱을 추가하려면 하나를 빼세요.
+The apps the Quick launch tab starts	빠른 실행 탭이 여는 앱
+Your apps	내 앱
+Add	추가

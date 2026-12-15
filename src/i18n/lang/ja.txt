@@ -768,4 +768,13 @@ Wrong password.	パスワードが違います。
 {}s	{}秒
 Quick launch	クイック起動
 Not on this PC	この PC にありません
-Its apps are listed in config.toml, under [launch]	アプリは config.toml の [launch] に書かれています
+Add an app	アプリを追加
+Every app on this PC is in Quick launch already.	この PC のアプリはすべてクイック起動にあります。
+In the order the tab shows them; × takes one out	タブに表示される順。× で外します
+Its apps are chosen on the Quick launch page	アプリはクイック起動のページで選びます
+None yet: add some below.	まだありません。下から追加してください。
+Pick a letter, then click an app	文字を選んでからアプリをクリック
+Quick launch is full: remove one to add another.	クイック起動がいっぱいです。追加するには 1 つ外してください。
+The apps the Quick launch tab starts	クイック起動タブが開くアプリ
+Your apps	あなたのアプリ
+Add	追加

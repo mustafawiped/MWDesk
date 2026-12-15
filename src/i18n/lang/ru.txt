@@ -768,4 +768,13 @@ Wrong password.	Неверный пароль.
 {}s	{} с
 Quick launch	Быстрый запуск
 Not on this PC	Нет на этом ПК
-Its apps are listed in config.toml, under [launch]	Приложения перечислены в config.toml, в разделе [launch]
+Add an app	Добавить приложение
+Every app on this PC is in Quick launch already.	Все приложения этого ПК уже в быстром запуске.
+In the order the tab shows them; × takes one out	В том порядке, в каком их показывает вкладка; × убирает одно
+Its apps are chosen on the Quick launch page	Его приложения выбираются на странице «Быстрый запуск»
+None yet: add some below.	Пока нет: добавьте ниже.
+Pick a letter, then click an app	Выберите букву, затем нажмите на приложение
+Quick launch is full: remove one to add another.	Быстрый запуск заполнен: уберите одно, чтобы добавить другое.
+The apps the Quick launch tab starts	Приложения, которые запускает вкладка «Быстрый запуск»
+Your apps	Ваши приложения
+Add	Добавить

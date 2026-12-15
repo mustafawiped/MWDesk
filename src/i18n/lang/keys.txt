@@ -13,9 +13,11 @@ Accent
 Accent colour
 Accessibility
 Activation
+Add
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
+Add an app
 Add your own
 Airplane mode
 All
@@ -153,6 +155,7 @@ End task
 Energy saver
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Events from the calendars you use
+Every app on this PC is in Quick launch already.
 Every screen
 Extend
 Fetched from LRCLIB using the song's title, artist, album and length
@@ -219,6 +222,7 @@ Icon zoom
 Icons grow under the pointer
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
+In the order the tab shows them; × takes one out
 In {} days
 Install
 Install and restart
@@ -240,7 +244,7 @@ It shows when the pointer touches the top of the screen
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
 Items to keep
-Its apps are listed in config.toml, under [launch]
+Its apps are chosen on the Quick launch page
 Its level; a click opens the volume, the wheel over it turns it
 Its settings and history are gone too.
 Its settings are kept for the next time.
@@ -354,6 +358,7 @@ No reset codes left
 No screenshot
 No sound device
 No wireless displays found
+None yet: add some below.
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
 Normal
@@ -436,6 +441,7 @@ Paused
 Permission wasn't given
 Phone
 Photos
+Pick a letter, then click an app
 Pick an area or a window, from any app
 Pin to taskbar
 Pinned items are always kept
@@ -454,6 +460,7 @@ Push the pointer against the edge to bring the dock back
 Quick
 Quick Controls
 Quick launch
+Quick launch is full: remove one to add another.
 Quick settings
 Quick settings button
 Quit
@@ -571,6 +578,7 @@ That picture couldn't be written
 That time is over
 The AI tab is full: hide one to add another.
 The Windows logo in your accent colour, or in Windows' blue
+The apps the Quick launch tab starts
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
 The closed island, solid
@@ -722,6 +730,7 @@ Wrong password.
 W{}
 Yesterday
 You're all caught up
+Your apps
 Your calendars
 Your info
 Your {} minute timer

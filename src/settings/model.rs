@@ -14,7 +14,7 @@ use crate::window::hotkeys::Hotkey;
 fn panel_words(id: PanelId) -> &'static str {
     match id {
         PanelId::ScreenTime => k!("Off: nothing is counted. It never leaves your PC."),
-        PanelId::Launch => k!("Its apps are listed in config.toml, under [launch]"),
+        PanelId::Launch => k!("Its apps are chosen on the Quick launch page"),
         _ => "",
     }
 }
@@ -63,6 +63,10 @@ pub enum Control {
     AiAssistants,
     /// Assistants found on this PC, and Paste link.
     AiAdd,
+    /// The Quick launch tab's apps, each with ×.
+    LaunchMine,
+    /// Apps on this PC to add to it, by letter.
+    LaunchAdd,
     /// The music player the island follows.
     Player,
     /// The languages as chips (`general.language`).
@@ -104,6 +108,8 @@ impl Control {
                 | Control::AiAssistants
                 | Control::AiAdd
                 | Control::Player
+                | Control::LaunchMine
+                | Control::LaunchAdd
         )
     }
 }
@@ -150,7 +156,7 @@ fn slider(table: &'static str, key: &'static str, min: f32, max: f32, step: f32,
 }
 
 /// Pages that only matter while their tab is on: the page's title, the tab.
-const TAB_PAGES: [(&str, &str); 1] = [(k!("AI"), "ai")];
+const TAB_PAGES: [(&str, &str); 2] = [(k!("AI"), "ai"), (k!("Quick launch"), "launch")];
 
 /// The pages Settings shows with `cfg`: a tab's own page only while that
 /// tab is on.
@@ -535,6 +541,16 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(k!("Assistants"), k!("Click one to show or hide it in the AI tab"), Control::AiAssistants),
                 row(k!("Add your own"), k!("AI apps on this PC, a website, or any program"), Control::AiAdd),
+            ],
+        },
+        Page {
+            title: k!("Quick launch"),
+            glyph: '\u{E945}',
+            subtitle: k!("The apps the Quick launch tab starts"),
+            colour: Rgba(0x3B, 0x9E, 0xF0, 0xFF),
+            rows: vec![
+                row(k!("Your apps"), k!("In the order the tab shows them; × takes one out"), Control::LaunchMine),
+                row(k!("Add an app"), k!("Pick a letter, then click an app"), Control::LaunchAdd),
             ],
         },
         Page {

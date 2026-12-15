@@ -1361,6 +1361,10 @@ impl App {
             }
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
+            AppEvent::OpenSettingsAt(title) => {
+                crate::settings::window::open_at(&self.dev, title);
+                crate::wallpaper::colours::look(false, self.tx.clone());
+            }
             AppEvent::CloseIsland => self.collapse(),
             AppEvent::Notes(a) => self.give(PanelId::Notes, AppEvent::Notes(a)),
             AppEvent::Tool(n) => {

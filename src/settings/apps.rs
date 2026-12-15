@@ -28,31 +28,31 @@ pub enum AppsHit {
 }
 
 /// From the row's top to the first chip; chips' least width, height and gap.
-const TOP: f32 = 60.0;
+pub(super) const TOP: f32 = 60.0;
 const CHIP_W: f32 = 150.0;
-const CHIP_H: f32 = 42.0;
-const GAP: f32 = 10.0;
-const LINE_H: f32 = 20.0;
+pub(super) const CHIP_H: f32 = 42.0;
+pub(super) const GAP: f32 = 10.0;
+pub(super) const LINE_H: f32 = 20.0;
 const BUTTON_H: f32 = 30.0;
 /// Under the last thing in a row.
-const BOTTOM: f32 = 20.0;
+pub(super) const BOTTOM: f32 = 20.0;
 
 fn in_row(w: f32) -> usize {
     ((w - 2.0 * INSET + GAP) / (CHIP_W + GAP)).max(1.0) as usize
 }
 
 /// Chip number `i`, the chips sharing the card's width.
-fn chip_at(r: RectF, top: f32, i: usize) -> RectF {
+pub(super) fn chip_at(r: RectF, top: f32, i: usize) -> RectF {
     let n = in_row(r.w);
     let w = (r.w - 2.0 * INSET - (n - 1) as f32 * GAP) / n as f32;
     RectF { x: r.x + INSET + (i % n) as f32 * (w + GAP), y: top + (i / n) as f32 * (CHIP_H + GAP), w, h: CHIP_H }
 }
 
-fn grid_h(count: usize, w: f32) -> f32 {
+pub(super) fn grid_h(count: usize, w: f32) -> f32 {
     if count == 0 { 0.0 } else { count.div_ceil(in_row(w)) as f32 * (CHIP_H + GAP) - GAP }
 }
 
-fn note(p: &mut Painter, r: RectF, y: f32, words: &str) {
+pub(super) fn note(p: &mut Painter, r: RectF, y: f32, words: &str) {
     let st = TextStyle { size: 12.0, color: faint(0x80), ..TextStyle::default() };
     p.text(words, RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: LINE_H }, &st);
 }
@@ -120,6 +120,19 @@ pub fn look_again() {
     if let Err(e) = spawned {
         log::debug(&format!("settings apps: {e}"));
         LOOKING.store(false, Ordering::SeqCst);
+    }
+}
+
+/// The apps Windows lists (name, AppUserModelID); None while still looking.
+pub fn list() -> Option<Vec<(String, String)>> {
+    APPS.lock().ok()?.clone()
+}
+
+/// Stands in for the apps of a PC, in pictures and tests.
+#[cfg(test)]
+pub fn set_list(list: Vec<(String, String)>) {
+    if let Ok(mut a) = APPS.lock() {
+        *a = Some(list);
     }
 }
 

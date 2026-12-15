@@ -29,6 +29,8 @@ pub enum Action {
     Ai(usize),
     /// Starts an app from the Quick launch tab.
     Launch(usize),
+    /// The Quick launch tab's + tile: its page in Settings.
+    LaunchAdd,
     /// One of the places the empty Music tab offers.
     Listen(usize),
     /// The music panel's volume bar (a drag region).

@@ -768,4 +768,13 @@ Wrong password.	密码错误。
 {}s	{} 秒
 Quick launch	快速启动
 Not on this PC	此电脑上没有
-Its apps are listed in config.toml, under [launch]	应用列在 config.toml 的 [launch] 下
+Add an app	添加应用
+Every app on this PC is in Quick launch already.	此电脑上的所有应用都已在快速启动中。
+In the order the tab shows them; × takes one out	按标签页显示的顺序；点 × 移除一个
+Its apps are chosen on the Quick launch page	它的应用在“快速启动”页面中选择
+None yet: add some below.	还没有：在下方添加。
+Pick a letter, then click an app	选一个字母，再点一个应用
+Quick launch is full: remove one to add another.	快速启动已满：移除一个才能添加另一个。
+The apps the Quick launch tab starts	快速启动标签页打开的应用
+Your apps	你的应用
+Add	添加

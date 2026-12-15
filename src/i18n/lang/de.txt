@@ -768,4 +768,13 @@ Wrong password.	Falsches Passwort.
 {}s	{} s
 Quick launch	Schnellstart
 Not on this PC	Nicht auf diesem PC
-Its apps are listed in config.toml, under [launch]	Die Apps stehen in config.toml unter [launch]
+Add an app	App hinzufügen
+Every app on this PC is in Quick launch already.	Jede App auf diesem PC ist schon im Schnellstart.
+In the order the tab shows them; × takes one out	In der Reihenfolge des Tabs; × nimmt eine heraus
+Its apps are chosen on the Quick launch page	Seine Apps werden auf der Seite Schnellstart gewählt
+None yet: add some below.	Noch keine: unten welche hinzufügen.
+Pick a letter, then click an app	Einen Buchstaben wählen, dann eine App anklicken
+Quick launch is full: remove one to add another.	Der Schnellstart ist voll: entferne eine, um eine andere hinzuzufügen.
+The apps the Quick launch tab starts	Die Apps, die der Schnellstart-Tab startet
+Your apps	Deine Apps
+Add	Hinzufügen

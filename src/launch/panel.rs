@@ -28,6 +28,8 @@ const SPACE: f32 = 10.0;
 
 /// An app's tile until its icon is read.
 const GLYPH_APP: char = '\u{E71D}';
+/// The tile that opens the tab's page in Settings.
+const GLYPH_ADD: char = '\u{E710}';
 
 #[derive(Default)]
 pub struct LaunchPanel {
@@ -38,6 +40,11 @@ pub struct LaunchPanel {
 }
 
 impl LaunchPanel {
+    /// Whether the + tile shows: while another app fits.
+    fn adds(&self) -> bool {
+        self.tiles.len() < super::MAX_TILES
+    }
+
     fn icon_of(&self, state: &State) -> Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1> {
         let State::Opens(target) = state else { return None };
         #[cfg(test)]
@@ -84,8 +91,8 @@ impl Panel for LaunchPanel {
         let name = TextStyle { size: 11.0, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };
         let dim = TextStyle { color: theme.subtext, ..name.clone() };
         let note = TextStyle { size: 10.0, weight: 400, ..dim.clone() };
-        let n = self.tiles.len();
-        let widest = self.tiles.iter().map(|t| p.text_width(&t.name, &name)).fold(0.0, f32::max);
+        let n = self.tiles.len() + usize::from(self.adds());
+        let widest = self.tiles.iter().map(|t| p.text_width(&t.name, &name)).fold(p.text_width(tr("Add"), &name), f32::max);
         let cols = columns(n, widest, area.w);
         for (i, t) in self.tiles.iter().enumerate() {
             let r = tile(i, n, cols, area);
@@ -110,9 +117,22 @@ impl Panel for LaunchPanel {
                 hits.push(HitRegion { rect: r, action: Action::Launch(i), drag: false });
             }
         }
+        if self.adds() {
+            let r = tile(n - 1, n, cols, area);
+            p.round_rect(r, RADIUS, Rgba(theme.text.0, theme.text.1, theme.text.2, MISSING_ALPHA));
+            let y = r.y + (r.h - LOGO - SPACE - LABEL_H) / 2.0;
+            p.icon(GLYPH_ADD, RectF { x: r.x + (r.w - LOGO) / 2.0, y, w: LOGO, h: LOGO }, 18.0, theme.subtext);
+            p.text(tr("Add"), RectF { y: y + LOGO + SPACE, h: LABEL_H, ..r }, &dim);
+            hits.push(HitRegion { rect: r, action: Action::LaunchAdd, drag: false });
+        }
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
+        if let Action::LaunchAdd = a {
+            ctx.tx.send(AppEvent::OpenSettingsAt(k!("Quick launch")));
+            ctx.tx.send(AppEvent::CloseIsland);
+            return false;
+        }
         if let Action::Launch(i) = a
             && let Some(Tile { state: State::Opens(target), .. }) = self.tiles.get(*i)
         {
@@ -182,8 +202,10 @@ mod tests {
             let mut panel = panel();
             panel.draw(p, area, &mut hits);
         });
-        assert_eq!(hits.len(), super::super::DEFAULT_APPS.len() - 2);
-        assert!(hits.iter().all(|h| matches!(h.action, Action::Launch(_))));
+        assert_eq!(hits.len(), super::super::DEFAULT_APPS.len() - 2 + 1, "and the + tile");
+        let (add, apps) = hits.split_last().unwrap();
+        assert!(apps.iter().all(|h| matches!(h.action, Action::Launch(_))));
+        assert_eq!(add.action, Action::LaunchAdd);
         let st = TextStyle { size: 11.0, weight: 600, ..TextStyle::default() };
         crate::ui::painter::shot::take("launch-names", 496, 202, |p| {
             for h in &hits {
@@ -194,6 +216,17 @@ mod tests {
         });
         let last = hits.last().unwrap().rect;
         assert!(last.x + last.w <= area.w + 0.01 && last.y + last.h <= area.h + 0.01);
+    }
+
+    #[test]
+    fn the_plus_tile_shows_while_another_app_fits_and_alone_when_there_are_none() {
+        let full = LaunchPanel { tiles: vec![Tile { name: "A".into(), state: State::Missing }; super::super::MAX_TILES], made_up: Vec::new() };
+        assert!(!full.adds());
+        let mut empty = LaunchPanel::default();
+        assert!(empty.adds());
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::take("launch-empty", 496, 202, |p| empty.draw(p, RectF { x: 0.0, y: 0.0, w: 496.0, h: 202.0 }, &mut hits));
+        assert_eq!(hits.iter().map(|h| h.action.clone()).collect::<Vec<_>>(), [Action::LaunchAdd]);
     }
 
     #[test]

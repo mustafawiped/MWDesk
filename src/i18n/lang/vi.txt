@@ -768,4 +768,13 @@ Wrong password.	Sai mật khẩu.
 {}s	{}s
 Quick launch	Khởi chạy nhanh
 Not on this PC	Không có trên PC này
-Its apps are listed in config.toml, under [launch]	Các ứng dụng được liệt kê trong config.toml, mục [launch]
+Add an app	Thêm ứng dụng
+Every app on this PC is in Quick launch already.	Mọi ứng dụng trên PC này đã có trong Khởi chạy nhanh.
+In the order the tab shows them; × takes one out	Theo thứ tự tab hiển thị; × để bỏ một ứng dụng
+Its apps are chosen on the Quick launch page	Ứng dụng được chọn trên trang Khởi chạy nhanh
+None yet: add some below.	Chưa có: hãy thêm ở bên dưới.
+Pick a letter, then click an app	Chọn một chữ cái, rồi nhấp vào một ứng dụng
+Quick launch is full: remove one to add another.	Khởi chạy nhanh đã đầy: bỏ một ứng dụng để thêm ứng dụng khác.
+The apps the Quick launch tab starts	Các ứng dụng mà tab Khởi chạy nhanh mở
+Your apps	Ứng dụng của bạn
+Add	Thêm

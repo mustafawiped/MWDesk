@@ -91,6 +91,8 @@ pub enum AppEvent {
     Run(crate::window::tray::TrayCommand),
     /// The dock's battery was clicked: open the notch's Quick Controls.
     OpenControls,
+    /// Settings, at the page with this title (its English key).
+    OpenSettingsAt(&'static str),
     /// Found by the Search tab's background threads.
     Search(crate::search::News),
     /// The Quick launch tab's apps, looked up on this PC.

@@ -189,7 +189,9 @@ desktop with a cable, is grey and comes last.
 
 ### Quick launch
 
-Up to 21 apps, a click away. Each is found by the name Start shows for it. One
+Up to 21 apps, a click away. Choose them in **Settings, Quick launch**: pick a
+letter, click an app to add it, and × takes one out. The tab's **+** tile opens that
+page too. In `config.toml` each is found by the name Start shows for it. One
 that isn't found stays grey with "Not on this PC". Then write where it is:
 
 ```toml
