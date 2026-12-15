@@ -1,7 +1,6 @@
 //! Updates from the project's releases on GitHub: looked for every ten
 //! minutes, fetched, and put in place when the user says so. Nothing is run
-//! that isn't signed with the project's own key. The copy from the Microsoft
-//! Store does none of this: the Store updates it.
+//! that isn't signed with the project's own key.
 
 pub mod offer;
 
@@ -132,8 +131,8 @@ fn fetched(offer: &Offer) -> Option<Vec<u8>> {
 /// Looks at the newest release, and fetches its setup if it is newer.
 fn look(ready: &Option<Offer>) -> Result<Status, String> {
     let net = Net::new().map_err(|e| e.to_string())?;
-    let json = net.json(&format!("{FEED}update.json")).map_err(|e| e.to_string())?;
-    let offer = match offer::read_feed(json, offer::current()) {
+    let (status, body) = net.text(&format!("{FEED}update.json")).map_err(|e| e.to_string())?;
+    let offer = match offer::read_feed(offer::classify(status, &body), offer::current())? {
         Found::Latest => return Ok(Status::Latest),
         Found::Refused => return Err("the release isn't signed by the project".into()),
         Found::Newer(o) => o,
@@ -246,7 +245,23 @@ mod tests {
 
     #[test]
     fn a_missing_release_is_no_update() {
-        // A 404 or an empty body comes out of `Net::json` as None.
-        assert_eq!(offer::read_feed(None, [0, 0, 0]), Found::Latest);
+        let feed = offer::classify(404, "Not Found");
+        assert_eq!(feed, offer::Feed::Missing);
+        assert_eq!(offer::read_feed(feed, [0, 0, 0]), Ok(Found::Latest));
+    }
+
+    #[test]
+    fn a_server_error_is_trouble_not_the_newest() {
+        for status in [500, 502, 503, 403, 429] {
+            assert!(matches!(offer::classify(status, "{}"), offer::Feed::Trouble(_)), "{status}");
+        }
+        assert!(offer::read_feed(offer::classify(500, ""), [0, 0, 0]).is_err());
+    }
+
+    #[test]
+    fn a_broken_feed_file_is_trouble() {
+        assert!(matches!(offer::classify(200, "<html>oops"), offer::Feed::Trouble(_)));
+        assert!(matches!(offer::classify(200, ""), offer::Feed::Trouble(_)));
+        assert!(offer::read_feed(offer::classify(200, "nope"), [0, 0, 0]).is_err());
     }
 }

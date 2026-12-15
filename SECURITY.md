@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Only the latest version of MWDesk gets fixes, on GitHub. Installed copies update themselves, so please check that a
-problem is still there in the
+Only the latest version of MWDesk gets fixes, on GitHub. Installed copies
+update themselves, so please check that a problem is still there in the
 [latest release](https://github.com/mustafawiped/PixelPerch/releases/latest).
 
 ## Reporting a problem

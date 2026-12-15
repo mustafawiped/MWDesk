@@ -30,7 +30,7 @@ body:
     attributes:
       label: MWDesk version
       description: Settings → Data & about shows it.
-      placeholder: "1.2.9"
+      placeholder: "1.0.0"
     validations:
       required: true
   - type: dropdown

@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed: 9 December 2026. This is for MWDesk from GitHub.
+Last changed: 15 December 2026. This is for MWDesk from GitHub.
 
 **In short:** MWDesk has no account, no advertising and no tracking. Its
 maker, mustafawiped, receives nothing about you. What the app keeps stays on your
@@ -26,8 +26,8 @@ All of it is in the app's own data folder on your PC, and so are your settings,
 with the place you typed for the weather.
 
 Copies from password managers are left out unless you switch them on in
-Settings; if you do, they are encrypted. Everything else is kept as ordinary
-files.
+Settings; if you do, they are encrypted. Other text is kept as ordinary files,
+except notes and calendar links (see above).
 
 ## What goes online
 

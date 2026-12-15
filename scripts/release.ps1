@@ -15,6 +15,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
+# Always the owner's repository: a clone with an `upstream` remote must not
+# make gh pick the other one.
+$Repo = 'mustafawiped/PixelPerch'
+$origin = (git -C $root remote get-url origin 2>$null)
+if ($origin -match 'github\.com[:/]([^/]+/[^/]+?)(\.git)?$') { $Repo = $Matches[1] }
 if (-not $Keys) { $Keys = Join-Path (Split-Path $root) 'mwdesk-Keys' }
 # The owner's Rust; elsewhere the usual one is used.
 if (Test-Path 'E:\Rust\cargo\bin') {
@@ -69,5 +74,5 @@ try {
     # Both files at once: "latest" must never have one without the other.
     $text = Join-Path $dist 'notes.md'
     [IO.File]::WriteAllText($text, $(if ($Notes) { $Notes } else { "MWDesk $Version" }))
-    Step 'Release' { & $Gh release create "v$Version" $setup $zip $offer --title "MWDesk $Version" --notes-file $text --latest }
+    Step 'Release' { & $Gh release create "v$Version" $setup $zip $offer --repo $Repo --title "MWDesk $Version" --notes-file $text --latest }
 } finally { Pop-Location }

@@ -99,10 +99,33 @@ pub fn read(json: serde_json::Value, now: Version) -> Found {
     }
 }
 
-/// The answer of the feed: no release yet (a 404, or nothing to read) is
-/// simply no update, not trouble.
-pub fn read_feed(json: Option<serde_json::Value>, now: Version) -> Found {
-    json.map_or(Found::Latest, |j| read(j, now))
+/// What the feed's server said.
+#[derive(Debug, PartialEq)]
+pub enum Feed {
+    /// A 404: there is no release yet.
+    Missing,
+    Answer(serde_json::Value),
+    /// Anything else: an outage, a limit, a file that can't be read.
+    Trouble(String),
+}
+
+/// Only a real 404 is "no release"; a server that is down or a broken file
+/// must not read as "this is the newest".
+pub fn classify(status: u16, body: &str) -> Feed {
+    match status {
+        404 => Feed::Missing,
+        200..=299 => serde_json::from_str(body).map_or_else(|_| Feed::Trouble("the feed isn't valid JSON".into()), Feed::Answer),
+        _ => Feed::Trouble(format!("the feed answered {status}")),
+    }
+}
+
+/// No release yet is simply no update; trouble is an error.
+pub fn read_feed(feed: Feed, now: Version) -> Result<Found, String> {
+    match feed {
+        Feed::Missing => Ok(Found::Latest),
+        Feed::Answer(j) => Ok(read(j, now)),
+        Feed::Trouble(why) => Err(why),
+    }
 }
 
 impl Offer {

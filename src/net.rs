@@ -45,6 +45,15 @@ impl Net {
         Ok(serde_json::from_str(&body.to_string_lossy()).ok())
     }
 
+    /// The status and body of any answer, so a caller can tell "not found"
+    /// from a server that is failing.
+    pub fn text(&self, url: &str) -> Result<(u16, String)> {
+        let resp = self.0.GetAsync(&Uri::CreateUri(&HSTRING::from(url))?)?.join()?;
+        let status = resp.StatusCode()?.0 as u16;
+        let body = resp.Content()?.ReadAsStringAsync()?.join()?;
+        Ok((status, body.to_string_lossy()))
+    }
+
     pub fn bytes(&self, url: &str) -> Result<Option<Vec<u8>>> {
         self.bytes_up_to(url, MAX_BYTES)
     }

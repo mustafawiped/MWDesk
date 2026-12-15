@@ -402,7 +402,7 @@ impl NotesPanel {
         Some((file.clone(), bytes?))
     }
 
-    /// Writes what waits, through `kept` so the Store's seal is on top. It
+    /// Writes what waits, through `kept`, which writes the file whole or not at all. It
     /// stays for another try when that fails. `durable`: on the disk before
     /// it returns.
     fn flush(&mut self, durable: bool) {
