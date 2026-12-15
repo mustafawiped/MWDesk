@@ -215,15 +215,15 @@ impl Default for Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 15] = [
-    "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 16] = [
+    "music", "search", "ai", "launch", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 2;
+pub const PANELS_VERSION: u32 = 3;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 4] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2)];
+const LATER_PANELS: [(&str, u32); 5] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("launch", 3)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -313,6 +313,48 @@ pub struct MusicCfg {
     pub player: String,
     /// The buttons under the record show only the app icons, no names.
     pub icons_only: bool,
+}
+
+/// The Quick launch tab: the apps it starts, in order.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LaunchCfg {
+    pub apps: Vec<LaunchItem>,
+}
+
+impl Default for LaunchCfg {
+    fn default() -> Self {
+        Self { apps: crate::launch::DEFAULT_APPS.iter().map(|n| LaunchItem::Name(n.to_string())).collect() }
+    }
+}
+
+/// An app of the Quick launch tab: its name as Start shows it, or a name
+/// and where it is (a program's path or `shell:AppsFolder\<id>`).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(untagged)]
+pub enum LaunchItem {
+    Name(String),
+    Full {
+        name: String,
+        #[serde(default)]
+        target: String,
+    },
+}
+
+impl LaunchItem {
+    pub fn name(&self) -> &str {
+        match self {
+            LaunchItem::Name(n) | LaunchItem::Full { name: n, .. } => n,
+        }
+    }
+
+    /// Where it is; empty when it is to be found by its name.
+    pub fn target(&self) -> &str {
+        match self {
+            LaunchItem::Name(_) => "",
+            LaunchItem::Full { target, .. } => target,
+        }
+    }
 }
 
 /// The AI tab (#27): which of the well-known assistants it shows, and the
@@ -779,6 +821,7 @@ pub struct Config {
     pub preview: PreviewCfg,
     pub screenshots: ScreenshotsCfg,
     pub ai: AiCfg,
+    pub launch: LaunchCfg,
 }
 
 impl Default for Config {
@@ -803,6 +846,7 @@ impl Default for Config {
             preview: PreviewCfg::default(),
             screenshots: ScreenshotsCfg::default(),
             ai: AiCfg::default(),
+            launch: LaunchCfg::default(),
         };
         c.add_builtin_themes();
         c
@@ -1061,10 +1105,19 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["launch", "controls", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "launch", "todo", "notes", "tools", "shelf", "screentime"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "launch", "todo", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"ai\", \"tools\"]\npanels_version = 2"), ["music", "ai", "launch", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "tools"]);
+    }
+
+    #[test]
+    fn launch_apps_are_names_or_names_with_a_place() {
+        let c = parse("[launch]\napps = [\"Claude\", { name = \"TairaDPI\", target = 'C:\\Apps\\TairaDPI.exe' }]").unwrap();
+        assert_eq!(c.launch.apps, [LaunchItem::Name("Claude".into()), LaunchItem::Full { name: "TairaDPI".into(), target: r"C:\Apps\TairaDPI.exe".into() }]);
+        assert_eq!(parse("").unwrap().launch.apps.len(), crate::launch::DEFAULT_APPS.len());
+        assert!(parse("[launch]\napps = []").unwrap().launch.apps.is_empty());
     }
 
     #[test]

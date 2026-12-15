@@ -748,3 +748,6 @@ Type your password to open them.	Nhập mật khẩu của bạn để mở.
 Without the password, the notes can't be opened again.	Không có mật khẩu thì không thể mở lại ghi chú.
 Wrong password.	Sai mật khẩu.
 {}s	{}s
+Quick launch	Khởi chạy nhanh
+Not on this PC	Không có trên PC này
+Its apps are listed in config.toml, under [launch]	Các ứng dụng được liệt kê trong config.toml, mục [launch]

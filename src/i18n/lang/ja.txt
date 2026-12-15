@@ -748,3 +748,6 @@ Type your password to open them.	開くにはパスワードを入力してく�
 Without the password, the notes can't be opened again.	パスワードがないと、メモをもう開けません。
 Wrong password.	パスワードが違います。
 {}s	{}秒
+Quick launch	クイック起動
+Not on this PC	この PC にありません
+Its apps are listed in config.toml, under [launch]	アプリは config.toml の [launch] に書かれています

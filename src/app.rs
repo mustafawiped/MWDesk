@@ -282,6 +282,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
     match id {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
+        PanelId::Launch => Box::new(crate::launch::panel::LaunchPanel::default()),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
@@ -1281,6 +1282,7 @@ impl App {
             | AppEvent::Wallpaper(_)
             | AppEvent::DailyWallpaper
             | AppEvent::Search(_)
+            | AppEvent::Launch(_)
             | AppEvent::TaskSample(_)
             | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)

@@ -748,3 +748,6 @@ Type your password to open them.	Escribe tu contraseña para abrirlas.
 Without the password, the notes can't be opened again.	Sin la contraseña, las notas no se pueden volver a abrir.
 Wrong password.	Contraseña incorrecta.
 {}s	{} s
+Quick launch	Inicio rápido
+Not on this PC	No está en este PC
+Its apps are listed in config.toml, under [launch]	Sus apps se indican en config.toml, en [launch]

@@ -748,3 +748,6 @@ Type your password to open them.	Notları açmak için parolanızı yazın.
 Without the password, the notes can't be opened again.	Parola olmadan notlar bir daha açılamaz.
 Wrong password.	Yanlış parola.
 {}s	{}sn
+Quick launch	Hızlı erişim
+Not on this PC	Bu bilgisayarda yok
+Its apps are listed in config.toml, under [launch]	Uygulamaları config.toml dosyasında, [launch] altında

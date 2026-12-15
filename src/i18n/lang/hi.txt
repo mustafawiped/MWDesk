@@ -748,3 +748,6 @@ Type your password to open them.	इन्हें खोलने के ल�
 Without the password, the notes can't be opened again.	पासवर्ड के बिना नोट्स दोबारा नहीं खोले जा सकते।
 Wrong password.	गलत पासवर्ड।
 {}s	{} सेकंड
+Quick launch	त्वरित लॉन्च
+Not on this PC	इस पीसी पर नहीं
+Its apps are listed in config.toml, under [launch]	इसके ऐप config.toml में [launch] के नीचे हैं

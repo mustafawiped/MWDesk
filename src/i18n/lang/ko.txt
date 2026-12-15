@@ -748,3 +748,6 @@ Type your password to open them.	메모를 열려면 암호를 입력하세요.
 Without the password, the notes can't be opened again.	암호가 없으면 메모를 다시 열 수 없습니다.
 Wrong password.	암호가 틀렸습니다.
 {}s	{}초
+Quick launch	빠른 실행
+Not on this PC	이 PC에 없음
+Its apps are listed in config.toml, under [launch]	앱 목록은 config.toml의 [launch]에 있습니다
