@@ -37,7 +37,7 @@ use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
-use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
+use super::model::{Control, Page, Row, cards, chosen_language, languages, pages_for, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
@@ -183,7 +183,7 @@ pub fn refresh() {
 /// The settings themselves mean something else now.
 pub fn reread() {
     if let Some(w) = state(HWND(OPEN.get() as *mut _)) {
-        w.view.cfg = read_config();
+        w.view.set_cfg(read_config());
         w.retitle();
         w.redraw();
     }
@@ -317,7 +317,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View::new(read_config()),
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -338,7 +338,7 @@ impl Win {
             }
             WM_ACTIVATE => {
                 // Pick up edits made in the file or the island meanwhile.
-                self.view.cfg = read_config();
+                self.view.set_cfg(read_config());
                 self.redraw();
                 return None;
             }
@@ -684,7 +684,7 @@ impl Win {
                 if crate::i18n::apply(&c.general.language) {
                     self.retitle();
                 }
-                self.view.cfg = c;
+                self.view.set_cfg(c);
             }
             Err(e) => log::debug(&format!("settings: {e}")),
         }
@@ -692,6 +692,19 @@ impl Win {
 }
 
 impl View {
+    fn new(cfg: Config) -> View {
+        View { pages: pages_for(&cfg), page: 0, cfg, scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None }
+    }
+
+    /// Takes settings read again: a tab's page comes or goes with its tab,
+    /// and the page shown stays shown.
+    fn set_cfg(&mut self, cfg: Config) {
+        let title = self.pages.get(self.page).map(|p| p.title);
+        self.pages = pages_for(&cfg);
+        self.page = title.and_then(|t| self.pages.iter().position(|p| p.title == t)).unwrap_or(0);
+        self.cfg = cfg;
+    }
+
     /// The whole window; `backdrop` when Windows paints no glass behind it.
     fn draw(&self, p: &mut Painter, backdrop: bool, hits: &mut Vec<(RectF, Hit)>) {
         let (w, h) = self.size;
@@ -1216,6 +1229,7 @@ fn under(hits: &[(RectF, Hit)], at: Option<(f32, f32)>) -> Option<RectF> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::model::pages;
 
     /// The window at its first size, less the title bar.
     const W: f32 = START_W;

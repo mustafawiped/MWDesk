@@ -134,6 +134,16 @@ fn slider(table: &'static str, key: &'static str, min: f32, max: f32, step: f32,
     Control::Slider { table, key, min, max, step, unit, get }
 }
 
+/// Pages that only matter while their tab is on: the page's title, the tab.
+const TAB_PAGES: [(&str, &str); 1] = [(k!("AI"), "ai")];
+
+/// The pages Settings shows with `cfg`: a tab's own page only while that
+/// tab is on.
+pub fn pages_for(cfg: &Config) -> Vec<Page> {
+    let shown = |p: &Page| TAB_PAGES.iter().all(|(title, tab)| p.title != *title || cfg.panels.iter().any(|n| n == tab));
+    pages().into_iter().filter(shown).collect()
+}
+
 pub fn pages() -> Vec<Page> {
     vec![
         Page {
@@ -582,6 +592,16 @@ pub fn is_glass(b: Backdrop) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_ai_page_shows_only_while_its_tab_is_on() {
+        let has_ai = |cfg: &Config| pages_for(cfg).iter().any(|p| p.title == "AI");
+        let mut cfg = Config::default();
+        assert!(!has_ai(&cfg));
+        cfg.panels.push("ai".into());
+        assert!(has_ai(&cfg));
+        assert_eq!(pages_for(&cfg).len(), pages().len());
+    }
     use crate::settings::edit::{set_value, toml_string};
 
     #[test]

@@ -220,10 +220,20 @@ pub const PANELS: [&str; 16] = [
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 3;
+pub const PANELS_VERSION: u32 = 4;
 
 /// Tabs that came later, and with which version.
 const LATER_PANELS: [(&str, u32); 5] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("launch", 3)];
+
+/// Tabs that are off until switched on in Settings: the owner took the AI
+/// tab out (2026-12-15). Lists written before `since` lose it once.
+pub const OFF_AT_FIRST: [&str; 1] = ["ai"];
+const TAKEN_OUT: [(&str, u32); 1] = [("ai", 4)];
+
+/// The tabs of a new config: every one but those off at first.
+fn first_panels() -> Vec<String> {
+    PANELS.iter().filter(|p| !OFF_AT_FIRST.contains(p)).map(|p| p.to_string()).collect()
+}
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -846,7 +856,7 @@ impl Default for Config {
             island: IslandCfg::default(),
             theme: "glass".into(),
             themes: BTreeMap::new(),
-            panels: PANELS.map(String::from).to_vec(),
+            panels: first_panels(),
             panels_version: 0,
             popups: PopupsCfg::default(),
             music: MusicCfg::default(),
@@ -891,6 +901,12 @@ impl Config {
         for (name, since) in LATER_PANELS {
             if since > self.panels_version && !self.panels.iter().any(|p| p.eq_ignore_ascii_case(name)) {
                 self.panels = with_panel(&self.panels, name);
+            }
+        }
+        for (name, since) in TAKEN_OUT {
+            // Switched on again in Settings, which writes the version, it stays.
+            if since > self.panels_version && self.panels.len() > 1 {
+                self.panels.retain(|p| !p.eq_ignore_ascii_case(name));
             }
         }
     }
@@ -1104,7 +1120,7 @@ speed = \"quick\"
     #[test]
     fn empty_text_gives_defaults() {
         let c = parse("").unwrap();
-        assert_eq!(c.panels, PANELS);
+        assert_eq!(c.panels, PANELS.iter().filter(|p| **p != "ai").copied().collect::<Vec<_>>());
         assert_eq!(c.theme, "glass");
         assert!(!c.music.lyrics);
         assert_eq!(c.clipboard.max_items, 200);
@@ -1118,8 +1134,19 @@ speed = \"quick\"
         assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["launch", "controls", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
         assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "launch", "todo", "notes", "tools", "shelf", "screentime"]);
         assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "launch", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"ai\", \"tools\"]\npanels_version = 2"), ["music", "ai", "launch", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"ai\", \"tools\"]\npanels_version = 3"), ["music", "tools"]);
         assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "tools"]);
+    }
+
+    #[test]
+    fn the_ai_tab_is_off_at_first_and_taken_out_of_older_lists_once() {
+        let panels = |text: &str| parse(text).unwrap().panels;
+        assert!(!panels("").iter().any(|p| p == "ai"));
+        assert_eq!(panels("panels = [\"music\", \"ai\", \"tools\"]\npanels_version = 2"), ["music", "launch", "tools"]);
+        // Switched on again in Settings, which writes the new version.
+        assert_eq!(panels("panels = [\"music\", \"ai\"]\npanels_version = 4"), ["music", "ai"]);
+        // A list of only that tab keeps it: at least one stays.
+        assert_eq!(panels("panels = [\"ai\"]\npanels_version = 3"), ["ai"]);
     }
 
     #[test]
