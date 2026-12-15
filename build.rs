@@ -3,7 +3,7 @@
 fn main() {
     println!("cargo:rerun-if-changed=res/app.rc");
     println!("cargo:rerun-if-changed=res/app.manifest");
-    println!("cargo:rerun-if-changed=res/pixelperch.ico");
+    println!("cargo:rerun-if-changed=res/mwdesk.ico");
     // Its DLLs come from System32 only: the setup runs in the downloads
     // folder, where anyone's DLL may lie, and asks for an administrator.
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");

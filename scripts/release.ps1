@@ -15,7 +15,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-if (-not $Keys) { $Keys = Join-Path (Split-Path $root) 'PixelPerch-Keys' }
+if (-not $Keys) { $Keys = Join-Path (Split-Path $root) 'mwdesk-Keys' }
 # The owner's Rust; elsewhere the usual one is used.
 if (Test-Path 'E:\Rust\cargo\bin') {
     $env:RUSTUP_HOME = 'E:\Rust\rustup'; $env:CARGO_HOME = 'E:\Rust\cargo'
@@ -45,18 +45,18 @@ try {
 
     $dist = Join-Path $root 'dist'
     New-Item -ItemType Directory -Force $dist | Out-Null
-    $setup = Join-Path $dist 'PixelPerch-Setup.exe'
+    $setup = Join-Path $dist 'mwdesk-Setup.exe'
     $offer = Join-Path $dist 'update.json'
-    Copy-Item 'target\release\pixelperch.exe' $setup -Force
+    Copy-Item 'target\release\mwdesk.exe' $setup -Force
     & (Join-Path $PSScriptRoot 'sign-update.ps1') -File $setup -Version $Version -Out $offer -Keys $Keys
     # The portable copy (#31): the app in a folder of its own. Its settings
     # stay in a data folder beside it, and updates replace it where it is.
-    $zip = Join-Path $dist 'PixelPerch-portable-x64.zip'
+    $zip = Join-Path $dist 'mwdesk-portable-x64.zip'
     $box = Join-Path $dist 'portable'
     Remove-Item -Recurse -Force $box -ErrorAction SilentlyContinue
-    New-Item -ItemType Directory -Force "$box\PixelPerch" | Out-Null
-    Copy-Item 'target\release\pixelperch.exe' "$box\PixelPerch\pixelperch.exe"
-    Compress-Archive -Path "$box\PixelPerch" -DestinationPath $zip -Force
+    New-Item -ItemType Directory -Force "$box\mwdesk" | Out-Null
+    Copy-Item 'target\release\mwdesk.exe' "$box\mwdesk\mwdesk.exe"
+    Compress-Archive -Path "$box\mwdesk" -DestinationPath $zip -Force
     Remove-Item -Recurse -Force $box
     Write-Host "Ready: $setup, $zip"
 
@@ -68,6 +68,6 @@ try {
     Step 'Push' { git push origin HEAD "v$Version" }
     # Both files at once: "latest" must never have one without the other.
     $text = Join-Path $dist 'notes.md'
-    [IO.File]::WriteAllText($text, $(if ($Notes) { $Notes } else { "PixelPerch $Version" }))
-    Step 'Release' { & $Gh release create "v$Version" $setup $zip $offer --title "PixelPerch $Version" --notes-file $text --latest }
+    [IO.File]::WriteAllText($text, $(if ($Notes) { $Notes } else { "MWDesk $Version" }))
+    Step 'Release' { & $Gh release create "v$Version" $setup $zip $offer --title "MWDesk $Version" --notes-file $text --latest }
 } finally { Pop-Location }

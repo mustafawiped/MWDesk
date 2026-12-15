@@ -28,7 +28,7 @@ const FEED: &str = match option_env!("PIXELPERCH_FEED") {
     Some(f) => f,
     None => "https://github.com/Rover1218/PixelPerch/releases/latest/download/",
 };
-const SETUP: &str = "PixelPerch-Setup.exe";
+const SETUP: &str = "mwdesk-Setup.exe";
 const EVERY: Duration = Duration::from_secs(10 * 60);
 /// After signing in, the network takes a moment.
 const FIRST: Duration = Duration::from_secs(20);

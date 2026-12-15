@@ -192,3 +192,17 @@ fn every_key_is_translated_in_every_language() {
     }
     assert!(report.is_empty(), "{}", report.join("\n"));
 }
+
+/// The app is called MWDesk. No text, listed key or translation says the old name.
+#[test]
+fn no_text_says_pixelperch() {
+    let old = |s: &str| s.to_lowercase().contains("pixelperch");
+    let mut found: Vec<String> = code_keys().into_iter().filter(|(k, _)| old(k)).map(|(k, f)| format!("key {k:?} ({f})")).collect();
+    found.extend(listed_keys().into_iter().filter(|k| old(k)).map(|k| format!("keys.txt {k:?}")));
+    for lang in Lang::ALL.into_iter().filter(|l| *l != Lang::En) {
+        for line in lang.file().lines().filter(|l| old(l)) {
+            found.push(format!("{}.txt {line:?}", lang.code()));
+        }
+    }
+    assert!(found.is_empty(), "the old name is still in:\n{}", found.join("\n"));
+}

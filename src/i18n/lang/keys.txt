@@ -267,6 +267,16 @@ Looking outside…
 Looking…
 Looking… Windows may ask for your location first
 Lyrics and colours while something plays
+MWDesk Settings
+MWDesk Setup
+MWDesk is removed
+MWDesk is running
+MWDesk is still in use: {}
+MWDesk is still running and couldn't be closed: {}
+MWDesk isn't in that folder any more
+MWDesk needs Windows 11.
+MWDesk's controls on the island, or Windows' quick settings
+MWDesk's own dock
 Magnifier
 Main screen
 Make it…
@@ -383,12 +393,12 @@ On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
 One moment
 Only icons on the buttons
-Only read: PixelPerch never changes your calendar.
+Only read: MWDesk never changes your calendar.
 Only that screen's
 Open
 Open Google Calendar's settings with the button below.
+Open MWDesk when you sign in
 Open Outlook's shared calendar settings with the button below.
-Open PixelPerch when you sign in
 Open Todoist's integration settings with the button below.
 Open after hovering
 Open config file
@@ -416,16 +426,6 @@ Photos
 Pick an area or a window, from any app
 Pin to taskbar
 Pinned items are always kept
-PixelPerch Settings
-PixelPerch Setup
-PixelPerch is removed
-PixelPerch is running
-PixelPerch is still in use: {}
-PixelPerch is still running and couldn't be closed: {}
-PixelPerch isn't in that folder any more
-PixelPerch needs Windows 11.
-PixelPerch's controls on the island, or Windows' quick settings
-PixelPerch's own dock
 Player to follow
 Pop up when Windows' banners are off
 Popup time
@@ -454,8 +454,8 @@ Recovery
 Reminder
 Remote Desktop
 Remove
-Remove PixelPerch
-Remove PixelPerch from this PC?
+Remove MWDesk
+Remove MWDesk from this PC?
 Removing. Windows may ask for your permission…
 Reset code
 Reset the password
@@ -528,7 +528,7 @@ Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
 Sunset
-Support PixelPerch
+Support MWDesk
 Synced lyrics
 Tabs
 Task Manager
@@ -592,7 +592,7 @@ This file can't be made into that format
 This file can't be read: {}
 This file couldn't be converted
 This file isn't whole ({} names)
-This is PixelPerch {}
+This is MWDesk {}
 This is the newest
 This needs Microsoft Office or LibreOffice
 Thunderstorm
@@ -635,7 +635,7 @@ Update
 Update ready
 Updated
 Updates
-Use PixelPerch's taskbar
+Use MWDesk's taskbar
 VPN
 Version {}
 Violet
@@ -656,7 +656,7 @@ What you copy, kept for later
 Whatever you start shows up here
 When nothing is playing
 When several apps have music, the island shows this one
-Where PixelPerch goes
+Where MWDesk goes
 Where things are kept, and the version
 Which assistants the AI tab shows
 Which monitor shows the island
@@ -671,7 +671,7 @@ Windows
 Windows Security
 Windows Update
 Windows asks for your permission once
-Windows asks once; PixelPerch then restarts
+Windows asks once; MWDesk then restarts
 Windows behind don't show through; music colours still do
 Windows blue
 Windows can't read that picture

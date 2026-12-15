@@ -18,7 +18,7 @@ use windows::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetForegroundWindow
 use windows::core::{HSTRING, Result};
 
 /// Our own marker, so copying an item back isn't recorded again.
-pub const INTERNAL_FORMAT: &str = "PixelPerchInternal";
+pub const INTERNAL_FORMAT: &str = "MWDeskInternal";
 /// Formats password managers and private apps use to opt out of history.
 pub const PRIVATE_FORMATS: [&str; 2] = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];
 /// What `write_private_text` marks its copy with: private for every
