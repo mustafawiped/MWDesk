@@ -1,5 +1,5 @@
 //! The Settings window: a normal app window in MWDesk's own look (a
-//! console of flat carbon and mint, see `widgets`), a sidebar of pages, and
+//! black and grey, see `widgets`), a sidebar of pages, and
 //! rows of switches, choices and sliders grouped into panels. Every change is
 //! written straight into config.toml, which the island already watches, so
 //! it applies live.
@@ -244,10 +244,10 @@ pub fn raise(h: HWND) {
     }
 }
 
-/// The title bar and its title in the window's own carbon and ice
+/// The title bar and its title in the window's own black and white
 /// (COLORREF: 0x00BBGGRR), so the window is one piece.
-const CAPTION: u32 = 0x0008_0A04;
-const CAPTION_TEXT: u32 = 0x00F6_FFEA;
+const CAPTION: u32 = 0x000B_0A0A;
+const CAPTION_TEXT: u32 = 0x00F7_F5F5;
 
 /// Dark title bar in the window's colours, and Windows 11's Mica behind
 /// the whole window for the moment before the first drawing.
@@ -1016,12 +1016,12 @@ impl View {
 }
 
 /// A sidebar line: lit under the pointer; the chosen one is a little
-/// island, a dark pill with a rim of the signal and its icon lit.
+/// island, a grey pill with its icon and dot in white.
 fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, glyph: char, name: &str) {
     let pill = r.h / 2.0;
     if on {
-        p.round_rect(r, pill, Rgba(0x02, 0x07, 0x05, 0xFF));
-        p.round_rect_stroke(r, pill, 1.0, signal(if look == Look::Idle { 0x60 } else { 0x90 }));
+        p.round_rect(r, pill, widgets::CHOSEN);
+        p.round_rect_stroke(r, pill, 1.0, faint(if look == Look::Idle { 0x10 } else { 0x28 }));
     } else if look != Look::Idle {
         p.round_rect(r, pill, signal(if look == Look::Pressed { 0x08 } else { 0x0E }));
     }
@@ -1036,7 +1036,7 @@ fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, glyph: char, name: 
 }
 
 /// The app's name over "Settings", beside its island: a black pill with a
-/// fine rim and its mint dot, as in the logo.
+/// fine rim and its white dot.
 fn draw_brand(p: &mut Painter) {
     let pill = RectF { x: 22.0, y: 30.0, w: 34.0, h: 14.0 };
     p.round_rect(pill, 7.0, Rgba(0, 0, 0, 0xFF));
@@ -1050,7 +1050,7 @@ fn draw_brand(p: &mut Painter) {
 
 /// The page's tile, its title large beside it, and its one line under it.
 fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
-    widgets::tile(p, RectF { x, y: TITLE_Y + 4.0, w: HEAD_TILE, h: HEAD_TILE }, page.colour, page.glyph);
+    widgets::tile(p, RectF { x, y: TITLE_Y + 4.0, w: HEAD_TILE, h: HEAD_TILE }, WHITE, page.glyph);
     let tx = x + HEAD_TILE + 16.0;
     let title = TextStyle { size: 28.0, weight: 600, color: WHITE, ..TextStyle::default() };
     p.text(tr(page.title), RectF { x: tx, y: TITLE_Y - 2.0, w: w - (tx - x), h: 38.0 }, &title);
@@ -1129,7 +1129,7 @@ fn labels(options: &[(&'static str, &'static str)]) -> Vec<&'static str> {
     options.iter().map(|(_, l)| tr(l)).collect()
 }
 
-/// MWDesk's ground: flat carbon.
+/// MWDesk's ground: flat black.
 pub fn aurora(p: &mut Painter, w: f32, h: f32) {
     p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, CARBON);
 }

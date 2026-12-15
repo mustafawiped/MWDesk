@@ -1,30 +1,31 @@
-//! The Settings window's controls in MWDesk's own look: a console of the
-//! year 2050 drawn from the logo's green. Flat carbon panels with a fine
-//! rim, one mint signal colour for what is on or chosen, pills for
-//! everything that can be pressed; no gradients or glows. Each lights up
-//! under the pointer and dims a little while pressed.
+//! The Settings window's controls in MWDesk's own look: black and grey.
+//! Flat grey panels on black with a fine rim, white for what is on or
+//! chosen, pills for everything that can be pressed; no gradients or
+//! glows. Each lights up under the pointer and dims a little while pressed.
 
 use crate::config::Rgba;
 use crate::layout::RectF;
 use crate::ui::painter::{Align, Painter, TextStyle};
 
-/// The text's ice white, a breath of the logo's green in it.
-pub const WHITE: Rgba = Rgba(0xEA, 0xFF, 0xF6, 0xFF);
-/// The window's carbon, the panels on it, and the sidebar between.
-pub const CARBON: Rgba = Rgba(0x04, 0x0A, 0x08, 0xFF);
-pub const PANEL: Rgba = Rgba(0x0B, 0x1A, 0x15, 0xF0);
-pub const SIDEBAR: Rgba = Rgba(0x06, 0x10, 0x0D, 0xFF);
-/// The one bright colour: what is on, chosen or live.
-pub const SIGNAL: Rgba = Rgba(0x5E, 0xF2, 0xC2, 0xFF);
+/// The text's white.
+pub const WHITE: Rgba = Rgba(0xF5, 0xF5, 0xF7, 0xFF);
+/// The window's black, the grey panels on it, and the sidebar beside them.
+pub const CARBON: Rgba = Rgba(0x0A, 0x0A, 0x0B, 0xFF);
+pub const PANEL: Rgba = Rgba(0x1C, 0x1C, 0x1E, 0xFF);
+pub const SIDEBAR: Rgba = Rgba(0x00, 0x00, 0x00, 0xFF);
+/// What is on, chosen or live: plain white, so the window stays black and grey.
+pub const SIGNAL: Rgba = Rgba(0xF5, 0xF5, 0xF7, 0xFF);
 /// Words under words.
-pub const FOG: Rgba = Rgba(0x86, 0xA8, 0x9B, 0xFF);
+pub const FOG: Rgba = Rgba(0x8E, 0x8E, 0x93, 0xFF);
+/// The chosen page's pill in the sidebar.
+pub const CHOSEN: Rgba = Rgba(0x2C, 0x2C, 0x2E, 0xFF);
 
-/// Ice white at `a`: on carbon, the higher the brighter.
+/// White at `a`: on black, the higher the brighter.
 pub fn faint(a: u8) -> Rgba {
     Rgba(WHITE.0, WHITE.1, WHITE.2, a)
 }
 
-/// The signal colour at `a`.
+/// The colour of what is on, at `a`.
 pub fn signal(a: u8) -> Rgba {
     Rgba(SIGNAL.0, SIGNAL.1, SIGNAL.2, a)
 }
@@ -66,9 +67,9 @@ pub const R_INNER: f32 = 8.0;
 pub const INSET: f32 = 20.0;
 
 /// A panel's rim.
-const RIM: Rgba = Rgba(0x5E, 0xF2, 0xC2, 0x1A);
-/// The knob of a switch that is on, dark on the signal.
-const INK: Rgba = Rgba(0x03, 0x14, 0x0E, 0xFF);
+const RIM: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0x12);
+/// The knob of a switch that is on, black on white.
+const INK: Rgba = Rgba(0x0A, 0x0A, 0x0B, 0xFF);
 
 /// Ice white at `a`, brighter under the pointer and a little less so while pressed.
 pub fn lit(a: u8, look: Look) -> Rgba {
@@ -79,7 +80,7 @@ pub fn lit(a: u8, look: Look) -> Rgba {
     })
 }
 
-/// A panel: flat carbon green over the window, with a fine rim.
+/// A panel: flat grey over the black window, with a fine rim.
 pub fn card(p: &mut Painter, r: RectF) {
     p.round_rect(r, R_CARD, PANEL);
     p.round_rect_stroke(r, R_CARD, 1.0, RIM);
@@ -102,8 +103,8 @@ pub fn hairline(p: &mut Painter, x: f32, y: f32, w: f32) {
 /// A page's icon: its glyph in its colour, on a dark tile rimmed in it.
 pub fn tile(p: &mut Painter, r: RectF, colour: Rgba, glyph: char) {
     let radius = r.h * 0.32;
-    p.round_rect(r, radius, Rgba(0x08, 0x16, 0x11, 0xFF));
-    p.round_rect_stroke(r, radius, 1.0, Rgba(colour.0, colour.1, colour.2, 0x60));
+    p.round_rect(r, radius, PANEL);
+    p.round_rect_stroke(r, radius, 1.0, Rgba(colour.0, colour.1, colour.2, 0x24));
     p.icon(glyph, r, r.h * 0.46, colour);
 }
 
@@ -230,7 +231,7 @@ pub fn segments_width(p: &Painter, labels: &[&str]) -> f32 {
 pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str], chosen: Option<usize>) -> Vec<RectF> {
     let widths = segment_widths(p, labels);
     let bg = RectF { x, y: cy - SEG_H / 2.0, w: widths.iter().sum::<f32>() + 2.0 * SEG_PAD, h: SEG_H };
-    p.round_rect(bg, SEG_H / 2.0, Rgba(0x02, 0x08, 0x06, 0xC0));
+    p.round_rect(bg, SEG_H / 2.0, Rgba(0x00, 0x00, 0x00, 0xC0));
     p.round_rect_stroke(bg, SEG_H / 2.0, 1.0, faint(0x14));
     let accent = SIGNAL;
     let mut sx = bg.x + SEG_PAD;

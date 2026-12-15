@@ -70,9 +70,10 @@ What a tab keeps goes through `kept.rs`: a JSON file written whole or not at
 all, and put aside as `.bad` when it can't be read. Text is typed into a
 `Field` (one line) or a `TextBox` (several, with selection and undo).
 
-**Settings' look** is MWDesk's own, whatever the island's theme: carbon panels
-and one mint signal colour (`settings/widgets.rs`: `CARBON`, `SIGNAL`, `FOG`),
-flat: the owner wants no gradients or glows there, nor on the timer's island.
+**Settings' look** is MWDesk's own, whatever the island's theme: black and
+grey, with white for what is on (`settings/widgets.rs`: `CARBON`, `PANEL`,
+`SIGNAL`, `FOG`). The owner wants it flat, without gradients or glows, and
+without green; the same goes for the timer's island.
 The setup window shares it.
 
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown

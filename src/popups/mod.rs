@@ -296,8 +296,8 @@ pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind, hits: &mut Vec<HitRegion>)
     }
 }
 
-/// A running timer's light, on the closed island and its ring.
-pub const TIMER_LIGHT: Rgba = Rgba(0x5E, 0xF2, 0xC2, 0xFF);
+/// A running timer's light, on the closed island and its ring: white.
+pub const TIMER_LIGHT: Rgba = Rgba(0xF5, 0xF5, 0xF7, 0xFF);
 /// The last seconds, and a timer that has run out.
 pub const TIMER_ALARM: Rgba = Rgba(0xFF, 0xB0, 0x3B, 0xFF);
 const ALARM_RING: f32 = 56.0;
