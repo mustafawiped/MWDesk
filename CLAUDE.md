@@ -246,7 +246,7 @@ it.
 - **The shelf never copies, moves or deletes files itself.** It keeps paths. What
   it is given is never taken as a move; dragged out, the target copies, or
   moves when the user has chosen that.
-- **Screen time** knows apps by name and minutes only: no titles, no addresses.
+- **Screen time** knows apps by name, program path and minutes only: no titles, no addresses.
   Background time counts only apps that were in front in the kept days (most of
   what runs is no app), never Windows' own, and only while someone is there.
 - **Updates are never silent** and always signed.
