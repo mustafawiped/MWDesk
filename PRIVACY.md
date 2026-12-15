@@ -54,5 +54,5 @@ privacy rules apply. Nothing is sold or given to anyone else.
 
 ## Questions
 
-[Open an issue](https://github.com/mustafawiped/PixelPerch/issues). Don't put
+[Open an issue](https://github.com/mustafawiped/MWDesk/issues). Don't put
 anything private in it: everyone can read it.

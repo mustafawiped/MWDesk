@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 # Always the owner's repository: a clone with an `upstream` remote must not
 # make gh pick the other one.
-$Repo = 'mustafawiped/PixelPerch'
+$Repo = 'mustafawiped/MWDesk'
 $origin = (git -C $root remote get-url origin 2>$null)
 if ($origin -match 'github\.com[:/]([^/]+/[^/]+?)(\.git)?$') { $Repo = $Matches[1] }
 if (-not $Keys) { $Keys = Join-Path (Split-Path $root) 'mwdesk-Keys' }

@@ -18,12 +18,12 @@ use crate::net::{self, Net};
 use crate::window::tray::TrayCommand;
 use offer::{Found, Offer};
 
-pub const PAGE: &str = "https://github.com/mustafawiped/PixelPerch";
+pub const PAGE: &str = "https://github.com/mustafawiped/MWDesk";
 /// Where the newest release keeps its files. Set while building to try
 /// updates without GitHub.
 const FEED: &str = match option_env!("MWDESK_FEED") {
     Some(f) => f,
-    None => "https://github.com/mustafawiped/PixelPerch/releases/latest/download/",
+    None => "https://github.com/mustafawiped/MWDesk/releases/latest/download/",
 };
 const SETUP: &str = "mwdesk-Setup.exe";
 const EVERY: Duration = Duration::from_secs(10 * 60);
@@ -239,7 +239,7 @@ mod tests {
     #[test]
     fn the_feed_is_the_owners_repository() {
         if option_env!("MWDESK_FEED").is_none() {
-            assert!(FEED.starts_with("https://github.com/mustafawiped/PixelPerch/releases/latest/download/"));
+            assert!(FEED.starts_with("https://github.com/mustafawiped/MWDesk/releases/latest/download/"));
         }
     }
 

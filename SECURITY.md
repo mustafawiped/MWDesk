@@ -4,14 +4,14 @@
 
 Only the latest version of MWDesk gets fixes, on GitHub. Installed copies
 update themselves, so please check that a problem is still there in the
-[latest release](https://github.com/mustafawiped/PixelPerch/releases/latest).
+[latest release](https://github.com/mustafawiped/MWDesk/releases/latest).
 
 ## Reporting a problem
 
 Please **don't** open a public issue for a security problem.
 
 Report it privately instead:
-[Security → Report a vulnerability](https://github.com/mustafawiped/PixelPerch/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/mustafawiped/MWDesk/security/advisories/new).
 Only the maintainer can see it.
 
 Please include:

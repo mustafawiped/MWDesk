@@ -30,7 +30,7 @@ Usually a friendly reminder comes first.
 
 If someone makes you uncomfortable, use **Report content** in the **...** menu
 of their comment. For anything serious or private, you can also open a
-[private report](https://github.com/mustafawiped/PixelPerch/security/advisories/new)
+[private report](https://github.com/mustafawiped/MWDesk/security/advisories/new)
 and say it's about conduct. Reports are kept private.
 
 This code applies in the issues, pull requests, discussions and anywhere else

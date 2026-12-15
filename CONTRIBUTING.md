@@ -5,10 +5,10 @@ welcome.
 
 ## Before you start
 
-- **Found a bug?** [Open an issue](https://github.com/mustafawiped/PixelPerch/issues/new/choose)
+- **Found a bug?** [Open an issue](https://github.com/mustafawiped/MWDesk/issues/new/choose)
   with what you did, what happened, and your MWDesk and Windows versions.
 - **Have an idea or a question?** Start a
-  [discussion](https://github.com/mustafawiped/PixelPerch/discussions) first.
+  [discussion](https://github.com/mustafawiped/MWDesk/discussions) first.
 - **Want to change something big?** Open an issue or a discussion before you
   write the code, so we can agree on the idea first. MWDesk tries to stay
   small and fast, and features that break whenever Windows updates are
@@ -21,8 +21,8 @@ You need Windows 11, [Rust](https://rustup.rs) and the Visual Studio C++ build
 tools.
 
 ```powershell
-git clone https://github.com/mustafawiped/PixelPerch
-cd PixelPerch
+git clone https://github.com/mustafawiped/MWDesk
+cd MWDesk
 cargo test
 cargo build --release
 ```

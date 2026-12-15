@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! Please check the [open issues](https://github.com/mustafawiped/PixelPerch/issues) first, in case it's there already.
+        Thanks for reporting! Please check the [open issues](https://github.com/mustafawiped/MWDesk/issues) first, in case it's there already.
         Before you add screenshots, hide anything personal in them (names, files, Wi-Fi networks, messages).
   - type: textarea
     id: what

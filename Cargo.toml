@@ -4,7 +4,7 @@ version = "1.0.0"
 authors = ["mustafawiped"]
 description = "A light Dynamic-Island-style notch and dock for Windows 11"
 license = "MIT"
-repository = "https://github.com/mustafawiped/PixelPerch"
+repository = "https://github.com/mustafawiped/MWDesk"
 edition = "2024"
 
 [dependencies]

@@ -33,7 +33,7 @@ turn off **Use MWDesk's taskbar** in Settings → Taskbar.
 ## Report a problem
 
 If something in MWDesk is hard or impossible for you to use,
-[open an issue](https://github.com/mustafawiped/PixelPerch/issues/new/choose) and
+[open an issue](https://github.com/mustafawiped/MWDesk/issues/new/choose) and
 put **Accessibility** in its title. Say what you were trying to do, what got in
 the way, and what you use (for example a screen reader, magnifier, keyboard
 only, or high contrast). These reports are taken seriously.

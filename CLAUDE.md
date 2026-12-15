@@ -214,7 +214,7 @@ is installed only on a click.
    both files. Without `-Publish` it only fills `dist\`.
 4. If it stops after the tag was pushed, create the release by hand with the
    files in `dist\`:
-   `gh release create vX.Y.Z dist\mwdesk-Setup.exe dist\update.json --latest --repo mustafawiped/PixelPerch`.
+   `gh release create vX.Y.Z dist\mwdesk-Setup.exe dist\update.json --latest --repo mustafawiped/MWDesk`.
 5. A release must always have both files, under exactly these names.
 
 ## Decisions already made

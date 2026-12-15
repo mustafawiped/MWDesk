@@ -6,11 +6,11 @@
 
 **A Dynamic Island and a glass dock for Windows 11. One small file, written in Rust.**
 
-[![Latest release](https://img.shields.io/github/v/release/mustafawiped/PixelPerch)](https://github.com/mustafawiped/PixelPerch/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/mustafawiped/MWDesk)](https://github.com/mustafawiped/MWDesk/releases/latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
 
-### [⬇ Download mwdesk-Setup.exe](https://github.com/mustafawiped/PixelPerch/releases/latest/download/mwdesk-Setup.exe)
+### [⬇ Download mwdesk-Setup.exe](https://github.com/mustafawiped/MWDesk/releases/latest/download/mwdesk-Setup.exe)
 
 ![The island opens with music, a reminder is typed, a file is dropped on the shelf, and the pointer goes along the dock](docs/pictures/film.webp)
 
@@ -45,7 +45,7 @@ You need Windows 11. It is free.
 ### With the setup file
 
 1. Download
-   [mwdesk-Setup.exe](https://github.com/mustafawiped/PixelPerch/releases/latest/download/mwdesk-Setup.exe)
+   [mwdesk-Setup.exe](https://github.com/mustafawiped/MWDesk/releases/latest/download/mwdesk-Setup.exe)
    and open it.
 2. Windows may say "Windows protected your PC", because the file isn't signed
    with a paid certificate. Click **More info**, then **Run anyway**.
@@ -306,7 +306,7 @@ Popups**, or "Play a sound when a notification arrives" in Windows.
 media controls. Browsers, Spotify and most players do.
 
 **Something is wrong.**
-[Open an issue](https://github.com/mustafawiped/PixelPerch/issues) and say what
+[Open an issue](https://github.com/mustafawiped/MWDesk/issues) and say what
 you did, what happened, and your Windows version.
 
 ## Build it yourself
@@ -314,8 +314,8 @@ you did, what happened, and your Windows version.
 You need [Rust](https://rustup.rs) with the Visual Studio C++ build tools.
 
 ```powershell
-git clone https://github.com/mustafawiped/PixelPerch
-cd PixelPerch
+git clone https://github.com/mustafawiped/MWDesk
+cd MWDesk
 cargo test
 cargo build --release
 ```
