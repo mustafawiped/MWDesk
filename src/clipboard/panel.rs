@@ -124,6 +124,23 @@ fn dir() -> PathBuf {
     d
 }
 
+/// A picture's name from the history file, only if it is a plain file name.
+/// The history is a file anybody can edit, so a name with a folder, a drive or
+/// `..` must never reach a path join (it could read or delete anything).
+fn safe_image_name(name: &str) -> Option<&str> {
+    let plain = !name.is_empty()
+        && name != "."
+        && name != ".."
+        && !name.contains(['\\', '/', ':', '\0'])
+        && !name.ends_with(['.', ' ']);
+    plain.then_some(name)
+}
+
+/// The picture of an item inside `images`, or nothing for a bad name.
+fn image_path(name: &str) -> Option<PathBuf> {
+    safe_image_name(name).map(|n| dir().join("images").join(n))
+}
+
 fn file_name(path: &str) -> &str {
     path.rsplit(['\\', '/']).next().unwrap_or(path)
 }
@@ -176,22 +193,22 @@ impl ClipPanel {
     }
 
     fn delete_files(&mut self, files: Vec<String>) {
-        let images = dir().join("images");
         for f in files {
-            let _ = std::fs::remove_file(images.join(&f));
+            if let Some(p) = image_path(&f) {
+                let _ = std::fs::remove_file(p);
+            }
         }
     }
 
     /// Keeps the picture folder under its size cap.
     fn prune_image_dir(&mut self) {
-        let images = dir().join("images");
         let sizes: Vec<(String, u64, bool, i64)> = self
             .store
             .items
             .iter()
             .filter_map(|i| {
                 let f = i.image_file.clone()?;
-                let len = std::fs::metadata(images.join(&f)).map(|m| m.len()).unwrap_or(0);
+                let len = image_path(&f).and_then(|p| std::fs::metadata(p).ok()).map_or(0, |m| m.len());
                 Some((f, len, i.pinned, i.at_ms))
             })
             .collect();
@@ -200,7 +217,9 @@ impl ClipPanel {
                 let id = i.id;
                 self.store.remove(id);
             }
-            let _ = std::fs::remove_file(images.join(&f));
+            if let Some(p) = image_path(&f) {
+                let _ = std::fs::remove_file(p);
+            }
         }
     }
 
@@ -247,8 +266,8 @@ impl ClipPanel {
         }
         let Some(item) = self.store.items.iter().find(|i| i.id == id) else { return };
         let bmp = match (&item.kind, &item.image_file, item.files.first()) {
-            (ClipKind::Image, Some(f), _) => std::fs::read(dir().join("images").join(f))
-                .ok()
+            (ClipKind::Image, Some(f), _) => image_path(f)
+                .and_then(|p| std::fs::read(p).ok())
                 .and_then(|b| decode_art(dev, &b, THUMB_PX).ok())
                 .map(|a| a.bitmap),
             (ClipKind::Files, _, Some(path)) => exe_icon(dev, path).ok(),
@@ -271,7 +290,8 @@ impl ClipPanel {
             ClipKind::Files => watch::write(hwnd, Payload::Files(&item.files)),
             ClipKind::Image => {
                 let Some(f) = &item.image_file else { return false };
-                match std::fs::read(dir().join("images").join(f)) {
+                let Some(path) = image_path(f) else { return false };
+                match std::fs::read(path) {
                     Ok(png) => match imaging::png_to_dib(&png) {
                         Ok(dib) => watch::write(hwnd, Payload::Image { png: &png, dib: &dib }),
                         Err(e) => Err(e),
@@ -301,7 +321,7 @@ impl ClipPanel {
     fn drag_out(&mut self, id: u64) {
         let Some(item) = self.store.items.iter().find(|i| i.id == id).cloned() else { return };
         let image_path: Vec<String> =
-            item.image_file.iter().map(|f| dir().join("images").join(f).to_string_lossy().into_owned()).collect();
+            item.image_file.iter().filter_map(|f| image_path(f)).map(|p| p.to_string_lossy().into_owned()).collect();
         let res = match item.kind {
             ClipKind::Text | ClipKind::Link => dragout::drag(DragPayload::Text(item.text.as_deref().unwrap_or("")), DROPEFFECT_COPY),
             ClipKind::Files => dragout::drag(DragPayload::Files(&item.files), DROPEFFECT_COPY),
@@ -613,6 +633,25 @@ fn overlaps(a: RectF, b: RectF) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_picture_name_with_a_folder_or_dots_is_refused() {
+        for bad in ["..\\x.png", "..", ".", "a/b.png", "sub\\x.png", "\\x.png", "/x.png"] {
+            assert_eq!(super::safe_image_name(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_picture_name_with_a_drive_or_stream_is_refused() {
+        for bad in ["C:\\x.png", "C:x.png", "con:", "x.png:stream", "", "x.png."] {
+            assert_eq!(super::safe_image_name(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_plain_picture_name_is_kept() {
+        assert_eq!(super::safe_image_name("1734256000123.png"), Some("1734256000123.png"));
+    }
+
     use super::*;
 
     #[test]
