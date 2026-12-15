@@ -132,8 +132,16 @@ fn safe_image_name(name: &str) -> Option<&str> {
         && name != "."
         && name != ".."
         && !name.contains(['\\', '/', ':', '\0'])
-        && !name.ends_with(['.', ' ']);
+        && !name.ends_with(['.', ' '])
+        && !is_device_name(name);
     plain.then_some(name)
+}
+
+/// `con.png` is the console, not a file: Windows reserves these names.
+fn is_device_name(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or("").trim_end().to_ascii_lowercase();
+    let numbered = |p: &str| stem.strip_prefix(p).is_some_and(|n| matches!(n.as_bytes(), [b'1'..=b'9']));
+    matches!(stem.as_str(), "con" | "prn" | "aux" | "nul") || numbered("com") || numbered("lpt")
 }
 
 /// The picture of an item inside `images`, or nothing for a bad name.
@@ -645,6 +653,15 @@ mod tests {
         for bad in ["C:\\x.png", "C:x.png", "con:", "x.png:stream", "", "x.png."] {
             assert_eq!(super::safe_image_name(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn a_picture_name_that_is_a_windows_device_is_refused() {
+        for bad in ["con.png", "CON", "Nul.x", "aux.png", "prn", "com1.png", "LPT9.png", "com1 .png"] {
+            assert_eq!(super::safe_image_name(bad), None, "{bad}");
+        }
+        assert_eq!(super::safe_image_name("console.png"), Some("console.png"));
+        assert_eq!(super::safe_image_name("com10.png"), Some("com10.png"));
     }
 
     #[test]
