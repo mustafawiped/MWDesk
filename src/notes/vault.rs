@@ -58,8 +58,17 @@ fn random(buf: &mut [u8]) -> Option<()> {
     unsafe { BCryptGenRandom(None, buf, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }.is_ok().then_some(())
 }
 
+/// Lower-case hex, in one allocation: the notes are sealed about once a
+/// second while typing, on the UI thread.
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut s = vec![0u8; 2 * bytes.len()];
+    for (pair, b) in s.chunks_exact_mut(2).zip(bytes) {
+        pair[0] = DIGITS[(b >> 4) as usize];
+        pair[1] = DIGITS[(b & 0xF) as usize];
+    }
+    // Only ASCII digits and letters were written.
+    String::from_utf8(s).unwrap_or_default()
 }
 
 fn unhex(s: &str) -> Option<Vec<u8>> {
@@ -326,6 +335,24 @@ mod tests {
 
     fn note(text: &str, at_ms: i64) -> Note {
         Note { text: text.into(), at_ms }
+    }
+
+    #[test]
+    fn hex_reads_back_as_it_was_written() {
+        let all: Vec<u8> = (0..=255).collect();
+        assert_eq!(hex(&[0x00, 0x0f, 0xab, 0xff]), "000fabff");
+        assert_eq!(unhex(&hex(&all)).unwrap(), all);
+        assert_eq!(hex(&[]), "");
+    }
+
+    #[test]
+    #[ignore = "measures the time"]
+    fn hex_of_a_megabyte_is_quick() {
+        let big = vec![0x5Au8; 1 << 20];
+        let t = std::time::Instant::now();
+        let s = hex(&big);
+        println!("hex of 1 MB took {:?}", t.elapsed());
+        assert_eq!(s.len(), 2 << 20);
     }
 
     #[test]
