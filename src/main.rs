@@ -25,7 +25,6 @@ mod panels;
 mod settings;
 mod shelf;
 mod setup;
-mod store;
 mod support;
 mod taskbar;
 mod popups;
@@ -105,7 +104,6 @@ fn run() -> Result<()> {
         if !taskbar::takes_over(&cfg.taskbar) {
             taskbar::explorer::recover_at_startup();
         }
-        store::come_back_after_updates();
         let _queue = ui_thread()?;
 
         let hwnd = window::overlay::create()?;

@@ -538,7 +538,6 @@ Update	更新
 Update ready	更新已就绪
 Updated	已更新
 Updates	更新
-Updates come from the Microsoft Store	更新来自 Microsoft Store
 Use PixelPerch's taskbar	使用 PixelPerch 的任务栏
 VPN	VPN
 Version {}	版本 {}
@@ -582,9 +581,7 @@ Windows has no support for this file's format	Windows 不支持此文件的格�
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows 未找到你的蓝牙设备。如果 Windows 自己的蓝牙页面也一直在搜索，可以让 Windows 查找问题。
 Windows kept {} on	Windows 使 {} 保持开启
 Windows notifications in the island	灵动岛中的 Windows 通知
-Windows refused the change	Windows 拒绝了此更改
 Windows refused the change ({})	Windows 拒绝了此更改（{}）
-Windows' folder wasn't found	未找到 Windows 文件夹
 Windows' notification sound, not while Do not disturb is on	Windows 的通知声音，开启“请勿打扰”时不播放
 Windows' picture support is missing	缺少 Windows 图片支持组件
 Windows' search isn't running, so files are left out	Windows 搜索未运行，因此不包括文件

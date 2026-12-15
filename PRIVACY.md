@@ -1,7 +1,6 @@
 # Privacy
 
-Last changed: 9 December 2026. This is for PixelPerch from the Microsoft Store
-and from GitHub.
+Last changed: 9 December 2026. This is for PixelPerch from GitHub.
 
 **In short:** PixelPerch has no account, no advertising and no tracking. Its
 maker, Rover1218, receives nothing about you. What the app keeps stays on your
@@ -26,11 +25,9 @@ PC.
 All of it is in the app's own data folder on your PC, and so are your settings,
 with the place you typed for the weather.
 
-In the copy from the Microsoft Store, text that is kept (clipboard, notes,
-reminders, screen time, the shelf and Search) is encrypted for your Windows
-account. In both copies, copies from password managers are left out unless you switch
-them on in Settings; if you do, they are encrypted. Pictures and settings are
-ordinary files in both.
+Copies from password managers are left out unless you switch them on in
+Settings; if you do, they are encrypted. Everything else is kept as ordinary
+files.
 
 ## What goes online
 
@@ -46,11 +43,6 @@ ordinary files in both.
 As with any website, these services see your internet address, and their own
 privacy rules apply. Nothing is sold or given to anyone else.
 
-Microsoft runs the Store and has
-[its own privacy statement](https://privacy.microsoft.com/privacystatement). It
-shows the maker of an app totals, such as how often it was installed or crashed,
-but not who you are.
-
 ## What you can do
 
 - Switch off any tab in **Settings, Tabs**. Screen time and notifications stop
@@ -58,8 +50,7 @@ but not who you are.
 - Take back the access to notifications in Windows' Settings, under Privacy &
   security, Notifications.
 - Delete single entries or everything in each tab, or delete the data folder.
-- Uninstalling the copy from the Store deletes its data, screenshots too: copy
-  the ones you want to keep first. The one from GitHub asks whether to.
+- Uninstalling asks whether to delete the data too.
 
 ## Questions
 

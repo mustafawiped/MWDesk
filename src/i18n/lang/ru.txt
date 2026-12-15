@@ -538,7 +538,6 @@ Update	Обновить
 Update ready	Обновление готово
 Updated	Обновлено
 Updates	Обновления
-Updates come from the Microsoft Store	Обновления приходят из Microsoft Store
 Use PixelPerch's taskbar	Использовать панель задач PixelPerch
 VPN	VPN
 Version {}	Версия {}
@@ -582,9 +581,7 @@ Windows has no support for this file's format	Windows не поддержива�
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows не нашла ваши устройства Bluetooth. Если ее собственная страница Bluetooth тоже продолжает поиск, Windows может найти проблему.
 Windows kept {} on	Не удалось выключить: {}
 Windows notifications in the island	Уведомления Windows на острове
-Windows refused the change	Windows отклонила изменение
 Windows refused the change ({})	Windows отклонила изменение ({})
-Windows' folder wasn't found	Папка Windows не найдена
 Windows' notification sound, not while Do not disturb is on	Звук уведомлений Windows, кроме режима «Не беспокоить»
 Windows' picture support is missing	В Windows нет поддержки изображений
 Windows' search isn't running, so files are left out	Поиск Windows не запущен, поэтому файлы не показываются

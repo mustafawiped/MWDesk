@@ -2,8 +2,7 @@
 
 ## Supported versions
 
-Only the latest version of PixelPerch gets fixes, on GitHub and in the
-Microsoft Store. Installed copies update themselves, so please check that a
+Only the latest version of PixelPerch gets fixes, on GitHub. Installed copies update themselves, so please check that a
 problem is still there in the
 [latest release](https://github.com/Rover1218/PixelPerch/releases/latest).
 
@@ -19,7 +18,7 @@ Please include:
 
 - what the problem is and what someone could do with it;
 - the steps to show it, and the PixelPerch and Windows versions;
-- how you installed PixelPerch (setup, portable zip or the Microsoft Store).
+- how you installed PixelPerch (setup or portable zip).
 
 You'll get a reply as soon as possible. Once a fix is out, the report can be
 made public, with credit to you if you'd like.

@@ -538,7 +538,6 @@ Update	Mettre à jour
 Update ready	Mise à jour prête
 Updated	Mis à jour
 Updates	Mises à jour
-Updates come from the Microsoft Store	Les mises à jour viennent du Microsoft Store
 Use PixelPerch's taskbar	Utiliser la barre des tâches de PixelPerch
 VPN	VPN
 Version {}	Version {}
@@ -582,9 +581,7 @@ Windows has no support for this file's format	Windows ne prend pas en charge le 
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows n'a pas trouvé vos appareils Bluetooth. Si sa propre page Bluetooth continue aussi de chercher, Windows peut rechercher le problème.
 Windows kept {} on	Windows a laissé {} activé
 Windows notifications in the island	Notifications Windows dans l'îlot
-Windows refused the change	Windows a refusé la modification
 Windows refused the change ({})	Windows a refusé la modification ({})
-Windows' folder wasn't found	Le dossier de Windows est introuvable
 Windows' notification sound, not while Do not disturb is on	Le son de notification de Windows, sauf en mode Ne pas déranger
 Windows' picture support is missing	La prise en charge des images de Windows est absente
 Windows' search isn't running, so files are left out	La recherche Windows ne fonctionne pas : les fichiers sont exclus

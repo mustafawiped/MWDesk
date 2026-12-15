@@ -538,7 +538,6 @@ Update	更新
 Update ready	更新の準備ができました
 Updated	更新しました
 Updates	更新
-Updates come from the Microsoft Store	更新は Microsoft Store から配信されます
 Use PixelPerch's taskbar	PixelPerch のタスクバーを使う
 VPN	VPN
 Version {}	バージョン {}
@@ -582,9 +581,7 @@ Windows has no support for this file's format	Windows はこのファイル形�
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows で Bluetooth デバイスが見つかりません。Windows の Bluetooth ページでも検索が続く場合は、Windows で問題を調べることができます。
 Windows kept {} on	Windows で {} がオンのままです
 Windows notifications in the island	アイランドに Windows の通知
-Windows refused the change	Windows に変更を拒否されました
 Windows refused the change ({})	Windows に変更を拒否されました（{}）
-Windows' folder wasn't found	Windows フォルダーが見つかりません
 Windows' notification sound, not while Do not disturb is on	Windows の通知音 (応答不可がオンのときは鳴りません)
 Windows' picture support is missing	Windows の画像サポートがありません
 Windows' search isn't running, so files are left out	Windows Search が実行されていないため、ファイルは含まれません

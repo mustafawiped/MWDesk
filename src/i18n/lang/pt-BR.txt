@@ -538,7 +538,6 @@ Update	Atualizar
 Update ready	Atualização pronta
 Updated	Atualizado
 Updates	Atualizações
-Updates come from the Microsoft Store	As atualizações vêm da Microsoft Store
 Use PixelPerch's taskbar	Usar a barra de tarefas do PixelPerch
 VPN	VPN
 Version {}	Versão {}
@@ -582,9 +581,7 @@ Windows has no support for this file's format	O Windows não dá suporte ao form
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	O Windows não encontrou seus dispositivos Bluetooth. Se a própria página de Bluetooth dele também continuar procurando, o Windows pode procurar o problema.
 Windows kept {} on	O Windows manteve {} ativado
 Windows notifications in the island	Notificações do Windows na ilha
-Windows refused the change	O Windows recusou a alteração
 Windows refused the change ({})	O Windows recusou a alteração ({})
-Windows' folder wasn't found	A pasta do Windows não foi encontrada
 Windows' notification sound, not while Do not disturb is on	O som de notificação do Windows, exceto com Não incomodar ativado
 Windows' picture support is missing	O suporte a imagens do Windows está ausente
 Windows' search isn't running, so files are left out	A pesquisa do Windows não está em execução, então os arquivos ficam de fora

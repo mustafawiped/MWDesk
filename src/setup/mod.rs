@@ -37,9 +37,6 @@ pub enum Job {
 
 /// What this start is for; None: it is the app. `args` without the program.
 pub fn job(exe: &Path, args: &[String]) -> Option<Job> {
-    if crate::store::STORE {
-        return None;
-    }
     let folder = || args.get(1).map(PathBuf::from).filter(|p| p.is_absolute());
     match args.first().map(String::as_str) {
         Some(UPDATE) => folder().map(Job::Update),
@@ -92,7 +89,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(feature = "store", ignore = "the Store sets it up")]
     fn the_download_installs_and_the_copy_is_the_app() {
         assert_eq!(asked(r"C:\D\PixelPerch-Setup.exe", &[]), Some(Job::Install));
         assert_eq!(asked(r"C:\D\pixelperch-setup (2).exe", &[]), Some(Job::Install));
@@ -101,7 +97,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(feature = "store", ignore = "the Store sets it up")]
     fn folders_must_be_whole_paths() {
         assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[UPDATE, r"D:\P"]), Some(Job::Update(r"D:\P".into())));
         assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[UPDATE]), None);

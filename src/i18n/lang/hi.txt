@@ -538,7 +538,6 @@ Update	अपडेट
 Update ready	अपडेट तैयार है
 Updated	अपडेट हो गया
 Updates	अपडेट
-Updates come from the Microsoft Store	अपडेट Microsoft Store से आते हैं
 Use PixelPerch's taskbar	PixelPerch का टास्कबार उपयोग करें
 VPN	VPN
 Version {}	संस्करण {}
@@ -582,9 +581,7 @@ Windows has no support for this file's format	Windows इस फ़ाइल क
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows को आपके Bluetooth डिवाइस नहीं मिले। अगर उसका अपना Bluetooth पेज भी खोजता रहता है, तो Windows समस्या का पता लगा सकता है।
 Windows kept {} on	Windows ने {} चालू रखा
 Windows notifications in the island	आइलैंड में Windows सूचनाएँ
-Windows refused the change	Windows ने बदलाव अस्वीकार किया
 Windows refused the change ({})	Windows ने बदलाव अस्वीकार किया ({})
-Windows' folder wasn't found	Windows का फ़ोल्डर नहीं मिला
 Windows' notification sound, not while Do not disturb is on	Windows की सूचना ध्वनि, 'परेशान न करें' चालू होने पर नहीं
 Windows' picture support is missing	Windows में चित्र समर्थन नहीं है
 Windows' search isn't running, so files are left out	Windows खोज नहीं चल रही, इसलिए फ़ाइलें छोड़ दी गई हैं

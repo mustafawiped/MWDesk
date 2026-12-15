@@ -40,7 +40,6 @@ body:
       options:
         - Setup from GitHub
         - Portable zip from GitHub
-        - Microsoft Store
     validations:
       required: true
   - type: input

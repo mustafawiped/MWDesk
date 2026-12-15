@@ -24,10 +24,6 @@ pub fn needs_update(current: &Option<String>, want: &Option<String>) -> bool {
 /// Adds or removes the Run entry so Windows starts this exe at sign-in.
 /// Writes only when it differs, so moving the exe re-points it.
 pub fn apply(enabled: bool) -> windows::core::Result<()> {
-    if crate::store::STORE {
-        crate::store::start_with_windows(enabled);
-        return Ok(());
-    }
     let exe = std::env::current_exe().map_err(|e| windows::core::Error::new(windows::core::HRESULT(-1), e.to_string()))?;
     let want = enabled.then(|| run_command(&exe));
     let current = read();

@@ -931,13 +931,8 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
     Ok(cfg)
 }
 
-/// `<dir of current exe>\data`, created if missing. Never under %APPDATA%,
-/// except for the copy from the Store, which has its own folder there.
+/// `<dir of current exe>\data`, created if missing. Never under %APPDATA%.
 pub fn data_dir() -> PathBuf {
-    // Windows made that one; after an uninstall it must not come back.
-    if let Some(dir) = crate::store::folder() {
-        return dir;
-    }
     let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("data")));
     let dir = beside.unwrap_or_else(|| PathBuf::from("data"));
     let _ = std::fs::create_dir_all(&dir);

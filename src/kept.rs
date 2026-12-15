@@ -8,13 +8,11 @@ use serde::de::DeserializeOwned;
 
 use crate::clipboard::secret::protect;
 use crate::log;
-use crate::store::STORE;
 
 /// In front of a file that only this Windows account can read.
 const SEALED: &[u8] = b"sealed:";
 
-/// Writes `file` whole or not at all. The Store asks for encryption, so its
-/// copy seals everything for this Windows account.
+/// Writes `file` whole or not at all.
 pub fn write(file: &Path, bytes: impl AsRef<[u8]>) -> io::Result<()> {
     put(file, bytes.as_ref(), false)
 }
@@ -27,13 +25,6 @@ pub fn write_durable(file: &Path, bytes: impl AsRef<[u8]>) -> io::Result<()> {
 }
 
 fn put(file: &Path, bytes: &[u8], durable: bool) -> io::Result<()> {
-    let sealed_bytes;
-    let bytes = if STORE {
-        sealed_bytes = sealed(bytes).ok_or_else(|| io::Error::other("not encrypted"))?;
-        &sealed_bytes[..]
-    } else {
-        bytes
-    };
     let mut new = file.as_os_str().to_owned();
     new.push(".tmp");
     if durable {
@@ -53,10 +44,6 @@ pub fn read(file: &Path) -> io::Result<Vec<u8>> {
         Some(s) => protect(s, false).ok_or_else(|| io::Error::other("another account's")),
         None => Ok(bytes),
     }
-}
-
-fn sealed(bytes: &[u8]) -> Option<Vec<u8>> {
-    Some([SEALED, &protect(bytes, true)?].concat())
 }
 
 /// What is in `file`; the default when there is none. One that can't be
@@ -95,9 +82,18 @@ mod tests {
     #[test]
     fn a_sealed_file_reads_as_it_was() {
         let file = test_file("sealed");
-        std::fs::write(&file, sealed(br#"["secret"]"#).unwrap()).unwrap();
+        std::fs::write(&file, [SEALED, &protect(br#"["secret"]"#, true).unwrap()].concat()).unwrap();
         assert!(!String::from_utf8_lossy(&std::fs::read(&file).unwrap()).contains("secret"));
         assert_eq!(load::<Vec<String>>(&file), ["secret"]);
+        std::fs::remove_file(&file).unwrap();
+    }
+
+    #[test]
+    fn a_sealed_file_still_reads_without_the_store_build() {
+        let file = test_file("sealed-old");
+        let sealed = [SEALED, &protect(br#"["x"]"#, true).unwrap()].concat();
+        std::fs::write(&file, sealed).unwrap();
+        assert_eq!(load::<Vec<String>>(&file), ["x"]);
         std::fs::remove_file(&file).unwrap();
     }
 
