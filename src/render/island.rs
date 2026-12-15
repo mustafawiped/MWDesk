@@ -85,6 +85,8 @@ pub struct IslandVisual {
     pace: f32,
     /// The next shape springs with the softer, bouncing spring.
     bounce_next: bool,
+    /// The line around the island (`[island] outline`), made only when asked for.
+    outline: Option<(windows::UI::Composition::ShapeVisual, windows::UI::Composition::CompositionSpriteShape)>,
 }
 
 fn color(c: Rgba) -> Color {
@@ -265,6 +267,7 @@ impl IslandVisual {
             shape_size: Vector2 { x: 0.0, y: 0.0 },
             pace: 1.0,
             bounce_next: false,
+            outline: None,
         })
     }
 
@@ -561,6 +564,40 @@ impl IslandVisual {
 
     pub fn content_surface(&self) -> &CompositionDrawingSurface {
         &self.surface
+    }
+}
+
+impl IslandVisual {
+    /// A line of `colour` and `width` (physical px) around the island, or
+    /// none. It follows the island's shape as that springs, by itself.
+    pub fn set_outline(&mut self, outline: Option<(Rgba, f32)>) -> Result<()> {
+        let Some((col, width)) = outline else {
+            if let Some((v, _)) = self.outline.take() {
+                self.island.Children()?.Remove(&v)?;
+            }
+            return Ok(());
+        };
+        let c = self.dev_compositor.clone();
+        if self.outline.is_none() {
+            let visual = c.CreateShapeVisual()?;
+            visual.SetRelativeSizeAdjustment(Vector2 { x: 1.0, y: 1.0 })?;
+            let geo = c.CreateRoundedRectangleGeometry()?;
+            for prop in ["Size", "Offset", "CornerRadius"] {
+                let follow = c.CreateExpressionAnimationWithExpression(&HSTRING::from(format!("g.{prop}")))?;
+                follow.SetReferenceParameter(&HSTRING::from("g"), &self.geometry)?;
+                geo.StartAnimation(&HSTRING::from(prop), &follow)?;
+            }
+            let shape = c.CreateSpriteShapeWithGeometry(&geo)?;
+            visual.Shapes()?.Append(&shape)?;
+            self.island.Children()?.InsertAtTop(&visual)?;
+            self.outline = Some((visual, shape));
+        }
+        if let Some((_, shape)) = &self.outline {
+            shape.SetStrokeBrush(&c.CreateColorBrushWithColor(color(col))?)?;
+            // Centred on the edge, the island's clip takes the outer half.
+            shape.SetStrokeThickness(2.0 * width)?;
+        }
+        Ok(())
     }
 }
 

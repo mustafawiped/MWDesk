@@ -95,11 +95,28 @@ pub fn save_keys(table: &str, keys: &[(&str, &str)]) -> Result<crate::config::Co
         // Locked or damaged: writing now would lose every other setting.
         Err(e) => return Err(format!("can't read the settings: {e}")),
     };
+    let keys = expand(table, keys);
     let new = keys.iter().fold(old, |text, (key, value)| set_value(&text, table, key, value));
     let cfg = crate::config::parse(&new).map_err(|e| format!("refused {table} {keys:?}: {e}"))?;
     let tmp = path.with_extension("toml.tmp");
     std::fs::write(&tmp, &new).and_then(|_| std::fs::rename(&tmp, &path)).map_err(|e| format!("save failed: {e}"))?;
     Ok(cfg)
+}
+
+/// What a change writes: the island's size `preset` (`"iphone"`, quoted
+/// as TOML) is no key of the file but its width, height and corners.
+pub fn expand(table: &str, keys: &[(&str, &str)]) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for (key, value) in keys {
+        let preset = crate::layout::SIZE_PRESETS.iter().find(|p| format!("\"{}\"", p.0) == *value);
+        match (table, *key, preset) {
+            ("island", "preset", Some((_, w, h, r))) => {
+                out.extend([("collapsed_w", w), ("collapsed_h", h), ("radius_collapsed", r)].map(|(k, v)| (k.to_string(), v.to_string())));
+            }
+            _ => out.push((key.to_string(), value.to_string())),
+        }
+    }
+    out
 }
 
 /// A TOML basic string.
@@ -164,6 +181,17 @@ mod tests {
     fn windows_line_endings_are_kept() {
         let t = "[island]\r\nshape = \"hanging\"\r\n";
         assert_eq!(set_value(t, "island", "shape", "\"floating\""), "[island]\r\nshape = \"floating\"\r\n");
+    }
+
+    #[test]
+    fn a_size_preset_is_written_as_its_width_height_and_corners() {
+        let own = |v: Vec<(String, String)>| v.into_iter().map(|(k, v)| format!("{k} = {v}")).collect::<Vec<_>>();
+        assert_eq!(own(expand("island", &[("preset", "\"iphone\"")])), ["collapsed_w = 150", "collapsed_h = 36", "radius_collapsed = 18"]);
+        assert_eq!(own(expand("island", &[("shape", "\"floating\"")])), ["shape = \"floating\""]);
+        assert_eq!(own(expand("taskbar", &[("preset", "\"iphone\"")])), ["preset = \"iphone\""], "only the island's");
+        let text = expand("island", &[("preset", "\"wide\"")]).iter().fold(String::new(), |t, (k, v)| set_value(&t, "island", k, v));
+        let island = crate::config::parse(&text).unwrap().island;
+        assert_eq!(crate::layout::preset_of(&island), "wide");
     }
 
     #[test]

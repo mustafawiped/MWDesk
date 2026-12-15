@@ -18,7 +18,8 @@ pub fn presence(fullscreen: bool, maximized: bool, cfg: &IslandCfg) -> Presence 
     if fullscreen && cfg.hide_in_fullscreen {
         return Presence::Hidden;
     }
-    if (fullscreen || maximized) && cfg.dodge == Dodge::Slim {
+    // A fixed notch is always the pill, like a phone's.
+    if (fullscreen || maximized) && cfg.dodge == Dodge::Slim && !cfg.fixed {
         return Presence::Slim;
     }
     Presence::Normal
@@ -26,7 +27,15 @@ pub fn presence(fullscreen: bool, maximized: bool, cfg: &IslandCfg) -> Presence 
 
 /// The size the island takes while closed; `live` is whether something
 /// (music) is going on, and `music_line` keeps the thin line through it.
-pub fn rest_size(presence: Presence, live: bool, idle: Idle, music_line: bool, music_title: bool) -> SizeClass {
+/// A `fixed` notch never becomes the thin line.
+pub fn rest_size(presence: Presence, live: bool, idle: Idle, music_line: bool, music_title: bool, fixed: bool) -> SizeClass {
+    if fixed {
+        return match (live, idle) {
+            (true, _) if music_title => SizeClass::Music,
+            (false, Idle::Clock) => SizeClass::Idle,
+            _ => SizeClass::Collapsed,
+        };
+    }
     match (presence, live, idle) {
         (Presence::Slim, _, _) | (_, false, Idle::Line) => SizeClass::Slim,
         (_, true, _) if music_line => SizeClass::Slim,
@@ -107,7 +116,7 @@ mod tests {
     }
 
     fn cfg(hide: bool, dodge: Dodge) -> IslandCfg {
-        IslandCfg { hide_in_fullscreen: hide, dodge, ..IslandCfg::default() }
+        IslandCfg { hide_in_fullscreen: hide, dodge, fixed: false, ..IslandCfg::default() }
     }
 
     #[test]
@@ -123,30 +132,49 @@ mod tests {
 
     #[test]
     fn with_nothing_going_on_the_empty_pill_goes() {
-        assert_eq!(rest_size(Presence::Normal, false, Idle::Clock, false, false), SizeClass::Idle);
-        assert_eq!(rest_size(Presence::Normal, false, Idle::Line, false, false), SizeClass::Slim);
-        assert_eq!(rest_size(Presence::Normal, false, Idle::Pill, false, false), SizeClass::Collapsed);
-        assert_eq!(rest_size(Presence::Normal, true, Idle::Line, false, false), SizeClass::Collapsed);
-        assert_eq!(rest_size(Presence::Slim, true, Idle::Clock, false, false), SizeClass::Slim);
+        assert_eq!(rest_size(Presence::Normal, false, Idle::Clock, false, false, false), SizeClass::Idle);
+        assert_eq!(rest_size(Presence::Normal, false, Idle::Line, false, false, false), SizeClass::Slim);
+        assert_eq!(rest_size(Presence::Normal, false, Idle::Pill, false, false, false), SizeClass::Collapsed);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Line, false, false, false), SizeClass::Collapsed);
+        assert_eq!(rest_size(Presence::Slim, true, Idle::Clock, false, false, false), SizeClass::Slim);
     }
 
     #[test]
     fn music_can_keep_the_thin_line() {
-        assert_eq!(rest_size(Presence::Normal, true, Idle::Line, true, false), SizeClass::Slim);
-        assert_eq!(rest_size(Presence::Normal, true, Idle::Clock, true, false), SizeClass::Slim);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Line, true, false, false), SizeClass::Slim);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Clock, true, false, false), SizeClass::Slim);
         // Without music the idle choice still decides.
-        assert_eq!(rest_size(Presence::Normal, false, Idle::Clock, true, false), SizeClass::Idle);
-        assert_eq!(rest_size(Presence::Normal, true, Idle::Line, false, false), SizeClass::Collapsed);
+        assert_eq!(rest_size(Presence::Normal, false, Idle::Clock, true, false, false), SizeClass::Idle);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Line, false, false, false), SizeClass::Collapsed);
     }
 
     #[test]
     fn music_can_show_its_title_on_a_wider_closed_island() {
-        assert_eq!(rest_size(Presence::Normal, true, Idle::Clock, false, true), SizeClass::Music);
-        assert_eq!(rest_size(Presence::Normal, true, Idle::Pill, false, true), SizeClass::Music);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Clock, false, true, false), SizeClass::Music);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Pill, false, true, false), SizeClass::Music);
         // The thin line, asked for, still wins; and without music nothing changes.
-        assert_eq!(rest_size(Presence::Normal, true, Idle::Clock, true, true), SizeClass::Slim);
-        assert_eq!(rest_size(Presence::Normal, false, Idle::Pill, false, true), SizeClass::Collapsed);
-        assert_eq!(rest_size(Presence::Slim, true, Idle::Clock, false, true), SizeClass::Slim);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Clock, true, true, false), SizeClass::Slim);
+        assert_eq!(rest_size(Presence::Normal, false, Idle::Pill, false, true, false), SizeClass::Collapsed);
+        assert_eq!(rest_size(Presence::Slim, true, Idle::Clock, false, true, false), SizeClass::Slim);
+    }
+
+    #[test]
+    fn a_fixed_notch_never_becomes_the_thin_line() {
+        let fixed = IslandCfg { dodge: Dodge::Slim, fixed: true, ..IslandCfg::default() };
+        assert_eq!(presence(false, true, &fixed), Presence::Normal, "over a maximised window");
+        assert_eq!(presence(true, false, &fixed), Presence::Hidden, "fullscreen still hides it");
+        let no_hide = IslandCfg { hide_in_fullscreen: false, ..fixed };
+        assert_eq!(presence(true, false, &no_hide), Presence::Normal);
+        for idle in [Idle::Clock, Idle::Line, Idle::Pill, Idle::Lens] {
+            for live in [false, true] {
+                for presence in [Presence::Normal, Presence::Slim] {
+                    assert_ne!(rest_size(presence, live, idle, true, false, true), SizeClass::Slim, "{idle:?} {live} {presence:?}");
+                }
+            }
+        }
+        assert_eq!(rest_size(Presence::Normal, false, Idle::Line, false, false, true), SizeClass::Collapsed);
+        assert_eq!(rest_size(Presence::Normal, false, Idle::Clock, false, false, true), SizeClass::Idle);
+        assert_eq!(rest_size(Presence::Normal, true, Idle::Clock, true, true, true), SizeClass::Music);
     }
 
     #[test]

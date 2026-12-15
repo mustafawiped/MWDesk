@@ -11,9 +11,11 @@
 1 event	1 个日程
 7 days	7 天
 A note before events	日程前提醒
+A thin line around it; best with the floating shape	四周一条细线；悬浮形状下最好看
 A thin strip at the end of the dock	程序坞末端的细条
 AI	AI
 About this PC	系统信息
+Accent	强调色
 Accent colour	主题色
 Accessibility	辅助功能
 Activation	激活
@@ -25,6 +27,7 @@ All day	全天
 Allow it in Windows Settings › Privacy & security › Notifications	请在 Windows 设置 › 隐私和安全性 › 通知中允许
 Alt+Space	Alt+Space
 Always	始终
+Always the pill, like a phone's island: never a thin line	像手机的灵动岛一样始终是胶囊：从不变成细线
 Animation speed	动画速度
 Anime	动漫
 App	应用
@@ -46,6 +49,14 @@ Bluetooth is off	蓝牙已关闭
 Bottom	底部
 Brightness	亮度
 Built-in screen	内置屏幕
+Camera dot	摄像头圆点
+Closed size	收起时大小
+Compact	紧凑
+Fixed notch	固定刘海
+Island colour	岛的颜色
+Outline	描边
+Outline thickness	描边粗细
+Phone	手机
 Screen {}	屏幕 {}
 Brightness can't be changed on this screen	无法更改此屏幕的亮度
 Busy	忙碌
@@ -415,6 +426,7 @@ Search the web for “{}”	在网上搜索“{}”
 Second screen only	仅第二屏幕
 Secured	安全
 Set up	设置
+Sets the width, height and corners below	设置下方的宽度、高度和圆角
 Setting up	正在设置
 Settings	设置
 Settings and clipboard history live here	设置和剪贴板历史记录保存在这里
@@ -442,6 +454,7 @@ Sound output	声音输出
 Space	太空
 Space between an island dock and the screen edge	灵动岛样式程序坞与屏幕边缘的间距
 Speakers	扬声器
+Standard	标准
 Start	开始
 Start settings	“开始”设置
 Start with Windows	随 Windows 启动
@@ -476,6 +489,7 @@ That kind of file can't be converted	无法转换此类文件
 That link gives a web page, not a calendar: copy the secret (iCal) address.	该链接指向网页而非日历：请复制私密（iCal）地址。
 That picture couldn't be written	无法写入该图片
 That time is over	该时间已过
+The closed island, solid	收起的岛，不透明
 The dock sits in the middle of this edge	程序坞位于此边缘的中间
 The last ones show here	最近的项目会显示在这里
 The link didn't answer: check the internet connection, or copy it again.	链接无响应：请检查网络连接，或重新复制。
@@ -559,8 +573,10 @@ Where things are kept, and the version	数据存放位置和版本
 Which monitor shows the island	在哪个显示器上显示灵动岛
 Which tabs the open island has, and their keys	灵动岛展开后的标签页及其快捷键
 While something plays	播放时
+White	白色
 Wi-Fi	WLAN
 Wi-Fi is off	WLAN 已关闭
+Wide	宽
 Widgets	小组件
 Windows	Windows
 Windows Security	Windows 安全中心

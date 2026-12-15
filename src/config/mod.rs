@@ -73,6 +73,57 @@ pub enum Idle {
     Line,
     /// The empty pill.
     Pill,
+    /// The empty pill with a small round lens at one end, like a phone's
+    /// camera in its island.
+    Lens,
+}
+
+/// A colour the island can take: none (the theme's own, or nothing for
+/// an outline), the theme's accent, or one of the user's. Written as
+/// `"theme"`/`"off"`, `"accent"` or `"#RRGGBB"`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum Paint {
+    #[default]
+    None,
+    Accent,
+    Own(Rgba),
+}
+
+impl Paint {
+    /// The colour itself, with `accent` standing in for `Accent`.
+    pub fn resolve(self, accent: Rgba) -> Option<Rgba> {
+        match self {
+            Paint::None => None,
+            Paint::Accent => Some(accent),
+            Paint::Own(c) => Some(c),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for Paint {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(d)?;
+        match s.as_str() {
+            "theme" | "off" | "" => Ok(Paint::None),
+            "accent" => Ok(Paint::Accent),
+            _ => Rgba::parse(&s).map(Paint::Own).ok_or_else(|| serde::de::Error::custom(format!("invalid colour {s:?}, expected \"theme\", \"off\", \"accent\" or \"#RRGGBB\""))),
+        }
+    }
+}
+
+/// The theme the closed island is drawn with: in its own colour, when it
+/// has one, solid, and with words that stay readable on it. Open, the
+/// theme is left as it is.
+pub fn closed_theme(theme: Theme, island: &IslandCfg, closed: bool) -> Theme {
+    let Some(c) = island.color.resolve(theme.accent).filter(|_| closed) else { return theme };
+    let light = luminance(c) > 0.55;
+    let (text, subtext) = if light { (INK, INK_DIM) } else { (WHITE, WHITE_DIM) };
+    Theme { backdrop: Backdrop::Solid, tint: Rgba(c.0, c.1, c.2, 0xFF), text, subtext, ..theme }
+}
+
+/// Relative brightness, 0 (black) to 1 (white).
+fn luminance(c: Rgba) -> f32 {
+    (0.2126 * c.0 as f32 + 0.7152 * c.1 as f32 + 0.0722 * c.2 as f32) / 255.0
 }
 
 /// What the collapsed island does when a maximized window is under it.
@@ -157,6 +208,27 @@ pub struct IslandCfg {
     /// Windows keeps a strip at the top free for the island, so maximised
     /// and snapped windows stop below it (#28).
     pub reserve: bool,
+    /// Always the pill, like a phone's island: it never shrinks to the thin
+    /// line (over maximised windows, when idle or while music plays). It
+    /// still hides in fullscreen when `hide_in_fullscreen` says so.
+    pub fixed: bool,
+    /// The closed island's own colour, solid (`"theme"`: the theme's).
+    pub color: Paint,
+    /// A thin line around the island (`"off"`, `"accent"` or a colour).
+    pub outline: Paint,
+    /// How thick that line is (DIP).
+    pub outline_w: f32,
+}
+
+/// How thin and thick the outline may be (DIP).
+pub const OUTLINE_W_MIN: f32 = 0.5;
+pub const OUTLINE_W_MAX: f32 = 3.0;
+
+impl IslandCfg {
+    /// The outline's colour and thickness (DIP), when there is one.
+    pub fn outline_of(&self, accent: Rgba) -> Option<(Rgba, f32)> {
+        self.outline.resolve(accent).map(|c| (c, self.outline_w.clamp(OUTLINE_W_MIN, OUTLINE_W_MAX)))
+    }
 }
 
 impl Default for IslandCfg {
@@ -181,6 +253,10 @@ impl Default for IslandCfg {
             music_line: false,
             music_title: false,
             reserve: false,
+            fixed: true,
+            color: Paint::None,
+            outline: Paint::None,
+            outline_w: 1.0,
         }
     }
 }
@@ -1199,6 +1275,39 @@ speed = \"quick\"
         assert_eq!((i.slim_w, i.slim_h), (120.0, 6.0));
         assert_eq!(parse("[island]
 dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
+    }
+
+    #[test]
+    fn the_island_is_a_fixed_notch_in_the_themes_colour_without_an_outline_by_default() {
+        let i = parse("").unwrap().island;
+        assert!(i.fixed);
+        assert_eq!((i.color, i.outline), (Paint::None, Paint::None));
+        assert_eq!(i.outline_of(ACCENT), None);
+    }
+
+    #[test]
+    fn island_colours_are_the_theme_the_accent_or_the_users_own() {
+        let i = parse("[island]\nfixed = false\ncolor = \"#000000\"\noutline = \"accent\"\noutline_w = 9").unwrap().island;
+        assert!(!i.fixed);
+        assert_eq!(i.color, Paint::Own(Rgba(0, 0, 0, 0xFF)));
+        assert_eq!(i.outline_of(ACCENT), Some((ACCENT, OUTLINE_W_MAX)), "too thick is kept to the most");
+        assert_eq!(parse("[island]\ncolor = \"theme\"\noutline = \"off\"").unwrap().island.outline, Paint::None);
+        assert!(parse("[island]\ncolor = \"blue\"").is_err());
+        assert_eq!(parse("[island]\nidle = \"lens\"").unwrap().island.idle, Idle::Lens);
+    }
+
+    #[test]
+    fn the_closed_island_in_its_own_colour_is_solid_with_words_readable_on_it() {
+        let theme = Theme { text: INK, subtext: INK_DIM, ..Theme::default() };
+        let black = IslandCfg { color: Paint::Own(Rgba(0, 0, 0, 0xFF)), ..IslandCfg::default() };
+        let t = closed_theme(theme.clone(), &black, true);
+        assert_eq!((t.backdrop, t.tint, t.text, t.subtext), (Backdrop::Solid, Rgba(0, 0, 0, 0xFF), WHITE, WHITE_DIM));
+        let pale = IslandCfg { color: Paint::Own(Rgba(0xF2, 0xF2, 0xF2, 0x80)), ..IslandCfg::default() };
+        let t = closed_theme(theme.clone(), &pale, true);
+        assert_eq!((t.tint, t.text), (Rgba(0xF2, 0xF2, 0xF2, 0xFF), INK), "always opaque");
+        // Open, or without a colour of its own: the theme as it is.
+        assert_eq!(closed_theme(theme.clone(), &black, false), theme);
+        assert_eq!(closed_theme(theme.clone(), &IslandCfg::default(), true), theme);
     }
 
     #[test]

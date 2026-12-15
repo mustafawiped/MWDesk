@@ -11,9 +11,11 @@
 1 event	1 etkinlik
 7 days	7 gün
 A note before events	Etkinliklerden önce hatırlatma
+A thin line around it; best with the floating shape	Çevresinde ince bir çizgi; en iyi yüzen şekille görünür
 A thin strip at the end of the dock	Dock'un sonunda ince bir şerit
 AI	Yapay zekâ
 About this PC	Hakkında
+Accent	Vurgu rengi
 Accent colour	Vurgu rengi
 Accessibility	Erişilebilirlik
 Activation	Etkinleştirme
@@ -26,6 +28,7 @@ All day	Tüm gün
 Allow it in Windows Settings › Privacy & security › Notifications	Windows Ayarları › Gizlilik ve güvenlik › Bildirimler bölümünden izin verin
 Alt+Space	Alt+Space
 Always	Her zaman
+Always the pill, like a phone's island: never a thin line	Telefondaki ada gibi hep kapsül: asla ince çizgi olmaz
 Animation speed	Animasyon hızı
 Anime	Anime
 App	Uygulama
@@ -47,6 +50,14 @@ Bluetooth is off	Bluetooth kapalı
 Bottom	Alt
 Brightness	Parlaklık
 Built-in screen	Dahili ekran
+Camera dot	Kamera noktası
+Closed size	Kapalı boyut
+Compact	Kompakt
+Fixed notch	Sabit çentik
+Island colour	Ada rengi
+Outline	Kenar çizgisi
+Outline thickness	Kenar çizgisi kalınlığı
+Phone	Telefon
 Screen {}	Ekran {}
 Brightness can't be changed on this screen	Bu ekranda parlaklık değiştirilemez
 Busy	Meşgul
@@ -435,6 +446,7 @@ Search the web for “{}”	Web'de ara: “{}”
 Second screen only	Yalnızca ikinci ekran
 Secured	Güvenli
 Set up	Ayarla
+Sets the width, height and corners below	Aşağıdaki genişlik, yükseklik ve köşeleri ayarlar
 Setting up	Ayarlanıyor
 Settings	Ayarlar
 Settings and clipboard history live here	Ayarlar ve pano geçmişi burada durur
@@ -463,6 +475,7 @@ Sound output	Ses çıkışı
 Space	Uzay
 Space between an island dock and the screen edge	Ada biçimli dock ile ekran kenarı arasındaki boşluk
 Speakers	Hoparlörler
+Standard	Standart
 Start	Başlat
 Start button	Başlat düğmesi
 Start settings	Başlat ayarları
@@ -501,6 +514,9 @@ That time is over	Bu saat geçti
 The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde veya Windows mavisinde Windows logosu
 The closed island stays a thin line; hover it to see the music	Kapalıyken ince bir çizgi görünür. Müzik bilgileri için işaretçiyi üzerine getirin
 Song title on the closed island	Kapalı adada şarkı adı
+The closed island, solid	Kapalı ada, opak
+White	Beyaz
+Wide	Geniş
 Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
 The last ones show here	Son ekran görüntüleri burada görünür

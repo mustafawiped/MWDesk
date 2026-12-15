@@ -4,10 +4,12 @@
 1 event
 7 days
 A note before events
+A thin line around it; best with the floating shape
 A thin strip at the end of the dock
 AI
 AI apps on this PC, a website, or any program
 About this PC
+Accent
 Accent colour
 Accessibility
 Activation
@@ -22,6 +24,7 @@ All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
 Always
+Always the pill, like a phone's island: never a thin line
 Animation speed
 Anime
 App
@@ -54,6 +57,7 @@ CPU
 Calendar
 Calm
 Camera
+Camera dot
 Can't be read
 Cancel
 Caps Lock
@@ -88,12 +92,14 @@ Close all windows
 Close window
 Closed corners
 Closed height
+Closed size
 Closed width
 Closing…
 Cloudy
 Color filters
 Colors
 Colours of the island
+Compact
 Connect
 Connected
 Connected, secured
@@ -156,6 +162,7 @@ Find an app
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
 Fit
 Fitted to its apps, or along the whole edge like Windows' taskbar
+Fixed notch
 Floating
 Floating shape only
 Fog
@@ -221,6 +228,7 @@ Installing…
 Into Word it needs Office or LibreOffice
 Into another format
 Island
+Island colour
 Island in the music's colour
 It couldn't be put in that folder: {}
 It couldn't be saved
@@ -411,6 +419,8 @@ Open {}
 Opens Windows' search
 Opens the Search tab from any app
 Or copy a website's link or a program's path, then press Paste link.
+Outline
+Outline thickness
 Over maximised windows
 PC screen only
 Paired
@@ -422,6 +432,7 @@ Paste on click
 Pause notch
 Paused
 Permission wasn't given
+Phone
 Photos
 Pick an area or a window, from any app
 Pin to taskbar
@@ -485,6 +496,7 @@ Secured
 Set new password
 Set the file aside and start again
 Set up
+Sets the width, height and corners below
 Setting up
 Settings
 Settings and clipboard history live here
@@ -515,6 +527,7 @@ Sound output
 Space
 Space between an island dock and the screen edge
 Speakers
+Standard
 Start
 Start again
 Start button
@@ -558,6 +571,7 @@ The AI tab is full: hide one to add another.
 The Windows logo in your accent colour, or in Windows' blue
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
+The closed island, solid
 The dock sits in the middle of this edge
 The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
@@ -661,9 +675,11 @@ Which assistants the AI tab shows
 Which monitor shows the island
 Which tabs the open island has, and their keys
 While something plays
+White
 Wi-Fi
 Wi-Fi is off
 Wi-Fi or cable; a click shows how fast it is
+Wide
 Wider while music plays, with the title and artist beside the cover
 Widgets
 Windows

@@ -11,9 +11,11 @@
 1 event	1 इवेंट
 7 days	7 दिन
 A note before events	इवेंट से पहले रिमाइंडर
+A thin line around it; best with the floating shape	चारों ओर एक पतली रेखा; तैरते आकार के साथ सबसे अच्छी
 A thin strip at the end of the dock	डॉक के अंत में एक पतली पट्टी
 AI	AI
 About this PC	इस PC के बारे में
+Accent	एक्सेंट
 Accent colour	एक्सेंट रंग
 Accessibility	पहुँच-योग्यता
 Activation	सक्रियण
@@ -25,6 +27,7 @@ All day	पूरे दिन
 Allow it in Windows Settings › Privacy & security › Notifications	इसे Windows सेटिंग्स › गोपनीयता और सुरक्षा › सूचनाएँ में अनुमति दें
 Alt+Space	Alt+Space
 Always	हमेशा
+Always the pill, like a phone's island: never a thin line	हमेशा कैप्सूल, फ़ोन के आइलैंड की तरह: कभी पतली रेखा नहीं
 Animation speed	एनिमेशन गति
 Anime	एनीमे
 App	ऐप
@@ -46,6 +49,14 @@ Bluetooth is off	Bluetooth बंद है
 Bottom	नीचे
 Brightness	चमक
 Built-in screen	बिल्ट-इन स्क्रीन
+Camera dot	कैमरा बिंदु
+Closed size	बंद आकार
+Compact	छोटा
+Fixed notch	स्थिर नॉच
+Island colour	आइलैंड का रंग
+Outline	रूपरेखा
+Outline thickness	रूपरेखा की मोटाई
+Phone	फ़ोन
 Screen {}	स्क्रीन {}
 Brightness can't be changed on this screen	इस स्क्रीन पर चमक नहीं बदली जा सकती
 Busy	व्यस्त
@@ -415,6 +426,7 @@ Search the web for “{}”	वेब पर “{}” खोजें
 Second screen only	केवल दूसरी स्क्रीन
 Secured	सुरक्षित
 Set up	सेट अप करें
+Sets the width, height and corners below	नीचे की चौड़ाई, ऊँचाई और कोने सेट करता है
 Setting up	सेट अप हो रहा है
 Settings	सेटिंग्स
 Settings and clipboard history live here	सेटिंग्स और क्लिपबोर्ड इतिहास यहाँ रहते हैं
@@ -442,6 +454,7 @@ Sound output	ध्वनि आउटपुट
 Space	अंतरिक्ष
 Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
 Speakers	स्पीकर
+Standard	मानक
 Start	प्रारंभ
 Start settings	प्रारंभ सेटिंग्स
 Start with Windows	Windows के साथ प्रारंभ करें
@@ -476,6 +489,7 @@ That kind of file can't be converted	इस प्रकार की फ़ा�
 That link gives a web page, not a calendar: copy the secret (iCal) address.	वह लिंक कैलेंडर नहीं, वेब पेज देता है: गुप्त (iCal) पता कॉपी करें।
 That picture couldn't be written	वह चित्र लिखा नहीं जा सका
 That time is over	वह समय बीत चुका है
+The closed island, solid	बंद आइलैंड, ठोस
 The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
 The last ones show here	हाल की फ़ाइलें यहाँ दिखती हैं
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
@@ -559,8 +573,10 @@ Where things are kept, and the version	चीज़ें कहाँ रखी
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
 Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
 While something plays	कुछ चलने के दौरान
+White	सफ़ेद
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi बंद है
+Wide	चौड़ा
 Widgets	विजेट
 Windows	Windows
 Windows Security	Windows सुरक्षा

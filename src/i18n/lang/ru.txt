@@ -11,9 +11,11 @@
 1 event	1 событие
 7 days	7 дней
 A note before events	Напоминание перед событиями
+A thin line around it; best with the floating shape	Тонкая линия вокруг; лучше всего с парящей формой
 A thin strip at the end of the dock	Тонкая полоса в конце дока
 AI	ИИ
 About this PC	О системе
+Accent	Акцент
 Accent colour	Цвет акцента
 Accessibility	Специальные возможности
 Activation	Активация
@@ -25,6 +27,7 @@ All day	Весь день
 Allow it in Windows Settings › Privacy & security › Notifications	Разрешите в разделе Параметры Windows › Конфиденциальность и защита › Уведомления
 Alt+Space	Alt+Пробел
 Always	Всегда
+Always the pill, like a phone's island: never a thin line	Всегда капсула, как остров телефона: никогда не тонкая линия
 Animation speed	Скорость анимации
 Anime	Аниме
 App	Приложение
@@ -46,6 +49,14 @@ Bluetooth is off	Bluetooth выключен
 Bottom	Снизу
 Brightness	Яркость
 Built-in screen	Встроенный экран
+Camera dot	Точка камеры
+Closed size	Размер в свёрнутом виде
+Compact	Компактный
+Fixed notch	Постоянная вырезка
+Island colour	Цвет острова
+Outline	Контур
+Outline thickness	Толщина контура
+Phone	Телефон
 Screen {}	Экран {}
 Brightness can't be changed on this screen	Яркость этого экрана нельзя изменить
 Busy	Занят
@@ -415,6 +426,7 @@ Search the web for “{}”	Искать «{}» в Интернете
 Second screen only	Только второй экран
 Secured	Защищено
 Set up	Настроить
+Sets the width, height and corners below	Задаёт ширину, высоту и углы ниже
 Setting up	Настройка
 Settings	Параметры
 Settings and clipboard history live here	Здесь хранятся параметры и журнал буфера обмена
@@ -442,6 +454,7 @@ Sound output	Вывод звука
 Space	Космос
 Space between an island dock and the screen edge	Расстояние между доком-островом и краем экрана
 Speakers	Динамики
+Standard	Стандартный
 Start	Пуск
 Start settings	Параметры меню «Пуск»
 Start with Windows	Запускать вместе с Windows
@@ -476,6 +489,7 @@ That kind of file can't be converted	Файлы такого типа нельз
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Эта ссылка ведет на веб-страницу, а не на календарь: скопируйте секретный адрес (iCal).
 That picture couldn't be written	Не удалось записать изображение
 That time is over	Это время уже прошло
+The closed island, solid	Свёрнутый остров, непрозрачный
 The dock sits in the middle of this edge	Док располагается посередине этого края
 The last ones show here	Здесь показываются последние
 The link didn't answer: check the internet connection, or copy it again.	Ссылка не отвечает: проверьте подключение к Интернету или скопируйте ее снова.
@@ -559,8 +573,10 @@ Where things are kept, and the version	Где хранятся данные, и 
 Which monitor shows the island	На каком мониторе показывать остров
 Which tabs the open island has, and their keys	Какие вкладки есть у открытого острова и их клавиши
 While something plays	Во время воспроизведения
+White	Белый
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi выключен
+Wide	Широкий
 Widgets	Виджеты
 Windows	Windows
 Windows Security	Безопасность Windows

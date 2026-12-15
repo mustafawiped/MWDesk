@@ -11,9 +11,11 @@
 1 event	1 événement
 7 days	7 jours
 A note before events	Une alerte avant les événements
+A thin line around it; best with the floating shape	Une fine ligne tout autour ; plus jolie avec la forme flottante
 A thin strip at the end of the dock	Une fine bande au bout du dock
 AI	IA
 About this PC	Informations système
+Accent	Accent
 Accent colour	Couleur d'accentuation
 Accessibility	Accessibilité
 Activation	Activation
@@ -25,6 +27,7 @@ All day	Toute la journée
 Allow it in Windows Settings › Privacy & security › Notifications	Autorisez-le dans Paramètres Windows › Confidentialité et sécurité › Notifications
 Alt+Space	Alt+Espace
 Always	Toujours
+Always the pill, like a phone's island: never a thin line	Toujours la pilule, comme l'îlot d'un téléphone : jamais une fine ligne
 Animation speed	Vitesse d'animation
 Anime	Anime
 App	Application
@@ -46,6 +49,14 @@ Bluetooth is off	Bluetooth désactivé
 Bottom	Bas
 Brightness	Luminosité
 Built-in screen	Écran intégré
+Camera dot	Point caméra
+Closed size	Taille fermée
+Compact	Compacte
+Fixed notch	Encoche fixe
+Island colour	Couleur de l'îlot
+Outline	Contour
+Outline thickness	Épaisseur du contour
+Phone	Téléphone
 Screen {}	Écran {}
 Brightness can't be changed on this screen	Impossible de modifier la luminosité de cet écran
 Busy	Occupé
@@ -415,6 +426,7 @@ Search the web for “{}”	Rechercher « {} » sur le web
 Second screen only	Deuxième écran uniquement
 Secured	Sécurisé
 Set up	Configurer
+Sets the width, height and corners below	Règle la largeur, la hauteur et les coins ci-dessous
 Setting up	Configuration
 Settings	Paramètres
 Settings and clipboard history live here	Les paramètres et l'historique du Presse-papiers sont stockés ici
@@ -442,6 +454,7 @@ Sound output	Sortie audio
 Space	Espace
 Space between an island dock and the screen edge	Espace entre un dock îlot et le bord de l'écran
 Speakers	Haut-parleurs
+Standard	Standard
 Start	Démarrer
 Start settings	Paramètres de Démarrer
 Start with Windows	Lancer avec Windows
@@ -476,6 +489,7 @@ That kind of file can't be converted	Ce type de fichier ne peut pas être conver
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Ce lien mène à une page web, pas à un calendrier : copiez l'adresse secrète (iCal).
 That picture couldn't be written	Impossible d'écrire cette image
 That time is over	Cette heure est passée
+The closed island, solid	L'îlot fermé, opaque
 The dock sits in the middle of this edge	Le dock se place au milieu de ce bord
 The last ones show here	Les dernières captures s'affichent ici
 The link didn't answer: check the internet connection, or copy it again.	Le lien ne répond pas : vérifiez la connexion Internet ou copiez-le à nouveau.
@@ -559,8 +573,10 @@ Where things are kept, and the version	Emplacement des données et version
 Which monitor shows the island	Écran qui affiche l'îlot
 Which tabs the open island has, and their keys	Onglets de l'îlot ouvert et leurs raccourcis
 While something plays	Pendant la lecture
+White	Blanc
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi désactivé
+Wide	Large
 Widgets	Widgets
 Windows	Windows
 Windows Security	Sécurité Windows

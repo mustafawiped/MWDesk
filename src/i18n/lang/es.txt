@@ -11,9 +11,11 @@
 1 event	1 evento
 7 days	7 días
 A note before events	Un aviso antes de los eventos
+A thin line around it; best with the floating shape	Una línea fina alrededor; mejor con la forma flotante
 A thin strip at the end of the dock	Una franja fina al final del dock
 AI	IA
 About this PC	Acerca de este PC
+Accent	Acento
 Accent colour	Color de énfasis
 Accessibility	Accesibilidad
 Activation	Activación
@@ -25,6 +27,7 @@ All day	Todo el día
 Allow it in Windows Settings › Privacy & security › Notifications	Permítelo en Configuración de Windows › Privacidad y seguridad › Notificaciones
 Alt+Space	Alt+Espacio
 Always	Siempre
+Always the pill, like a phone's island: never a thin line	Siempre la píldora, como la isla de un teléfono: nunca una línea fina
 Animation speed	Velocidad de animación
 Anime	Anime
 App	Aplicación
@@ -46,6 +49,14 @@ Bluetooth is off	Bluetooth está desactivado
 Bottom	Inferior
 Brightness	Brillo
 Built-in screen	Pantalla integrada
+Camera dot	Punto de cámara
+Closed size	Tamaño cerrado
+Compact	Compacto
+Fixed notch	Muesca fija
+Island colour	Color de la isla
+Outline	Contorno
+Outline thickness	Grosor del contorno
+Phone	Teléfono
 Screen {}	Pantalla {}
 Brightness can't be changed on this screen	No se puede cambiar el brillo de esta pantalla
 Busy	Ocupado
@@ -415,6 +426,7 @@ Search the web for “{}”	Buscar “{}” en la web
 Second screen only	Solo segunda pantalla
 Secured	Segura
 Set up	Configurar
+Sets the width, height and corners below	Fija el ancho, el alto y las esquinas de abajo
 Setting up	Configurando
 Settings	Configuración
 Settings and clipboard history live here	La configuración y el historial del portapapeles se guardan aquí
@@ -442,6 +454,7 @@ Sound output	Salida de sonido
 Space	Espacio
 Space between an island dock and the screen edge	Espacio entre un dock en isla y el borde de la pantalla
 Speakers	Altavoces
+Standard	Estándar
 Start	Inicio
 Start settings	Configuración de Inicio
 Start with Windows	Iniciar con Windows
@@ -476,6 +489,7 @@ That kind of file can't be converted	Ese tipo de archivo no se puede convertir
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Ese vínculo lleva a una página web, no a un calendario: copia la dirección secreta (iCal).
 That picture couldn't be written	No se pudo escribir esa imagen
 That time is over	Esa hora ya pasó
+The closed island, solid	La isla cerrada, opaca
 The dock sits in the middle of this edge	El dock se sitúa en el centro de este borde
 The last ones show here	Las últimas aparecen aquí
 The link didn't answer: check the internet connection, or copy it again.	El vínculo no respondió: comprueba la conexión a Internet o vuelve a copiarlo.
@@ -559,8 +573,10 @@ Where things are kept, and the version	Dónde se guardan las cosas y la versión
 Which monitor shows the island	Qué monitor muestra la isla
 Which tabs the open island has, and their keys	Qué pestañas tiene la isla abierta y sus teclas
 While something plays	Mientras suena algo
+White	Blanco
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi está desactivado
+Wide	Ancho
 Widgets	Widgets
 Windows	Windows
 Windows Security	Seguridad de Windows

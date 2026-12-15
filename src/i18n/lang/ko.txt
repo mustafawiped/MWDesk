@@ -11,9 +11,11 @@
 1 event	일정 1개
 7 days	7일
 A note before events	일정 전 알림
+A thin line around it; best with the floating shape	주위에 얇은 선. 떠 있는 모양에 가장 잘 어울림
 A thin strip at the end of the dock	독 끝의 얇은 막대
 AI	AI
 About this PC	이 PC 정보
+Accent	강조색
 Accent colour	강조 색
 Accessibility	접근성
 Activation	정품 인증
@@ -25,6 +27,7 @@ All day	종일
 Allow it in Windows Settings › Privacy & security › Notifications	Windows 설정 › 개인 정보 및 보안 › 알림에서 허용하세요
 Alt+Space	Alt+Space
 Always	항상
+Always the pill, like a phone's island: never a thin line	휴대폰의 아일랜드처럼 항상 캡슐: 얇은 선이 되지 않음
 Animation speed	애니메이션 속도
 Anime	애니
 App	앱
@@ -46,6 +49,14 @@ Bluetooth is off	Bluetooth가 꺼져 있음
 Bottom	아래쪽
 Brightness	밝기
 Built-in screen	내장 화면
+Camera dot	카메라 점
+Closed size	닫힌 크기
+Compact	작게
+Fixed notch	고정 노치
+Island colour	아일랜드 색
+Outline	윤곽선
+Outline thickness	윤곽선 두께
+Phone	휴대폰
 Screen {}	화면 {}
 Brightness can't be changed on this screen	이 화면에서는 밝기를 변경할 수 없습니다
 Busy	바쁨
@@ -415,6 +426,7 @@ Search the web for “{}”	웹에서 “{}” 검색
 Second screen only	두 번째 화면만
 Secured	보안
 Set up	설정
+Sets the width, height and corners below	아래의 너비, 높이, 모서리를 설정
 Setting up	설정 중
 Settings	설정
 Settings and clipboard history live here	설정과 클립보드 기록이 여기에 저장됩니다
@@ -442,6 +454,7 @@ Sound output	소리 출력
 Space	우주
 Space between an island dock and the screen edge	아일랜드형 독과 화면 가장자리 사이의 간격
 Speakers	스피커
+Standard	표준
 Start	시작
 Start settings	시작 설정
 Start with Windows	Windows와 함께 시작
@@ -476,6 +489,7 @@ That kind of file can't be converted	이 종류의 파일은 변환할 수 없�
 That link gives a web page, not a calendar: copy the secret (iCal) address.	이 링크는 캘린더가 아닌 웹 페이지입니다: 비공개(iCal) 주소를 복사하세요.
 That picture couldn't be written	이 사진을 저장할 수 없습니다
 That time is over	이미 지난 시간입니다
+The closed island, solid	닫힌 아일랜드, 불투명
 The dock sits in the middle of this edge	독이 이 가장자리의 가운데에 놓입니다
 The last ones show here	최근 항목이 여기에 표시됩니다
 The link didn't answer: check the internet connection, or copy it again.	링크가 응답하지 않습니다: 인터넷 연결을 확인하거나 다시 복사하세요.
@@ -559,8 +573,10 @@ Where things are kept, and the version	저장 위치 및 버전
 Which monitor shows the island	아일랜드를 표시할 모니터
 Which tabs the open island has, and their keys	열린 아일랜드의 탭과 단축키
 While something plays	재생 중일 때
+White	흰색
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi가 꺼져 있음
+Wide	넓게
 Widgets	위젯
 Windows	Windows
 Windows Security	Windows 보안

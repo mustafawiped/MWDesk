@@ -11,9 +11,11 @@
 1 event	1 Termin
 7 days	7 Tage
 A note before events	Hinweis vor Terminen
+A thin line around it; best with the floating shape	Eine dünne Linie ringsum; am schönsten mit der schwebenden Form
 A thin strip at the end of the dock	Schmaler Streifen am Ende des Docks
 AI	KI
 About this PC	Info
+Accent	Akzent
 Accent colour	Akzentfarbe
 Accessibility	Barrierefreiheit
 Activation	Aktivierung
@@ -25,6 +27,7 @@ All day	Ganztägig
 Allow it in Windows Settings › Privacy & security › Notifications	In den Windows-Einstellungen › Datenschutz und Sicherheit › Benachrichtigungen zulassen
 Alt+Space	Alt+Leertaste
 Always	Immer
+Always the pill, like a phone's island: never a thin line	Immer die Pille, wie die Insel eines Telefons: nie eine dünne Linie
 Animation speed	Animationstempo
 Anime	Anime
 App	App
@@ -46,6 +49,14 @@ Bluetooth is off	Bluetooth ist aus
 Bottom	Unten
 Brightness	Helligkeit
 Built-in screen	Integrierter Bildschirm
+Camera dot	Kamerapunkt
+Closed size	Größe (geschlossen)
+Compact	Kompakt
+Fixed notch	Feste Notch
+Island colour	Farbe der Insel
+Outline	Umriss
+Outline thickness	Stärke des Umrisses
+Phone	Telefon
 Screen {}	Bildschirm {}
 Brightness can't be changed on this screen	Helligkeit ist auf diesem Bildschirm nicht änderbar
 Busy	Gebucht
@@ -415,6 +426,7 @@ Search the web for “{}”	Im Web nach „{}“ suchen
 Second screen only	Nur zweiter Bildschirm
 Secured	Gesichert
 Set up	Einrichten
+Sets the width, height and corners below	Setzt Breite, Höhe und Ecken darunter
 Setting up	Wird eingerichtet
 Settings	Einstellungen
 Settings and clipboard history live here	Hier liegen Einstellungen und Zwischenablageverlauf
@@ -442,6 +454,7 @@ Sound output	Audioausgabe
 Space	Weltraum
 Space between an island dock and the screen edge	Abstand zwischen Insel-Dock und Bildschirmrand
 Speakers	Lautsprecher
+Standard	Standard
 Start	Start
 Start settings	Starteinstellungen
 Start with Windows	Mit Windows starten
@@ -476,6 +489,7 @@ That kind of file can't be converted	Dieser Dateityp kann nicht konvertiert werd
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Dieser Link führt zu einer Webseite, nicht zu einem Kalender: Kopieren Sie die geheime (iCal-)Adresse.
 That picture couldn't be written	Das Bild konnte nicht geschrieben werden
 That time is over	Diese Zeit ist vorbei
+The closed island, solid	Die geschlossene Insel, deckend
 The dock sits in the middle of this edge	Das Dock sitzt mittig an diesem Rand
 The last ones show here	Die letzten erscheinen hier
 The link didn't answer: check the internet connection, or copy it again.	Der Link antwortet nicht: Prüfen Sie die Internetverbindung oder kopieren Sie ihn erneut.
@@ -559,8 +573,10 @@ Where things are kept, and the version	Speicherort und Version
 Which monitor shows the island	Welcher Bildschirm die Insel zeigt
 Which tabs the open island has, and their keys	Tabs der geöffneten Insel und ihre Tasten
 While something plays	Während der Wiedergabe
+White	Weiß
 Wi-Fi	WLAN
 Wi-Fi is off	WLAN ist aus
+Wide	Breit
 Widgets	Widgets
 Windows	Windows
 Windows Security	Windows-Sicherheit

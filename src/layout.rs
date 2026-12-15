@@ -104,6 +104,15 @@ pub const OPEN_WIDTH_MIN: f32 = 520.0;
 pub const SLIM_H_MIN: f32 = 2.0;
 pub const SLIM_H_MAX: f32 = 12.0;
 
+/// Closed sizes by name, for Settings: width, height and corners (DIP).
+/// Not a key of its own: choosing one writes the three (`settings::edit`).
+pub const SIZE_PRESETS: &[(&str, f32, f32, f32)] = &[("iphone", 150.0, 36.0, 18.0), ("compact", 170.0, 30.0, 15.0), ("standard", 200.0, 34.0, 17.0), ("wide", 260.0, 38.0, 19.0)];
+
+/// The preset the closed island's size is, or "" when it is the user's own.
+pub fn preset_of(cfg: &IslandCfg) -> &'static str {
+    SIZE_PRESETS.iter().find(|(_, w, h, r)| (*w, *h, *r) == (cfg.collapsed_w, cfg.collapsed_h, cfg.radius_collapsed)).map_or("", |p| p.0)
+}
+
 /// Island size in DIPs for a state.
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
@@ -367,6 +376,18 @@ mod tests {
     #[test]
     fn default_shape_is_the_hanging_notch() {
         assert_eq!(IslandCfg::default().shape, Shape::Hanging);
+    }
+
+    #[test]
+    fn the_closed_size_is_known_by_its_preset_or_is_the_users_own() {
+        assert_eq!(preset_of(&IslandCfg::default()), "standard");
+        let iphone = IslandCfg { collapsed_w: 150.0, collapsed_h: 36.0, radius_collapsed: 18.0, ..IslandCfg::default() };
+        assert_eq!(preset_of(&iphone), "iphone");
+        assert_eq!(preset_of(&IslandCfg { collapsed_w: 151.0, ..iphone }), "");
+        for (name, w, h, r) in SIZE_PRESETS {
+            assert!(*r <= h / 2.0, "{name}: round ends, never more");
+            assert!((140.0..=320.0).contains(w) && (26.0..=44.0).contains(h), "{name}: inside Settings' sliders");
+        }
     }
 
     #[test]

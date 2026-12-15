@@ -813,7 +813,7 @@ impl App {
     fn rest_size(&self) -> SizeClass {
         let live = self.panels.iter().any(|p| p.live().is_some());
         let island = &self.cfg.current.island;
-        let rest = rest_size(self.presence, live, island.idle, island.music_line, island.music_title);
+        let rest = rest_size(self.presence, live, island.idle, island.music_line, island.music_title, island.fixed);
         with_timer(rest, self.countdown().is_some(), self.presence == Presence::Slim)
     }
 
@@ -944,7 +944,9 @@ impl App {
 
     /// Redraws the content surface for the current state.
     fn redraw(&mut self) {
-        let theme = self.cfg.current.active_theme().clone();
+        let island = &self.cfg.current.island;
+        let theme = crate::config::closed_theme(self.cfg.current.active_theme().clone(), island, self.size != SizeClass::Expanded);
+        let lens = island.idle == crate::config::Idle::Lens;
         let (cw, ch) = island_size_dip(&self.cfg.current.island, self.size);
         // Draw inside the body: a hanging notch's shoulders take the outer columns.
         let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
@@ -1010,8 +1012,9 @@ impl App {
                 // A popup on its way out has nothing left to show.
                 SizeClass::Level | SizeClass::Popup | SizeClass::Message => {}
                 SizeClass::Collapsed | SizeClass::Music => {
+                    let taken = if lens { crate::ui::lens::draw(p, full) } else { 0.0 };
                     let indicators: Vec<_> = panels.iter().filter_map(|p| p.strip_indicator()).collect();
-                    let mut x = full.x + full.w - 14.0 - 16.0 * indicators.len() as f32;
+                    let mut x = full.x + full.w - 14.0 - taken - 16.0 * indicators.len() as f32;
                     for ind in indicators {
                         p.icon(ind.glyph, RectF { x, y: 0.0, w: 16.0, h: full.h }, 11.0, ind.color);
                         x += 16.0;
@@ -1457,7 +1460,8 @@ impl App {
     /// The island's theme, its tint leaning towards the music's colour
     /// while it plays (with that option on).
     fn island_theme(&self) -> crate::config::Theme {
-        let theme = self.cfg.current.active_theme().clone();
+        // Closed, in the island's own colour when it has one.
+        let theme = crate::config::closed_theme(self.cfg.current.active_theme().clone(), &self.cfg.current.island, self.solid_now);
         let theme = match self.tinted {
             Some(c) => crate::config::Theme { tint: crate::render::music_tint(theme.tint, c), ..theme },
             None => theme,
@@ -1474,7 +1478,8 @@ impl App {
     /// Tints the island with the playing music's colour, or stops.
     fn follow_music_colour(&mut self, live: Option<crate::config::Rgba>) {
         let want = music_colour(live, self.cfg.current.music.tint, self.size);
-        let solid = solid_closed(self.cfg.current.island.solid, self.size);
+        let island = &self.cfg.current.island;
+        let solid = solid_closed(island.solid || island.color != crate::config::Paint::None, self.size);
         if want != self.tinted || solid != self.solid_now {
             self.tinted = want;
             self.solid_now = solid;
@@ -1562,6 +1567,10 @@ impl App {
         if let Err(e) = self.resize_content().and_then(|_| self.place(self.size, false)) {
             log::debug(&format!("place failed: {e}"));
         }
+        let outline = self.cfg.current.island.outline_of(self.cfg.current.active_theme().accent);
+        if let Err(e) = self.visual.set_outline(outline.map(|(c, w)| (c, w * self.monitor.scale))) {
+            log::debug(&format!("outline failed: {e}"));
+        }
         self.redraw();
     }
 
@@ -1574,7 +1583,8 @@ impl App {
     /// Foreground hooks run only when something depends on them.
     fn update_foreground_watch(&self) {
         let i = &self.cfg.current.island;
-        if i.hide_in_fullscreen || i.dodge != Dodge::Off || taskbar::enabled() {
+        // A fixed notch doesn't dodge maximised windows: nothing to watch for it.
+        if i.hide_in_fullscreen || (i.dodge != Dodge::Off && !i.fixed) || taskbar::enabled() {
             foreground::start(self.hwnd());
         } else {
             foreground::stop();

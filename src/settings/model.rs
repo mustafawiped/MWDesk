@@ -3,9 +3,10 @@
 
 use std::ops::Range;
 
+use crate::config::{OUTLINE_W_MAX, OUTLINE_W_MIN, Paint};
 use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
 use crate::i18n::Lang;
-use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
+use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN, preset_of};
 use crate::panels::PanelId;
 use crate::window::hotkeys::Hotkey;
 
@@ -16,6 +17,20 @@ fn panel_words(id: PanelId) -> &'static str {
         PanelId::Launch => k!("Its apps are listed in config.toml, under [launch]"),
         _ => "",
     }
+}
+
+/// The closed island's colours and the outline's, as config values.
+const ISLAND_COLOURS: &[(&str, &str)] = &[("theme", k!("Theme")), ("#000000", k!("Black")), ("#2C2C2E", k!("Graphite")), ("accent", k!("Accent"))];
+const OUTLINES: &[(&str, &str)] = &[("off", k!("Off")), ("#FFFFFF59", k!("White")), ("accent", k!("Accent"))];
+
+/// Which of `options` `paint` is; none when config.toml has a colour of its own.
+fn paint_key(paint: Paint, options: &'static [(&'static str, &'static str)]) -> &'static str {
+    let as_paint = |v: &str| match v {
+        "theme" | "off" => Some(Paint::None),
+        "accent" => Some(Paint::Accent),
+        _ => Rgba::parse(v).map(Paint::Own),
+    };
+    options.iter().find(|(v, _)| as_paint(v) == Some(paint)).map_or("", |(v, _)| v)
 }
 
 const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
@@ -172,6 +187,7 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ).apart(),
+                row(k!("Fixed notch"), k!("Always the pill, like a phone's island: never a thin line"), toggle("island", "fixed", |c| c.island.fixed)),
                 row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)),
                 row(
                     k!("Over maximised windows"),
@@ -191,11 +207,12 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "island",
                         key: "idle",
-                        options: &[("clock", k!("Clock")), ("line", k!("Thin line")), ("pill", k!("Empty pill"))],
+                        options: &[("clock", k!("Clock")), ("line", k!("Thin line")), ("pill", k!("Empty pill")), ("lens", k!("Camera dot"))],
                         get: |c| match c.island.idle {
                             Idle::Clock => "clock",
                             Idle::Line => "line",
                             Idle::Pill => "pill",
+                            Idle::Lens => "lens",
                         },
                     },
                 ).apart(),
@@ -221,6 +238,17 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Theme"), k!("Colours of the island"), Control::Themes),
                 row(k!("Solid when closed"), k!("Windows behind don't show through; music colours still do"), toggle("island", "solid", |c| c.island.solid)),
                 row(
+                    k!("Island colour"),
+                    k!("The closed island, solid"),
+                    Control::Choice { table: "island", key: "color", options: ISLAND_COLOURS, get: |c| paint_key(c.island.color, ISLAND_COLOURS) },
+                ),
+                row(
+                    k!("Outline"),
+                    k!("A thin line around it; best with the floating shape"),
+                    Control::Choice { table: "island", key: "outline", options: OUTLINES, get: |c| paint_key(c.island.outline, OUTLINES) },
+                ),
+                row(k!("Outline thickness"), "", slider("island", "outline_w", OUTLINE_W_MIN, OUTLINE_W_MAX, 0.5, "", |c| c.island.outline_w.clamp(OUTLINE_W_MIN, OUTLINE_W_MAX))),
+                row(
                     k!("Shape"),
                     k!("Hanging joins the top edge like a laptop notch"),
                     Control::Choice {
@@ -230,7 +258,18 @@ pub fn pages() -> Vec<Page> {
                         get: |c| if c.island.shape == Shape::Hanging { "hanging" } else { "floating" },
                     },
                 ),
-                row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
+                row(
+                    k!("Closed size"),
+                    k!("Sets the width, height and corners below"),
+                    Control::Choice {
+                        table: "island",
+                        key: "preset",
+                        options: &[("iphone", k!("Phone")), ("compact", k!("Compact")), ("standard", k!("Standard")), ("wide", k!("Wide"))],
+                        get: |c| preset_of(&c.island),
+                    },
+                )
+                .apart(),
+                row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)),
                 row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
                 row(k!("Open width"), "", slider("island", "expanded_w", OPEN_WIDTH_MIN, 800.0, 10.0, "", |c| c.island.expanded_w)),
                 row(k!("Open height"), "", slider("island", "expanded_h", 200.0, 400.0, 10.0, "", |c| c.island.expanded_h)),
@@ -615,7 +654,8 @@ mod tests {
                     Control::Slider { table, key, step, get, .. } => (table, key, slider_toml(get(&c), step)),
                     _ => continue,
                 };
-                let text = set_value("", table, key, &value);
+                // As Settings writes it: a size preset is the sizes it stands for.
+                let text = crate::settings::edit::expand(table, &[(key, &value)]).iter().fold(String::new(), |t, (k, v)| set_value(&t, table, k, v));
                 let parsed = crate::config::parse(&text);
                 assert!(parsed.is_ok(), "{table}.{key} = {value}: {:?}", parsed.err());
                 assert_eq!(parsed.unwrap(), c, "{table}.{key} default must round-trip");
@@ -648,7 +688,9 @@ mod tests {
             for r in page.rows {
                 if let Control::Choice { table, key, options, .. } = r.control {
                     for (v, _) in options {
-                        assert!(crate::config::parse(&set_value("", table, key, &toml_string(v))).is_ok(), "{table}.{key} = {v}");
+                        let written = crate::settings::edit::expand(table, &[(key, &toml_string(v))]);
+                        let text = written.iter().fold(String::new(), |t, (k, v)| set_value(&t, table, k, v));
+                        assert!(crate::config::parse(&text).is_ok(), "{table}.{key} = {v}");
                     }
                 }
             }
@@ -669,9 +711,9 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
+        assert_eq!(cards_of("General"), [0..3, 3..9, 9..12, 12..13]);
         // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..3, 3..7, 7..10]);
+        assert_eq!(cards_of("Appearance"), [0..1, 1..6, 6..11, 11..14]);
         let behaviour = cards_of("Behaviour");
         assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..3));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);

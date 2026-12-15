@@ -11,9 +11,11 @@
 1 event	1 件の予定
 7 days	7 日間
 A note before events	予定の前に通知
+A thin line around it; best with the floating shape	周りに細い線。フローティングの形に最適
 A thin strip at the end of the dock	ドックの端にある細いバー
 AI	AI
 About this PC	バージョン情報
+Accent	アクセント
 Accent colour	アクセントカラー
 Accessibility	アクセシビリティ
 Activation	ライセンス認証
@@ -25,6 +27,7 @@ All day	終日
 Allow it in Windows Settings › Privacy & security › Notifications	Windows の設定 › プライバシーとセキュリティ › 通知 で許可してください
 Alt+Space	Alt+Space
 Always	常に
+Always the pill, like a phone's island: never a thin line	スマホのアイランドのように常にピル型。細い線にはなりません
 Animation speed	アニメーションの速度
 Anime	アニメ
 App	アプリ
@@ -46,6 +49,14 @@ Bluetooth is off	Bluetooth はオフです
 Bottom	下
 Brightness	明るさ
 Built-in screen	内蔵ディスプレイ
+Camera dot	カメラの点
+Closed size	閉じたときのサイズ
+Compact	コンパクト
+Fixed notch	固定ノッチ
+Island colour	アイランドの色
+Outline	輪郭線
+Outline thickness	輪郭線の太さ
+Phone	スマホ
 Screen {}	ディスプレイ {}
 Brightness can't be changed on this screen	この画面では明るさを変更できません
 Busy	予定あり
@@ -415,6 +426,7 @@ Search the web for “{}”	「{}」を Web で検索
 Second screen only	セカンド スクリーンのみ
 Secured	セキュリティ保護あり
 Set up	設定する
+Sets the width, height and corners below	下の幅・高さ・角を設定します
 Setting up	設定中
 Settings	設定
 Settings and clipboard history live here	設定とクリップボードの履歴がここに保存されます
@@ -442,6 +454,7 @@ Sound output	サウンド出力
 Space	宇宙
 Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
 Speakers	スピーカー
+Standard	標準
 Start	スタート
 Start settings	スタートの設定
 Start with Windows	Windows と一緒に起動
@@ -476,6 +489,7 @@ That kind of file can't be converted	その種類のファイルは変換でき�
 That link gives a web page, not a calendar: copy the secret (iCal) address.	そのリンクはカレンダーではなく Web ページです。非公開（iCal）アドレスをコピーしてください。
 That picture couldn't be written	その画像を書き込めませんでした
 That time is over	その時刻は過ぎています
+The closed island, solid	閉じたアイランド（不透明）
 The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
 The last ones show here	最近の項目がここに表示されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
@@ -559,8 +573,10 @@ Where things are kept, and the version	データの保存場所とバージョ�
 Which monitor shows the island	アイランドを表示するモニター
 Which tabs the open island has, and their keys	開いたアイランドのタブとそのキー
 While something plays	再生中
+White	白
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi はオフです
+Wide	ワイド
 Widgets	ウィジェット
 Windows	Windows
 Windows Security	Windows セキュリティ

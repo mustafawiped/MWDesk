@@ -11,9 +11,11 @@
 1 event	1 sự kiện
 7 days	7 ngày
 A note before events	Nhắc nhở trước sự kiện
+A thin line around it; best with the floating shape	Một đường mảnh quanh nó; đẹp nhất với dạng nổi
 A thin strip at the end of the dock	Một dải mỏng ở cuối dock
 AI	AI
 About this PC	Thông tin về PC này
+Accent	Màu nhấn
 Accessibility	Hỗ trợ tiếp cận
 Activation	Kích hoạt
 Add a time, like 6pm or tomorrow	Thêm giờ, ví dụ 6pm hoặc “tomorrow”
@@ -24,6 +26,7 @@ All day	Cả ngày
 Allow it in Windows Settings › Privacy & security › Notifications	Cho phép trong Cài đặt Windows › Quyền riêng tư & bảo mật › Thông báo
 Alt+Space	Alt+Space
 Always	Luôn luôn
+Always the pill, like a phone's island: never a thin line	Luôn là viên con nhộng, như đảo của điện thoại: không bao giờ là đường mảnh
 Animation speed	Tốc độ hoạt ảnh
 Anime	Anime
 App	Ứng dụng
@@ -45,6 +48,14 @@ Bluetooth is off	Bluetooth đang tắt
 Bottom	Dưới
 Brightness	Độ sáng
 Built-in screen	Màn hình tích hợp
+Camera dot	Chấm camera
+Closed size	Kích thước khi thu gọn
+Compact	Gọn
+Fixed notch	Tai thỏ cố định
+Island colour	Màu của đảo
+Outline	Viền
+Outline thickness	Độ dày viền
+Phone	Điện thoại
 Screen {}	Màn hình {}
 Brightness can't be changed on this screen	Không thể đổi độ sáng trên màn hình này
 Busy	Bận
@@ -417,6 +428,7 @@ Search the web for “{}”	Tìm “{}” trên web
 Second screen only	Chỉ màn hình thứ hai
 Secured	Có bảo mật
 Set up	Thiết lập
+Sets the width, height and corners below	Đặt chiều rộng, chiều cao và góc bên dưới
 Setting up	Đang thiết lập
 Settings	Cài đặt
 Settings and clipboard history live here	Cài đặt và lịch sử bảng nhớ tạm được lưu ở đây
@@ -444,6 +456,7 @@ Sound output	Đầu ra âm thanh
 Space	Vũ trụ
 Space between an island dock and the screen edge	Khoảng cách giữa dock dạng island và cạnh màn hình
 Speakers	Loa
+Standard	Tiêu chuẩn
 Start	Bắt đầu
 Start settings	Cài đặt Bắt đầu
 Start with Windows	Chạy cùng Windows
@@ -480,6 +493,9 @@ That picture couldn't be written	Không thể ghi ảnh đó
 That time is over	Thời điểm đó đã qua
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
 Song title on the closed island	Tên bài hát trên đảo khi đóng
+The closed island, solid	Đảo khi thu gọn, đặc
+White	Trắng
+Wide	Rộng
 Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
 The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đây
