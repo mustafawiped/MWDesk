@@ -705,3 +705,46 @@ Start on the dock	Inicio en el dock
 Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio
 Todo	Tareas
 {} done	{} hechas
+Back	Atrás
+Change password	Cambiar contraseña
+Choose a password.	Elige una contraseña.
+Choose a password. Notes asks for it every time it opens.	Elige una contraseña. Notas la pedirá cada vez que se abra.
+Copied	Copiado
+Current password	Contraseña actual
+Delete all notes and start again	Eliminar todas las notas y empezar de nuevo
+Each one opens your notes once if you forget the password. They are shown only now.	Cada uno abre tus notas una vez si olvidas la contraseña. Solo se muestran ahora.
+Forgot password?	¿Olvidaste la contraseña?
+I've kept them	Ya los guardé
+Just a moment…	Un momento…
+Keep these reset codes	Guarda estos códigos de recuperación
+Lock notes	Bloquear notas
+Lock your notes	Bloquea tus notas
+New password	Contraseña nueva
+New password again	Repite la contraseña nueva
+New reset codes	Códigos de recuperación nuevos
+No reset codes left	No quedan códigos de recuperación
+Notes are locked	Las notas están bloqueadas
+Password	Contraseña
+Password and codes	Contraseña y códigos
+Really delete all notes?	¿Eliminar todas las notas?
+Really start again?	¿Empezar de nuevo?
+Reset code	Código de recuperación
+Reset the password	Restablecer la contraseña
+Set new password	Guardar contraseña nueva
+Set the file aside and start again	Apartar el archivo y empezar de nuevo
+Start again	Empezar de nuevo
+That code doesn't work.	Ese código no funciona.
+That didn't work. Try again.	No funcionó. Inténtalo de nuevo.
+The notes couldn't be deleted.	No se pudieron eliminar las notas.
+The notes file couldn't be set aside.	No se pudo apartar el archivo de notas.
+Not saved yet. Trying again.	Aún no se ha guardado. Se volverá a intentar.
+The notes file can't be read.	No se puede leer el archivo de notas.
+The notes file can't be read. It is set aside, and you start again with a new password.	No se puede leer el archivo de notas. Se aparta y empiezas de nuevo con una contraseña nueva.
+The passwords don't match.	Las contraseñas no coinciden.
+Try again in {}	Inténtalo de nuevo en {}
+Type a reset code and a new password. {} codes are left after this.	Escribe un código de recuperación y una contraseña nueva. Después quedarán {} códigos.
+Type your password to change it, or to make new reset codes in place of the old ones.	Escribe tu contraseña para cambiarla o para crear códigos de recuperación nuevos en lugar de los antiguos.
+Type your password to open them.	Escribe tu contraseña para abrirlas.
+Without the password, the notes can't be opened again.	Sin la contraseña, las notas no se pueden volver a abrir.
+Wrong password.	Contraseña incorrecta.
+{}s	{} s

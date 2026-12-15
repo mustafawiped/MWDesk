@@ -705,3 +705,46 @@ Start on the dock	Démarrer sur le dock
 Off: the Windows key still opens Start	Désactivé : la touche Windows ouvre toujours Démarrer
 Todo	Tâches
 {} done	{} terminées
+Back	Retour
+Change password	Changer le mot de passe
+Choose a password.	Choisissez un mot de passe.
+Choose a password. Notes asks for it every time it opens.	Choisissez un mot de passe. Notes le demande à chaque ouverture.
+Copied	Copié
+Current password	Mot de passe actuel
+Delete all notes and start again	Supprimer toutes les notes et recommencer
+Each one opens your notes once if you forget the password. They are shown only now.	Chacun ouvre vos notes une fois si vous oubliez le mot de passe. Ils ne s'affichent que maintenant.
+Forgot password?	Mot de passe oublié ?
+I've kept them	Je les ai gardés
+Just a moment…	Un instant…
+Keep these reset codes	Conservez ces codes de réinitialisation
+Lock notes	Verrouiller les notes
+Lock your notes	Verrouillez vos notes
+New password	Nouveau mot de passe
+New password again	Nouveau mot de passe (confirmation)
+New reset codes	Nouveaux codes de réinitialisation
+No reset codes left	Plus de codes de réinitialisation
+Notes are locked	Les notes sont verrouillées
+Password	Mot de passe
+Password and codes	Mot de passe et codes
+Really delete all notes?	Supprimer vraiment toutes les notes ?
+Really start again?	Vraiment recommencer ?
+Reset code	Code de réinitialisation
+Reset the password	Réinitialiser le mot de passe
+Set new password	Définir le nouveau mot de passe
+Set the file aside and start again	Mettre le fichier de côté et recommencer
+Start again	Recommencer
+That code doesn't work.	Ce code ne fonctionne pas.
+That didn't work. Try again.	Ça n'a pas marché. Réessayez.
+The notes couldn't be deleted.	Les notes n'ont pas pu être supprimées.
+The notes file couldn't be set aside.	Le fichier de notes n'a pas pu être mis de côté.
+Not saved yet. Trying again.	Pas encore enregistré. Nouvel essai en cours.
+The notes file can't be read.	Le fichier de notes est illisible.
+The notes file can't be read. It is set aside, and you start again with a new password.	Le fichier de notes est illisible. Il est mis de côté et vous recommencez avec un nouveau mot de passe.
+The passwords don't match.	Les mots de passe ne correspondent pas.
+Try again in {}	Réessayez dans {}
+Type a reset code and a new password. {} codes are left after this.	Saisissez un code de réinitialisation et un nouveau mot de passe. Il restera ensuite {} codes.
+Type your password to change it, or to make new reset codes in place of the old ones.	Saisissez votre mot de passe pour le changer, ou pour créer de nouveaux codes de réinitialisation à la place des anciens.
+Type your password to open them.	Saisissez votre mot de passe pour les ouvrir.
+Without the password, the notes can't be opened again.	Sans le mot de passe, les notes ne peuvent plus être ouvertes.
+Wrong password.	Mot de passe incorrect.
+{}s	{} s

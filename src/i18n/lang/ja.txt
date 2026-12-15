@@ -705,3 +705,46 @@ Start on the dock	ドックにスタート
 Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
 Todo	ToDo
 {} done	完了 {} 件
+Back	戻る
+Change password	パスワードを変更
+Choose a password.	パスワードを決めてください。
+Choose a password. Notes asks for it every time it opens.	パスワードを決めてください。メモを開くたびに求められます。
+Copied	コピーしました
+Current password	現在のパスワード
+Delete all notes and start again	すべてのメモを削除して最初からやり直す
+Each one opens your notes once if you forget the password. They are shown only now.	パスワードを忘れたとき、それぞれ1回だけメモを開けます。表示されるのは今だけです。
+Forgot password?	パスワードを忘れましたか?
+I've kept them	保管しました
+Just a moment…	しばらくお待ちください…
+Keep these reset codes	このリセットコードを保管してください
+Lock notes	メモをロック
+Lock your notes	メモをロックする
+New password	新しいパスワード
+New password again	新しいパスワード(確認)
+New reset codes	新しいリセットコード
+No reset codes left	リセットコードが残っていません
+Notes are locked	メモはロックされています
+Password	パスワード
+Password and codes	パスワードとコード
+Really delete all notes?	本当にすべてのメモを削除しますか?
+Really start again?	本当に最初からやり直しますか?
+Reset code	リセットコード
+Reset the password	パスワードをリセット
+Set new password	新しいパスワードを設定
+Set the file aside and start again	ファイルを別に保管して最初からやり直す
+Start again	最初からやり直す
+That code doesn't work.	このコードは使えません。
+That didn't work. Try again.	うまくいきませんでした。もう一度お試しください。
+The notes couldn't be deleted.	メモを削除できませんでした。
+The notes file couldn't be set aside.	メモのファイルを別に保管できませんでした。
+Not saved yet. Trying again.	まだ保存されていません。再試行しています。
+The notes file can't be read.	メモのファイルを読み取れません。
+The notes file can't be read. It is set aside, and you start again with a new password.	メモのファイルを読み取れません。ファイルは別に保管され、新しいパスワードで最初からやり直します。
+The passwords don't match.	パスワードが一致しません。
+Try again in {}	{}後にもう一度お試しください
+Type a reset code and a new password. {} codes are left after this.	リセットコードと新しいパスワードを入力してください。この後、コードは残り{}個です。
+Type your password to change it, or to make new reset codes in place of the old ones.	変更するか、古いコードの代わりに新しいリセットコードを作るには、パスワードを入力してください。
+Type your password to open them.	開くにはパスワードを入力してください。
+Without the password, the notes can't be opened again.	パスワードがないと、メモをもう開けません。
+Wrong password.	パスワードが違います。
+{}s	{}秒

@@ -705,3 +705,46 @@ Start on the dock	डॉक पर Start
 Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
 Todo	कार्य सूची
 {} done	{} पूरे
+Back	वापस
+Change password	पासवर्ड बदलें
+Choose a password.	एक पासवर्ड चुनें।
+Choose a password. Notes asks for it every time it opens.	एक पासवर्ड चुनें। नोट्स हर बार खुलने पर इसे माँगेगा।
+Copied	कॉपी हो गया
+Current password	मौजूदा पासवर्ड
+Delete all notes and start again	सभी नोट्स मिटाएँ और नए सिरे से शुरू करें
+Each one opens your notes once if you forget the password. They are shown only now.	पासवर्ड भूलने पर हर कोड आपके नोट्स को एक बार खोलता है। ये सिर्फ़ अभी दिखाए जाते हैं।
+Forgot password?	पासवर्ड भूल गए?
+I've kept them	मैंने सहेज लिए
+Just a moment…	एक पल…
+Keep these reset codes	ये रीसेट कोड सँभालकर रखें
+Lock notes	नोट्स लॉक करें
+Lock your notes	अपने नोट्स लॉक करें
+New password	नया पासवर्ड
+New password again	नया पासवर्ड फिर से
+New reset codes	नए रीसेट कोड
+No reset codes left	कोई रीसेट कोड नहीं बचा
+Notes are locked	नोट्स लॉक हैं
+Password	पासवर्ड
+Password and codes	पासवर्ड और कोड
+Really delete all notes?	क्या सच में सभी नोट्स मिटाने हैं?
+Really start again?	क्या सच में नए सिरे से शुरू करना है?
+Reset code	रीसेट कोड
+Reset the password	पासवर्ड रीसेट करें
+Set new password	नया पासवर्ड सेट करें
+Set the file aside and start again	फ़ाइल को अलग रखें और नए सिरे से शुरू करें
+Start again	नए सिरे से शुरू करें
+That code doesn't work.	यह कोड काम नहीं करता।
+That didn't work. Try again.	नहीं हुआ। फिर से कोशिश करें।
+The notes couldn't be deleted.	नोट्स मिटाए नहीं जा सके।
+The notes file couldn't be set aside.	नोट्स की फ़ाइल अलग नहीं रखी जा सकी।
+Not saved yet. Trying again.	अभी सहेजा नहीं गया। फिर से कोशिश हो रही है।
+The notes file can't be read.	नोट्स की फ़ाइल पढ़ी नहीं जा सकती।
+The notes file can't be read. It is set aside, and you start again with a new password.	नोट्स की फ़ाइल पढ़ी नहीं जा सकती। उसे अलग रख दिया गया है, और आप नए पासवर्ड से नए सिरे से शुरू करेंगे।
+The passwords don't match.	पासवर्ड मेल नहीं खाते।
+Try again in {}	{} बाद फिर कोशिश करें
+Type a reset code and a new password. {} codes are left after this.	एक रीसेट कोड और नया पासवर्ड लिखें। इसके बाद {} कोड बचेंगे।
+Type your password to change it, or to make new reset codes in place of the old ones.	पासवर्ड बदलने, या पुराने कोड की जगह नए रीसेट कोड बनाने के लिए अपना पासवर्ड लिखें।
+Type your password to open them.	इन्हें खोलने के लिए अपना पासवर्ड लिखें।
+Without the password, the notes can't be opened again.	पासवर्ड के बिना नोट्स दोबारा नहीं खोले जा सकते।
+Wrong password.	गलत पासवर्ड।
+{}s	{} सेकंड

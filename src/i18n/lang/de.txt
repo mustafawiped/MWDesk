@@ -705,3 +705,46 @@ Start on the dock	Start auf dem Dock
 Off: the Windows key still opens Start	Aus: Die Windows-Taste öffnet Start weiterhin
 Todo	Aufgaben
 {} done	{} erledigt
+Back	Zurück
+Change password	Passwort ändern
+Choose a password.	Wählen Sie ein Passwort.
+Choose a password. Notes asks for it every time it opens.	Wählen Sie ein Passwort. Es wird bei jedem Öffnen der Notizen abgefragt.
+Copied	Kopiert
+Current password	Aktuelles Passwort
+Delete all notes and start again	Alle Notizen löschen und neu beginnen
+Each one opens your notes once if you forget the password. They are shown only now.	Jeder öffnet Ihre Notizen einmal, falls Sie das Passwort vergessen. Sie werden nur jetzt angezeigt.
+Forgot password?	Passwort vergessen?
+I've kept them	Ich habe sie aufbewahrt
+Just a moment…	Einen Moment …
+Keep these reset codes	Diese Reset-Codes aufbewahren
+Lock notes	Notizen sperren
+Lock your notes	Notizen sperren
+New password	Neues Passwort
+New password again	Neues Passwort wiederholen
+New reset codes	Neue Reset-Codes
+No reset codes left	Keine Reset-Codes mehr
+Notes are locked	Notizen sind gesperrt
+Password	Passwort
+Password and codes	Passwort und Codes
+Really delete all notes?	Wirklich alle Notizen löschen?
+Really start again?	Wirklich neu beginnen?
+Reset code	Reset-Code
+Reset the password	Passwort zurücksetzen
+Set new password	Neues Passwort festlegen
+Set the file aside and start again	Datei beiseitelegen und neu beginnen
+Start again	Neu beginnen
+That code doesn't work.	Dieser Code funktioniert nicht.
+That didn't work. Try again.	Das hat nicht geklappt. Versuchen Sie es erneut.
+The notes couldn't be deleted.	Die Notizen konnten nicht gelöscht werden.
+The notes file couldn't be set aside.	Die Notizdatei konnte nicht beiseitegelegt werden.
+Not saved yet. Trying again.	Noch nicht gespeichert. Wird erneut versucht.
+The notes file can't be read.	Die Notizdatei kann nicht gelesen werden.
+The notes file can't be read. It is set aside, and you start again with a new password.	Die Notizdatei kann nicht gelesen werden. Sie wird beiseitegelegt, und Sie beginnen mit einem neuen Passwort neu.
+The passwords don't match.	Die Passwörter stimmen nicht überein.
+Try again in {}	Erneut versuchen in {}
+Type a reset code and a new password. {} codes are left after this.	Geben Sie einen Reset-Code und ein neues Passwort ein. Danach sind noch {} Codes übrig.
+Type your password to change it, or to make new reset codes in place of the old ones.	Geben Sie Ihr Passwort ein, um es zu ändern oder neue Reset-Codes anstelle der alten zu erstellen.
+Type your password to open them.	Geben Sie Ihr Passwort ein, um sie zu öffnen.
+Without the password, the notes can't be opened again.	Ohne das Passwort lassen sich die Notizen nicht mehr öffnen.
+Wrong password.	Falsches Passwort.
+{}s	{} s

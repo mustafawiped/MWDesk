@@ -51,6 +51,8 @@ wheel is over, `holds_open` while it has the keyboard). A tab costs nothing
 while closed: what it needs starts in `on_open` and stops in `on_close`. Two
 work from the start: reminders are waited for (only while there are any), and
 screen time is counted. Both end when their tab is switched off (`Drop`).
+An answer that carries something that can't be copied, such as a key, doesn't
+go through `on_event`: `App::give` hands it to its panel by `on_own_event`.
 
 To add a tab: a variant in `PanelId` (names, title, glyph), a line in
 `make_panel` (`app.rs`), its `Action` variant (`ui/hit.rs`), its place in
@@ -80,6 +82,9 @@ comments and order stay.
 | `settings/` | the Settings window |
 | `setup/`, `update/` | installing, package identity, removing; updates |
 | `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
+
+The Notes tab keeps `data\notes.json` encrypted behind a password of the
+user's own (`notes/vault.rs`), with 8 one-time reset codes (`notes/lock.rs`).
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
 
@@ -294,6 +299,8 @@ When trying things in the running app on somebody's PC:
 
 ## Pitfalls that cost time before
 
+- Notes are read with `kept::read` and `vault::Stored`, never `kept::load`: on
+  a locked file `load` would put it aside as `.bad` and hand back an empty list.
 - Setting a composition property plainly is ignored while a spring still runs on
   it (nearly a second), even after `StopAnimation`. Put things in place with
   `at_once2`/`at_once3` (`render/island.rs`), and set the plain value too: a

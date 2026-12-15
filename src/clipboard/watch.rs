@@ -21,6 +21,9 @@ use windows::core::{HSTRING, Result};
 pub const INTERNAL_FORMAT: &str = "PixelPerchInternal";
 /// Formats password managers and private apps use to opt out of history.
 pub const PRIVATE_FORMATS: [&str; 2] = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];
+/// What `write_private_text` marks its copy with: private for every
+/// history, and ours, so our own skips it even where private copies are kept.
+const OWN_PRIVATE_MARKS: [&str; 2] = [INTERNAL_FORMAT, PRIVATE_FORMATS[0]];
 const OPEN_TRIES: u32 = 3;
 const OPEN_RETRY_MS: u64 = 50;
 const DIB_HEADER: usize = 40;
@@ -343,12 +346,53 @@ pub fn write(hwnd: HWND, p: Payload) -> Result<()> {
     res
 }
 
+/// Puts `text` on the clipboard marked private: our history (even with
+/// `capture_private` on) and Windows' (and its cloud sync) leave it out.
+/// For reset codes and the like.
+pub fn write_private_text(hwnd: HWND, text: &str) -> Result<()> {
+    if !open(hwnd) {
+        return Err(windows::core::Error::from_thread());
+    }
+    // The marks go first, and anything half done is taken off again: the
+    // text must never be on the clipboard without them.
+    let res = (|| unsafe {
+        EmptyClipboard()?;
+        for mark in OWN_PRIVATE_MARKS {
+            set(format(mark), &[0])?;
+        }
+        set(format("CanIncludeInClipboardHistory"), &0u32.to_le_bytes())?;
+        let wide: Vec<u8> = text.encode_utf16().chain([0]).flat_map(|u| u.to_le_bytes()).collect();
+        set(CF_UNICODETEXT.0 as u32, &wide)
+    })();
+    unsafe {
+        if res.is_err() {
+            let _ = EmptyClipboard();
+        }
+        let _ = CloseClipboard();
+    }
+    res
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn le32(b: &[u8], at: usize) -> u32 {
         u32::from_le_bytes(b[at..at + 4].try_into().unwrap())
+    }
+
+    #[test]
+    fn a_private_copy_is_skipped_by_our_history() {
+        assert_eq!(capture_decision(false, &PRIVATE_FORMATS.map(String::from), Some(0), false), None);
+    }
+
+    #[test]
+    fn our_own_private_copies_are_skipped_even_when_private_ones_are_kept() {
+        // Reset codes: not even sealed in the history.
+        let ours = OWN_PRIVATE_MARKS.map(String::from);
+        assert_eq!(capture_decision(false, &ours, Some(0), true), None);
+        // Another app's private copy is still kept, marked.
+        assert_eq!(capture_decision(false, &PRIVATE_FORMATS.map(String::from), Some(0), true), Some(true));
     }
 
     #[test]

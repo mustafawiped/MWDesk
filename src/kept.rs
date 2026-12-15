@@ -15,11 +15,34 @@ const SEALED: &[u8] = b"sealed:";
 
 /// Writes `file` whole or not at all. The Store asks for encryption, so its
 /// copy seals everything for this Windows account.
-pub fn write(file: &Path, bytes: Vec<u8>) -> io::Result<()> {
-    let bytes = if STORE { sealed(&bytes).ok_or_else(|| io::Error::other("not encrypted"))? } else { bytes };
+pub fn write(file: &Path, bytes: impl AsRef<[u8]>) -> io::Result<()> {
+    put(file, bytes.as_ref(), false)
+}
+
+/// As `write`, but on the disk before it returns, so a power cut can't leave
+/// an empty file where the old one was. That can take long on a slow disk:
+/// only for what is kept for good, never for saves while typing.
+pub fn write_durable(file: &Path, bytes: impl AsRef<[u8]>) -> io::Result<()> {
+    put(file, bytes.as_ref(), true)
+}
+
+fn put(file: &Path, bytes: &[u8], durable: bool) -> io::Result<()> {
+    let sealed_bytes;
+    let bytes = if STORE {
+        sealed_bytes = sealed(bytes).ok_or_else(|| io::Error::other("not encrypted"))?;
+        &sealed_bytes[..]
+    } else {
+        bytes
+    };
     let mut new = file.as_os_str().to_owned();
     new.push(".tmp");
-    std::fs::write(&new, bytes)?;
+    if durable {
+        let mut f = std::fs::File::create(&new)?;
+        io::Write::write_all(&mut f, bytes)?;
+        f.sync_all()?;
+    } else {
+        std::fs::write(&new, bytes)?;
+    }
     std::fs::rename(&new, file)
 }
 
@@ -76,6 +99,21 @@ mod tests {
         assert!(!String::from_utf8_lossy(&std::fs::read(&file).unwrap()).contains("secret"));
         assert_eq!(load::<Vec<String>>(&file), ["secret"]);
         std::fs::remove_file(&file).unwrap();
+    }
+
+    #[test]
+    fn a_durable_write_leaves_the_same_file_as_a_plain_one() {
+        let (plain, durable) = (test_file("plain"), test_file("durable"));
+        write(&plain, br#"["a","b"]"#).unwrap();
+        write_durable(&durable, br#"["a","b"]"#).unwrap();
+        assert_eq!(read(&plain).unwrap(), read(&durable).unwrap());
+        assert_eq!(read(&durable).unwrap(), br#"["a","b"]"#);
+        // Written over whole, too.
+        write_durable(&durable, b"[]").unwrap();
+        assert_eq!(read(&durable).unwrap(), b"[]");
+        for f in [plain, durable] {
+            std::fs::remove_file(f).unwrap();
+        }
     }
 
     #[test]
