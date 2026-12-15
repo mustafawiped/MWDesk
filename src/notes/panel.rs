@@ -56,7 +56,8 @@ pub enum NoteAction {
     /// The key in the open tab: to change the password or the codes.
     ChangePassword,
     NewCodes,
-    /// When no reset code is left; only the second click does it.
+    /// Starting again when the password and the codes are lost, or the file
+    /// can't be read; only the second click does it.
     WipeAll,
     /// Type in this field.
     Focus(Slot),
@@ -208,6 +209,10 @@ impl NotesPanel {
                 self.lock.said = Some(if self.lock.screen == Screen::Reset { k!("That code doesn't work.") } else { k!("Wrong password.") });
             }
             Answer::Unreadable { .. } => {
+                // No password or code opens them now: only setting the file
+                // aside is left (on the reset screen).
+                self.lock.unreadable = true;
+                self.lock.release_fields();
                 self.lock.back();
                 self.lock.said = Some(UNREADABLE);
             }
@@ -292,9 +297,10 @@ impl NotesPanel {
         }
     }
 
-    /// A new start. Without a code left, the notes are deleted: nothing can
-    /// open them. A file that can't be read may only be held by another
-    /// program or account for now, so it is set aside like `kept` does.
+    /// A new start. A file that opens is deleted: whoever asked twice has
+    /// lost the password and the codes, so nothing can open it. One that
+    /// can't be read may only be held by another program or account for now,
+    /// so it is set aside like `kept` does.
     fn wipe_all(&mut self) {
         if !self.lock.wipe_confirmed() {
             return;
@@ -857,6 +863,38 @@ mod tests {
     }
 
     #[test]
+    fn with_codes_left_but_lost_starting_again_still_deletes_the_notes() {
+        let file = locked_file("notes-lost", &[Note { text: "n".into(), at_ms: 1 }]);
+        let mut n = fresh("notes-lost");
+        assert_eq!(n.lock.codes_left(), vault::CODES);
+        start_again(&mut n);
+        assert!(!file.exists() && !file.with_extension("bad").exists());
+        tidy(&file);
+    }
+
+    #[test]
+    fn notes_that_dont_open_behind_a_right_password_can_be_set_aside() {
+        let file = kept::test_file("notes-blob");
+        let (l, _, _) = vault::create("pw", &[Note { text: "n".into(), at_ms: 1 }], CHEAP).unwrap();
+        let mut json = serde_json::to_value(&l).unwrap();
+        let d = json["notes"]["data"].as_str().unwrap().to_string();
+        json["notes"]["data"] = format!("{}{}", if d.starts_with('0') { '1' } else { '0' }, &d[1..]).into();
+        let damaged = json.to_string();
+        std::fs::write(&file, &damaged).unwrap();
+        let mut n = fresh("notes-blob");
+        type_in(&mut n, Slot::Pw, "pw");
+        n.answer_now();
+        assert!(n.lock.unreadable && n.lock.codes_left() > 0);
+        assert_eq!(n.lock.first_slot(), None, "a password or code can't help any more");
+        start_again(&mut n);
+        let aside = file.with_extension("bad");
+        assert!(!file.exists());
+        assert_eq!(std::fs::read_to_string(&aside).unwrap(), damaged, "set aside, not deleted");
+        std::fs::remove_file(&aside).unwrap();
+        tidy(&file);
+    }
+
+    #[test]
     fn a_tab_never_read_offers_nothing() {
         let mut n = NotesPanel::new();
         assert!(n.lock.screen == Screen::Unread && !n.lock.can_wipe());
@@ -971,6 +1009,10 @@ mod tests {
         *n.lock.field_mut(Slot::Code) = typed(Slot::Code, "abcd efgh jkmn pqrs");
         n.lock.said = Some("That code doesn't work.");
         shot("tab-notes-reset", &mut n);
+        // The codes are lost too: the way out, asked twice.
+        n.lock.said = None;
+        n.lock.wipe_confirmed();
+        shot("tab-notes-reset-wipe", &mut n);
         n.lock.locked = Some(no_codes_left());
         n.lock.show(Screen::Reset);
         shot("tab-notes-none-left", &mut n);

@@ -72,13 +72,14 @@ pub enum Slot {
     Pw2,
 }
 
-/// The fields `screen` asks to fill, in order.
-fn slots(screen: &Screen, locked: Option<&Locked>) -> &'static [Slot] {
+/// The fields `screen` asks to fill, in order. Notes that don't open ask
+/// for nothing: no password or code can help them.
+fn slots(screen: &Screen, locked: Option<&Locked>, unreadable: bool) -> &'static [Slot] {
     let codes_left = locked.map_or(0, vault::codes_left);
     match screen {
         Screen::New => &[Slot::Pw, Slot::Pw2],
-        Screen::Locked if locked.is_some() => &[Slot::Pw],
-        Screen::Reset if codes_left > 0 => &[Slot::Code, Slot::Pw, Slot::Pw2],
+        Screen::Locked if locked.is_some() && !unreadable => &[Slot::Pw],
+        Screen::Reset if codes_left > 0 && !unreadable => &[Slot::Code, Slot::Pw, Slot::Pw2],
         Screen::Change => &[Slot::Old, Slot::Pw, Slot::Pw2],
         _ => &[],
     }
@@ -260,7 +261,7 @@ impl Lock {
     }
 
     fn slots(&self) -> &'static [Slot] {
-        slots(&self.screen, self.locked.as_ref())
+        slots(&self.screen, self.locked.as_ref(), self.unreadable)
     }
 
     /// Where typing starts on this screen.
@@ -307,7 +308,7 @@ impl Lock {
 
     /// Shows `s` with empty fields; typing goes on in its first one.
     pub fn show(&mut self, s: Screen) {
-        let first = slots(&s, self.locked.as_ref()).first().copied();
+        let first = slots(&s, self.locked.as_ref(), self.unreadable).first().copied();
         match (self.active_slot(), first) {
             (Some(_), Some(f)) => self.focus(f, HWND::default()),
             _ => self.release_fields(),
@@ -353,9 +354,11 @@ impl Lock {
         false
     }
 
-    /// Starting again is offered: no code is left, or the file can't be read.
+    /// Starting again is always offered on the reset screen, asked twice: the
+    /// password and the codes may both be lost. A file that can't be read is
+    /// only set aside.
     pub fn can_wipe(&self) -> bool {
-        self.screen == Screen::Reset && (self.unreadable || self.locked.as_ref().is_some_and(|l| vault::codes_left(l) == 0))
+        self.screen == Screen::Reset && (self.unreadable || self.locked.is_some())
     }
 
     pub fn wipe_armed(&self) -> bool {
@@ -408,7 +411,7 @@ impl Lock {
             Request::Create { password: self.take(Slot::Pw), notes: notes.to_vec(), cost: self.cost }
         } else if matches!(self.screen, Screen::Locked) && !self.empty(Slot::Pw) {
             Request::Open { locked: self.locked.clone()?, password: self.take(Slot::Pw) }
-        } else if matches!(self.screen, Screen::Reset) && self.codes_left() > 0 && !self.empty(Slot::Code) {
+        } else if matches!(self.screen, Screen::Reset) && !self.unreadable && self.codes_left() > 0 && !self.empty(Slot::Code) {
             if !self.new_ok() {
                 return None;
             }
@@ -435,10 +438,10 @@ impl Lock {
         match screen {
             Screen::New => (tr("Lock your notes"), tr("Choose a password. Notes asks for it every time it opens.").into()),
             Screen::Codes(_) => (tr("Keep these reset codes"), tr("Each one opens your notes once if you forget the password. They are shown only now.").into()),
+            Screen::Reset if self.unreadable => (tr("Start again"), tr("The notes file can't be read. It is set aside, and you start again with a new password.").into()),
             Screen::Reset if self.codes_left() > 0 => {
                 (tr("Reset the password"), trf("Type a reset code and a new password. {} codes are left after this.", &[&(self.codes_left() - 1)]))
             }
-            Screen::Reset if self.unreadable => (tr("Start again"), tr("The notes file can't be read. It is set aside, and you start again with a new password.").into()),
             Screen::Reset => (tr("No reset codes left"), tr("Without the password, the notes can't be opened again.").into()),
             Screen::Change => (tr("Password and codes"), tr("Type your password to change it, or to make new reset codes in place of the old ones.").into()),
             Screen::Locked | Screen::Open | Screen::Working | Screen::Unread => (tr("Notes are locked"), tr("Type your password to open them.").into()),
@@ -512,15 +515,26 @@ impl Lock {
                     (false, false) => tr("Delete all notes and start again"),
                     (false, true) => tr("Really delete all notes?"),
                 };
+                let asks = !self.slots().is_empty();
                 let those: &[(&str, NoteAction, Look)] = match self.screen {
                     Screen::New => &[(tr("Lock notes"), NoteAction::Submit, Look::Main)],
-                    Screen::Locked if self.locked.is_some() => &[(tr("Open"), NoteAction::Submit, Look::Main)],
-                    Screen::Reset if self.codes_left() > 0 => &[(tr("Set new password"), NoteAction::Submit, Look::Main)],
+                    Screen::Locked if asks => &[(tr("Open"), NoteAction::Submit, Look::Main)],
+                    Screen::Reset if asks => &[(tr("Set new password"), NoteAction::Submit, Look::Main)],
                     Screen::Reset if self.can_wipe() => &[(wipe, NoteAction::WipeAll, Look::Danger)],
                     Screen::Change => &[(tr("New reset codes"), NoteAction::NewCodes, Look::Plain), (tr("Change password"), NoteAction::Submit, Look::Main)],
                     _ => &[],
                 };
                 buttons(p, row, those, hits);
+                if self.screen == Screen::Reset && asks && self.can_wipe() {
+                    // The way out when the codes are lost too: small, under the fields.
+                    let st = TextStyle { size: 11.5, weight: 600, color: DANGER, ..TextStyle::default() };
+                    let y = inner.y + self.slots().len() as f32 * (FIELD_H + FIELD_GAP);
+                    let r = RectF { x: inner.x + 12.0, y, w: (p.text_width(wipe, &st).ceil() + 4.0).min(inner.w - 12.0), h: LINK_H };
+                    if r.y + r.h <= row.y {
+                        p.text(wipe, r, &st);
+                        hits.push(HitRegion { rect: r, action: Action::Note(NoteAction::WipeAll), drag: false });
+                    }
+                }
             }
         }
     }
