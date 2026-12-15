@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, WAIT_OBJECT_0, WPARAM};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree, IPersistFile};
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_DWORD, REG_SZ, RRF_RT_REG_SZ, RegDeleteTreeW, RegGetValueW, RegSetKeyValueW};
+use windows::Win32::System::SystemInformation::GetWindowsDirectoryW;
 use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject};
 use windows::Win32::UI::Shell::{FOLDERID_LocalAppData, FOLDERID_Programs, IShellLinkW, IsUserAnAdmin, KF_FLAG_DEFAULT, SHGetKnownFolderPath, ShellLink};
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetWindowThreadProcessId, PostMessageW};
@@ -194,13 +195,24 @@ pub fn update(dir: &Path) -> Result<(), String> {
 fn start(dir: &Path) -> Result<(), String> {
     let exe = dir.join(EXE);
     let mut run = if unsafe { IsUserAnAdmin() }.as_bool() {
-        let mut shell = Command::new("explorer.exe");
+        let mut shell = Command::new(explorer_path());
         shell.arg(&exe);
         shell
     } else {
         Command::new(&exe)
     };
     run.current_dir(dir).spawn().map(|_| ()).map_err(|e| trf("It couldn't be started: {}", &[&e]))
+}
+
+/// Explorer lives in the Windows folder, not System32. A full path means a
+/// file of that name next to the setup is never the one started.
+fn explorer_path() -> PathBuf {
+    let mut buf = [0u16; 260];
+    let n = unsafe { GetWindowsDirectoryW(Some(&mut buf)) } as usize;
+    if n == 0 || n >= buf.len() {
+        return PathBuf::from("C:\\Windows\\explorer.exe");
+    }
+    PathBuf::from(String::from_utf16_lossy(&buf[..n])).join("explorer.exe")
 }
 
 fn write(name: &str, text: &str) -> windows::core::Result<()> {

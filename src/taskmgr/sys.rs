@@ -12,7 +12,7 @@ use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIFactory1};
 use windows::Win32::NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2};
 use windows::Win32::NetworkManagement::Ndis::IfOperStatusUp;
 use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
-use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
 use windows::Win32::System::Performance::{
     PDH_FMT_COUNTERVALUE, PDH_FMT_COUNTERVALUE_ITEM_W, PDH_FMT_DOUBLE, PDH_HCOUNTER, PDH_HQUERY, PDH_MORE_DATA,
     PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhGetFormattedCounterArrayW,
@@ -250,6 +250,11 @@ type NvmlFn0 = unsafe extern "C" fn() -> i32;
 type NvmlHandle = unsafe extern "C" fn(u32, *mut *mut c_void) -> i32;
 type NvmlTemp = unsafe extern "C" fn(*mut c_void, u32, *mut u32) -> i32;
 
+/// Where older NVIDIA drivers keep nvml.dll, under the Program Files folder.
+fn nvml_fallback_path(program_files: &str) -> String {
+    format!("{}\\NVIDIA Corporation\\NVSMI\\nvml.dll", program_files.trim_end_matches('\\'))
+}
+
 /// NVIDIA temperature through nvml.dll, loaded at runtime.
 pub struct Nvml {
     lib: HMODULE,
@@ -260,7 +265,7 @@ pub struct Nvml {
 
 impl Nvml {
     pub fn load() -> Option<Nvml> {
-        let lib = unsafe { LoadLibraryW(w!("nvml.dll")) }.ok()?;
+        let lib = Self::open_library()?;
         let n = unsafe { Self::bind(lib) };
         if n.is_none() {
             unsafe {
@@ -268,6 +273,17 @@ impl Nvml {
             }
         }
         n
+    }
+
+    /// nvml.dll from System32 first, then from NVIDIA's own folder by full
+    /// path: never found by searching the current or the exe's folder.
+    fn open_library() -> Option<HMODULE> {
+        if let Ok(lib) = unsafe { LoadLibraryExW(w!("nvml.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32) } {
+            return Some(lib);
+        }
+        let files = std::env::var("ProgramFiles").ok()?;
+        let path = HSTRING::from(nvml_fallback_path(&files));
+        unsafe { LoadLibraryExW(&path, None, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS | LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR) }.ok()
     }
 
     unsafe fn bind(lib: HMODULE) -> Option<Nvml> {
@@ -398,6 +414,12 @@ impl Names {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nvml_is_looked_for_by_full_path_in_program_files() {
+        assert_eq!(nvml_fallback_path("C:\\Program Files"), "C:\\Program Files\\NVIDIA Corporation\\NVSMI\\nvml.dll");
+        assert_eq!(nvml_fallback_path("C:\\Program Files\\"), "C:\\Program Files\\NVIDIA Corporation\\NVSMI\\nvml.dll");
+    }
 
     #[test]
     fn a_name_ends_at_its_first_zero() {

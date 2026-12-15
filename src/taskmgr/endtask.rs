@@ -12,7 +12,7 @@ use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, SW_SHOWNORMAL, WM_CLOSE,
 };
-use windows::core::{BOOL, w};
+use windows::core::{BOOL, HSTRING, w};
 
 use super::calc::ProcId;
 
@@ -146,7 +146,9 @@ pub fn proc_id(pid: u32) -> Option<ProcId> {
 }
 
 pub fn open_task_manager() {
-    unsafe { ShellExecuteW(None, w!("open"), w!("taskmgr.exe"), None, None, SW_SHOWNORMAL) };
+    // By full path, so a taskmgr.exe elsewhere is never the one started.
+    let Some(path) = crate::controls::system::system32("taskmgr.exe") else { return };
+    unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(path), None, None, SW_SHOWNORMAL) };
 }
 
 #[cfg(test)]
