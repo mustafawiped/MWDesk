@@ -37,7 +37,7 @@ const VERSION: (u16, u16, u16, u16) = (1, 0, 2, 0);
 const SUBJECT: PCWSTR = w!("MWDesk Dev");
 
 /// In front of the name in the manifest, and the two ends it can have.
-const NAMED: &[u8] = b"packageName=\"MWDesk.";
+const NAMED: &[u8] = b"packageName=\"mwdesk.";
 const APP: &[u8; 8] = b"Personal";
 const SETUP: &[u8; 8] = b"SetupApp";
 
@@ -166,7 +166,7 @@ fn add(dir: &Path) -> Result<()> {
     for p in registered() {
         PackageManager::new()?.RemovePackageAsync(&p.Id()?.FullName()?)?.join()?;
     }
-    let file = std::env::temp_dir().join(format!("MWDesk-{}.msix", std::process::id()));
+    let file = std::env::temp_dir().join(format!("mwdesk-{}.msix", std::process::id()));
     std::fs::write(&file, PACKAGE).map_err(|e| Error::new(HRESULT(-1), e.to_string()))?;
     let uri = |p: &Path| Uri::CreateUri(&HSTRING::from(crate::tools::libre::address(p)));
     let done = (|| {
@@ -226,19 +226,20 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "until Task 5 rebuilds the package"]
-    fn the_package_is_the_one_in_the_manifest() {
-        let m = include_str!("../../package/content/AppxManifest.xml");
-        let (a, b, c, d) = VERSION;
-        assert!(m.contains(&format!("Name=\"{NAME}\" Publisher=\"{PUBLISHER}\" Version=\"{a}.{b}.{c}.{d}\"")));
-        // The installed exe's manifest must name the same one.
+    fn the_exe_manifest_names_the_same_package() {
         let exe = belonging(include_bytes!("../../res/app.manifest"), true).unwrap();
         assert!(String::from_utf8(exe).unwrap().contains(&format!("publisher=\"{PUBLISHER}\" packageName=\"{NAME}\"")));
         assert!(PUBLISHER.ends_with(&unsafe { SUBJECT.to_string() }.unwrap()));
     }
 
     #[test]
-    #[ignore = "until Task 5 rebuilds the package"]
+    fn the_package_is_the_one_in_the_manifest() {
+        let m = include_str!("../../package/content/AppxManifest.xml");
+        let (a, b, c, d) = VERSION;
+        assert!(m.contains(&format!("Name=\"{NAME}\" Publisher=\"{PUBLISHER}\" Version=\"{a}.{b}.{c}.{d}\"")));
+    }
+
+    #[test]
     fn a_program_changes_sides_and_back() {
         let setup = include_bytes!("../../res/app.manifest");
         let app = belonging(setup, true).unwrap();

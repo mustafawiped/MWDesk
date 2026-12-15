@@ -26,6 +26,8 @@ const NEW: &str = "mwdesk.new";
 /// What an update took the place of.
 const OLD: &str = "mwdesk.old";
 const NAME: &str = "MWDesk";
+/// The folder it lives in, lower case like the exe.
+const FOLDER: &str = "mwdesk";
 /// How Windows' list of apps knows it.
 const APPS_KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MWDesk");
 /// The app has this long to end by itself.
@@ -56,8 +58,8 @@ pub fn default_dir() -> PathBuf {
 
 /// A folder of its own in the one picked.
 pub fn folder_in(picked: &Path) -> PathBuf {
-    let own = picked.file_name().is_some_and(|n| n.eq_ignore_ascii_case(NAME)) || picked.join(EXE).is_file();
-    if own { picked.into() } else { picked.join(NAME) }
+    let own = picked.file_name().is_some_and(|n| n.eq_ignore_ascii_case(FOLDER)) || picked.join(EXE).is_file();
+    if own { picked.into() } else { picked.join(FOLDER) }
 }
 
 /// Ends the running app, wherever it was started from.
@@ -327,8 +329,8 @@ mod tests {
 
     #[test]
     fn it_gets_a_folder_of_its_own() {
-        assert_eq!(folder_in(Path::new(r"D:\Apps")), Path::new(r"D:\Apps\MWDesk"));
-        assert_eq!(folder_in(Path::new(r"D:\")), Path::new(r"D:\MWDesk"));
+        assert_eq!(folder_in(Path::new(r"D:\Apps")), Path::new(r"D:\Apps\mwdesk"));
+        assert_eq!(folder_in(Path::new(r"D:\")), Path::new(r"D:\mwdesk"));
         assert_eq!(folder_in(Path::new(r"D:\Apps\mwdesk")), Path::new(r"D:\Apps\mwdesk"));
         let d = folder("own");
         std::fs::write(d.join(EXE), "x").unwrap();
@@ -344,13 +346,13 @@ mod tests {
     fn a_folder_it_cant_be_in_shows_before_anything_is_closed() {
         let d = folder("unfit");
         std::fs::write(d.join("file"), "x").unwrap();
-        assert!(stage(b"one", &d.join("file").join("MWDesk")).is_err());
+        assert!(stage(b"one", &d.join("file").join("mwdesk")).is_err());
         let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
     fn a_new_version_takes_the_place_and_settings_stay() {
-        let d = folder("put").join("MWDesk");
+        let d = folder("put").join("mwdesk");
         put(b"one", &d).unwrap();
         std::fs::create_dir_all(d.join("data")).unwrap();
         std::fs::write(d.join("data").join("config.toml"), "theme").unwrap();
