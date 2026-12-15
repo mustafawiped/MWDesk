@@ -1,5 +1,5 @@
 //! The Settings window: a normal app window in MWDesk's own look (a
-//! console of carbon and mint light, see `widgets`), a sidebar of pages, and
+//! console of flat carbon and mint, see `widgets`), a sidebar of pages, and
 //! rows of switches, choices and sliders grouped into panels. Every change is
 //! written straight into config.toml, which the island already watches, so
 //! it applies live.
@@ -956,7 +956,6 @@ impl View {
             }
             let fill = Rgba(t.tint.0, t.tint.1, t.tint.2, t.tint.3.max(0xD0));
             p.round_rect(card, R_CARD - 1.0, fill);
-            p.sheen(card, R_CARD - 1.0, WHITE, 0x14);
             p.round_rect_stroke(card, R_CARD - 1.0, 1.0, faint(0x18));
             p.round_rect(RectF { x: card.x + 14.0, y: card.y + 14.0, w: 44.0, h: 10.0 }, 5.0, Rgba(t.text.0, t.text.1, t.text.2, 0xE0));
             p.circle(card.x + card.w - 18.0, card.y + 19.0, 5.0, t.accent);
@@ -1021,7 +1020,6 @@ impl View {
 fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, glyph: char, name: &str) {
     let pill = r.h / 2.0;
     if on {
-        p.glow(r.x + 26.0, r.y + r.h / 2.0, r.h * 1.1, signal(0x22));
         p.round_rect(r, pill, Rgba(0x02, 0x07, 0x05, 0xFF));
         p.round_rect_stroke(r, pill, 1.0, signal(if look == Look::Idle { 0x60 } else { 0x90 }));
     } else if look != Look::Idle {
@@ -1037,11 +1035,10 @@ fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, glyph: char, name: 
     }
 }
 
-/// The app's name over "Settings", beside its island: a black pill lit at
-/// its rim, its dot glowing, as in the logo.
+/// The app's name over "Settings", beside its island: a black pill with a
+/// fine rim and its mint dot, as in the logo.
 fn draw_brand(p: &mut Painter) {
     let pill = RectF { x: 22.0, y: 30.0, w: 34.0, h: 14.0 };
-    p.glow(pill.x + pill.w - 7.0, pill.y + 7.0, 16.0, signal(0x50));
     p.round_rect(pill, 7.0, Rgba(0, 0, 0, 0xFF));
     p.round_rect_stroke(pill, 7.0, 1.0, signal(0x50));
     p.circle(pill.x + pill.w - 7.0, pill.y + 7.0, 2.6, SIGNAL);
@@ -1132,14 +1129,9 @@ fn labels(options: &[(&'static str, &'static str)]) -> Vec<&'static str> {
     options.iter().map(|(_, l)| tr(l)).collect()
 }
 
-/// MWDesk's ground: carbon, lit far away by the signal from above and by
-/// the ion blue from below.
+/// MWDesk's ground: flat carbon.
 pub fn aurora(p: &mut Painter, w: f32, h: f32) {
     p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, CARBON);
-    let (s, i) = (SIGNAL, widgets::ION);
-    for (cx, cy, r, c) in [(w * 0.82, -h * 0.12, h * 0.85, Rgba(s.0, s.1, s.2, 0x26)), (w * 0.38, h * 1.1, h * 0.75, Rgba(i.0, i.1, i.2, 0x16))] {
-        p.glow(cx, cy, r, c);
-    }
 }
 
 /// A faint grid of points over `r`, as on a drawing board.

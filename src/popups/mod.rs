@@ -303,13 +303,12 @@ pub const TIMER_ALARM: Rgba = Rgba(0xFF, 0xB0, 0x3B, 0xFF);
 const ALARM_RING: f32 = 56.0;
 const ALARM_BUTTON: f32 = 40.0;
 
-/// A timer that ran out: a full ring that glows, what it was, and two round
+/// A timer that ran out: a full ring, what it was, and two round
 /// buttons, as a phone's island shows an alarm. Starting again or closing
 /// answers it.
 fn draw_timer_done(p: &mut Painter, r: RectF, minutes: u32, hits: &mut Vec<HitRegion>) {
     let theme = p.theme.clone();
     let (cx, cy) = (r.x + 16.0 + ALARM_RING / 2.0, r.y + r.h / 2.0);
-    p.glow(cx, cy, ALARM_RING * 0.8, Rgba(TIMER_ALARM.0, TIMER_ALARM.1, TIMER_ALARM.2, 0x50));
     let ring = ALARM_RING / 2.0 - 3.0;
     p.stroke(&crate::widgets::panel::arc(cx, cy, ring, 1.0), 3.5, TIMER_ALARM);
     let around = RectF { x: cx - ring, y: cy - ring, w: 2.0 * ring, h: 2.0 * ring };

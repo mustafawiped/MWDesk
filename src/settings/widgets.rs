@@ -1,8 +1,8 @@
 //! The Settings window's controls in MWDesk's own look: a console of the
-//! year 2050 drawn from the logo's green. Carbon panels with a lit rim,
-//! one mint signal colour for what is on or chosen, pills for everything
-//! that can be pressed. Each lights up under the pointer and dims a little
-//! while pressed.
+//! year 2050 drawn from the logo's green. Flat carbon panels with a fine
+//! rim, one mint signal colour for what is on or chosen, pills for
+//! everything that can be pressed; no gradients or glows. Each lights up
+//! under the pointer and dims a little while pressed.
 
 use crate::config::Rgba;
 use crate::layout::RectF;
@@ -16,8 +16,6 @@ pub const PANEL: Rgba = Rgba(0x0B, 0x1A, 0x15, 0xF0);
 pub const SIDEBAR: Rgba = Rgba(0x06, 0x10, 0x0D, 0xFF);
 /// The one bright colour: what is on, chosen or live.
 pub const SIGNAL: Rgba = Rgba(0x5E, 0xF2, 0xC2, 0xFF);
-/// The light behind it all, far away.
-pub const ION: Rgba = Rgba(0x4C, 0xC9, 0xF0, 0xFF);
 /// Words under words.
 pub const FOG: Rgba = Rgba(0x86, 0xA8, 0x9B, 0xFF);
 
@@ -67,9 +65,8 @@ pub const R_INNER: f32 = 8.0;
 /// From a panel's edge to what is in it.
 pub const INSET: f32 = 20.0;
 
-/// A panel's rim, and its top edge where the light catches it.
+/// A panel's rim.
 const RIM: Rgba = Rgba(0x5E, 0xF2, 0xC2, 0x1A);
-const RIM_LIGHT: u8 = 0x30;
 /// The knob of a switch that is on, dark on the signal.
 const INK: Rgba = Rgba(0x03, 0x14, 0x0E, 0xFF);
 
@@ -82,26 +79,10 @@ pub fn lit(a: u8, look: Look) -> Rgba {
     })
 }
 
-/// A panel: carbon green over the window, a fine rim, and a lit top edge.
+/// A panel: flat carbon green over the window, with a fine rim.
 pub fn card(p: &mut Painter, r: RectF) {
     p.round_rect(r, R_CARD, PANEL);
-    p.sheen(r, R_CARD, SIGNAL, 0x0A);
     p.round_rect_stroke(r, R_CARD, 1.0, RIM);
-    rim_light(p, r);
-}
-
-/// The light along a panel's top edge, brightest in its middle.
-fn rim_light(p: &mut Painter, r: RectF) {
-    let y = r.y + 0.5;
-    let (a, b) = (r.x + R_CARD, r.x + r.w - R_CARD);
-    if b <= a {
-        return;
-    }
-    let mid = windows::Foundation::Numerics::Vector2 { x: (a + b) / 2.0, y };
-    let pts = [windows::Foundation::Numerics::Vector2 { x: a, y }, mid];
-    p.fading_stroke(&pts, 1.0, signal(RIM_LIGHT), mid, pts[0]);
-    let pts = [mid, windows::Foundation::Numerics::Vector2 { x: b, y }];
-    p.fading_stroke(&pts, 1.0, signal(RIM_LIGHT), mid, pts[1]);
 }
 
 /// A row of a panel under the pointer: a faint signal wash. Pressed looks
@@ -118,10 +99,9 @@ pub fn hairline(p: &mut Painter, x: f32, y: f32, w: f32) {
     p.round_rect(RectF { x, y, w, h: 1.0 }, 0.0, signal(0x12));
 }
 
-/// A page's icon: its glyph in its colour, on a dark tile that glows with it.
+/// A page's icon: its glyph in its colour, on a dark tile rimmed in it.
 pub fn tile(p: &mut Painter, r: RectF, colour: Rgba, glyph: char) {
     let radius = r.h * 0.32;
-    p.glow(r.x + r.w / 2.0, r.y + r.h / 2.0, r.w * 0.9, Rgba(colour.0, colour.1, colour.2, 0x30));
     p.round_rect(r, radius, Rgba(0x08, 0x16, 0x11, 0xFF));
     p.round_rect_stroke(r, radius, 1.0, Rgba(colour.0, colour.1, colour.2, 0x60));
     p.icon(glyph, r, r.h * 0.46, colour);
@@ -167,7 +147,7 @@ pub fn switch_as(p: &mut Painter, right: f32, cy: f32, on: bool, look: Look) -> 
 }
 
 /// A switch `on` of the way from off (0) to on (1), for the slide between:
-/// an outlined pill that fills with the signal and glows a little.
+/// an outlined pill that fills with the signal.
 pub fn switch_at(p: &mut Painter, right: f32, cy: f32, on: f32, look: Look) -> RectF {
     let on = on.clamp(0.0, 1.0);
     let t = RectF { x: right - SWITCH_W, y: cy - SWITCH_H / 2.0, w: SWITCH_W, h: SWITCH_H };
@@ -184,7 +164,6 @@ pub fn switch_at(p: &mut Painter, right: f32, cy: f32, on: f32, look: Look) -> R
     }
     if on > 0.0 {
         let accent = SIGNAL;
-        p.glow(t.x + t.w - r, cy, SWITCH_H, fade(Rgba(accent.0, accent.1, accent.2, 0x48), on));
         let fill = match look {
             Look::Idle => accent,
             Look::Hover => blend(accent, WHITE, 0.15),
@@ -288,7 +267,7 @@ fn raised(p: &mut Painter, s: RectF, look: Look) {
 const THUMB_R: f32 = 7.0;
 
 /// A slider along `track` at `frac` (0..=1): a thin line that fills with
-/// the signal up to a glowing thumb.
+/// the signal up to its thumb.
 pub fn slider(p: &mut Painter, track: RectF, frac: f32, look: Look) {
     let accent = SIGNAL;
     let cy = track.y + track.h / 2.0;
@@ -296,12 +275,11 @@ pub fn slider(p: &mut Painter, track: RectF, frac: f32, look: Look) {
     p.round_rect(bar, 1.5, faint(0x1E));
     let x = track.x + track.w * frac.clamp(0.0, 1.0);
     p.round_rect(RectF { w: (x - track.x).max(3.0), ..bar }, 1.5, accent);
-    let (halo, r) = match look {
-        Look::Idle => (0x40, THUMB_R),
-        Look::Hover => (0x60, THUMB_R + 1.0),
-        Look::Pressed => (0x80, THUMB_R - 1.0),
+    let r = match look {
+        Look::Idle => THUMB_R,
+        Look::Hover => THUMB_R + 1.0,
+        Look::Pressed => THUMB_R - 1.0,
     };
-    p.glow(x, cy, 3.0 * r, Rgba(accent.0, accent.1, accent.2, halo));
     p.circle(x, cy, r + 2.0, INK);
     p.circle(x, cy, r, accent);
 }

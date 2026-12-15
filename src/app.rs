@@ -310,9 +310,6 @@ fn draw_timer_live(p: &mut Painter, area: RectF, c: &crate::panels::Countdown, t
     let faint = |a: u8| crate::config::Rgba(light.0, light.1, light.2, a);
     let r = TIMER_RING / 2.0;
     let (cx, cy) = (area.x + LIVE_PAD + 3.0 + r, area.y + area.h / 2.0);
-    if !c.paused {
-        p.glow(cx, cy, TIMER_RING * 0.95, faint(0x38));
-    }
     let arc = |part| crate::widgets::panel::arc(cx, cy, r - 1.5, part);
     p.stroke(&arc(1.0), 2.6, faint(0x40));
     if c.fraction > 0.0 {
