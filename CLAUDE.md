@@ -60,9 +60,19 @@ To add a tab: a variant in `PanelId` (names, title, glyph), a line in
 `LATER_PANELS` and raise `PANELS_VERSION`, and it is added to their list once.
 Settings lists every tab by itself.
 
+A running or paused timer (`Panel::countdown`) takes the closed island at
+`SizeClass::Timer`, as a phone's live activity (`with_timer` in `app.rs`). When it
+runs out, its alarm is a popup with buttons: clicks on a popup reach its hits
+through `popup_answer`. Popups arrive with the softer spring
+(`bounce_next_shape`) and their content grows in (`pop_content`).
+
 What a tab keeps goes through `kept.rs`: a JSON file written whole or not at
 all, and put aside as `.bad` when it can't be read. Text is typed into a
 `Field` (one line) or a `TextBox` (several, with selection and undo).
+
+**Settings' look** is MWDesk's own, whatever the island's theme: carbon panels
+and one mint signal colour (`settings/widgets.rs`: `CARBON`, `SIGNAL`, `FOG`).
+The setup window shares it.
 
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
 keys are reported, and edits take effect at once (`config/watch.rs`). The

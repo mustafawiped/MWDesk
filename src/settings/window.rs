@@ -1,6 +1,6 @@
-//! The Settings window: a normal app window with Windows 11 acrylic glass,
-//! a sidebar of pages with coloured icons, and rows of switches, choices
-//! and sliders grouped into glass cards. Every change is
+//! The Settings window: a normal app window in MWDesk's own look (a
+//! console of carbon and mint light, see `widgets`), a sidebar of pages, and
+//! rows of switches, choices and sliders grouped into panels. Every change is
 //! written straight into config.toml, which the island already watches, so
 //! it applies live.
 
@@ -38,7 +38,7 @@ use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, pages_for, slider_toml, slider_value, toggle_panel};
-use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
+use super::widgets::{self, CARBON, FOG, INSET, Look, Pointer, R_CARD, R_CONTROL, SIDEBAR, SIGNAL, WHITE, faint, lit, signal};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
 use crate::layout::RectF;
@@ -73,10 +73,8 @@ const NAV_STEP: f32 = 40.0;
 const NAV_H: f32 = 36.0;
 /// From the window's side to a sidebar line.
 const NAV_X: f32 = 8.0;
-/// A sidebar line's icon, and the accent bar of the chosen one.
+/// A sidebar line's icon.
 const NAV_ICON: f32 = 16.0;
-const NAV_BAR_W: f32 = 3.0;
-const NAV_BAR_H: f32 = 16.0;
 /// The island preview at the top of Appearance.
 const PREVIEW_H: f32 = 122.0;
 /// Windows' message when the pointer leaves the window.
@@ -246,15 +244,13 @@ pub fn raise(h: HWND) {
     }
 }
 
-/// The title bar and its title: Windows' own, so the Mica behind the window
-/// runs up through it as in Windows' Settings.
-const CAPTION: u32 = 0xFFFF_FFFF;
-const CAPTION_TEXT: u32 = 0xFFFF_FFFF;
+/// The title bar and its title in the window's own carbon and ice
+/// (COLORREF: 0x00BBGGRR), so the window is one piece.
+const CAPTION: u32 = 0x0008_0A04;
+const CAPTION_TEXT: u32 = 0x00F6_FFEA;
 
-/// The window's colour where Windows shows no Mica (transparency off).
-const SOLID: Rgba = Rgba(0x20, 0x20, 0x20, 0xFF);
-
-/// Dark title bar and Windows 11's Mica behind the whole window.
+/// Dark title bar in the window's colours, and Windows 11's Mica behind
+/// the whole window for the moment before the first drawing.
 pub fn glass(hwnd: HWND) {
     unsafe {
         let dark = BOOL(1);
@@ -513,15 +509,14 @@ impl Win {
     }
 
     fn redraw(&mut self) {
-        let accent = self.view.cfg.active_theme().accent;
-        let theme = Theme { text: WHITE, subtext: faint(0x9E), accent: Rgba(accent.0, accent.1, accent.2, 0xFF), ..Theme::default() };
+        // MWDesk's own signal colour, whatever the island's theme.
+        let theme = Theme { text: WHITE, subtext: FOG, accent: SIGNAL, ..Theme::default() };
         let mut hits = Vec::new();
         let surface = self.surface.clone();
         let dwrite = self.dev.dwrite.clone();
         self.view.clamp_scroll();
-        let blur = crate::render::transparency_enabled();
         let view = &self.view;
-        let res = draw_on(&surface, &dwrite, &self.text, &theme, self.scale, |p| view.draw(p, !blur, &mut hits));
+        let res = draw_on(&surface, &dwrite, &self.text, &theme, self.scale, |p| view.draw(p, &mut hits));
         if let Err(e) = res {
             log::debug(&format!("settings draw failed: {e}"));
         }
@@ -705,29 +700,40 @@ impl View {
         self.cfg = cfg;
     }
 
-    /// The whole window; `backdrop` when Windows paints no glass behind it.
-    fn draw(&self, p: &mut Painter, backdrop: bool, hits: &mut Vec<(RectF, Hit)>) {
+    /// The whole window.
+    fn draw(&self, p: &mut Painter, hits: &mut Vec<(RectF, Hit)>) {
         let (w, h) = self.size;
-        if backdrop {
-            p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, SOLID);
-        }
+        aurora(p, w, h);
+        dots(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h });
         self.draw_sidebar(p, hits);
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
     }
 
     fn draw_sidebar(&self, p: &mut Painter, hits: &mut Vec<(RectF, Hit)>) {
+        let h = self.size.1;
+        p.round_rect(RectF { x: 0.0, y: 0.0, w: SIDEBAR_W, h }, 0.0, Rgba(SIDEBAR.0, SIDEBAR.1, SIDEBAR.2, 0xD8));
+        p.round_rect(RectF { x: SIDEBAR_W - 1.0, y: 0.0, w: 1.0, h }, 0.0, signal(0x14));
         draw_brand(p);
+        let mut bottom = 0.0;
         for (i, page) in self.pages.iter().enumerate() {
             let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
             self.draw_nav(p, r, page, i == self.page);
             hits.push((r, Hit::Nav(i)));
+            bottom = r.y + r.h;
+        }
+        // The version, where the pages leave room for it.
+        let at = h - VERSION_H - 14.0;
+        if at > bottom + 12.0 {
+            let st = TextStyle { size: 11.0, color: faint(0x60), mono: true, ..TextStyle::default() };
+            p.circle(NAV_X + 20.0, at + VERSION_H / 2.0, 3.0, signal(0xC0));
+            p.text(&format!("v{}", env!("CARGO_PKG_VERSION")), RectF { x: NAV_X + 32.0, y: at, w: SIDEBAR_W - 60.0, h: VERSION_H }, &st);
         }
     }
 
-    /// One page in the sidebar: its icon in its colour and its name, on a
-    /// lighter layer with the accent's bar beside it when chosen.
+    /// One page in the sidebar: its icon and its name; the chosen one as a
+    /// little island, a dark pill lit at its rim.
     fn draw_nav(&self, p: &mut Painter, r: RectF, page: &Page, on: bool) {
-        nav_item(p, r, self.ptr.look(r), on, page.colour, page.glyph, tr(page.title));
+        nav_item(p, r, self.ptr.look(r), on, page.glyph, tr(page.title));
     }
 
     fn row_height(&self, r: &Row) -> f32 {
@@ -765,7 +771,7 @@ impl View {
         draw_head(p, page, x, w);
         let view = RectF { x: area.x, y: TOP, w: area.w, h: area.h - TOP };
         if self.scroll > 0.0 {
-            // A fine line where the cards slide under the title.
+            // A fine line where the panels slide under the title.
             widgets::hairline(p, area.x, TOP - 1.0, area.w);
         }
         p.push_clip(view);
@@ -780,16 +786,21 @@ impl View {
         let shows = |r: RectF| r.y + r.h > view.y && r.y < view.y + view.h;
         for g in groups {
             let last = g.end - 1;
+            // The settings of a group share one panel, a line between each.
+            let panel = RectF { x, y: y + ys[g.start], w, h: ys[last] + heights[last] - ys[g.start] };
+            if shows(panel) {
+                widgets::card(p, panel);
+            }
             for i in g.clone() {
                 let r = RectF { x, y: y + ys[i], w, h: heights[i] };
                 if !shows(r) {
                     continue;
                 }
-                // Each setting on a card of its own, a little apart.
-                let c = row_card(r, i == g.start, i == last);
-                widgets::card(p, c);
+                if i > g.start {
+                    widgets::hairline(p, r.x + INSET, r.y, r.w - 2.0 * INSET);
+                }
                 if page.rows[i].control.flips() {
-                    widgets::card_lit(p, c, self.ptr.look(r));
+                    widgets::card_lit(p, row_card(r.inset(ROW_WASH), i == g.start, i == last), self.ptr.look(r));
                 }
                 self.draw_row(p, r, i, &page.rows[i], hits);
             }
@@ -853,13 +864,13 @@ impl View {
             Control::Toggle { table, key, get } => {
                 let on = get(&self.cfg);
                 widgets::switch_at(p, right, cy, self.slid(table, key, on), look);
-                widgets::switch_words(p, right, cy, tr(if on { "On" } else { "Off" }));
+                widgets::switch_words_as(p, right, cy, tr(if on { "On" } else { "Off" }), on);
                 hits.push((r, Hit::Toggle(table, key, !on)));
             }
             Control::Panel(name) => {
                 let on = self.cfg.panels.iter().any(|p| p == name);
                 widgets::switch_at(p, right, cy, self.slid("panels", name, on), look);
-                widgets::switch_words(p, right, cy, tr(if on { "On" } else { "Off" }));
+                widgets::switch_words_as(p, right, cy, tr(if on { "On" } else { "Off" }), on);
                 hits.push((r, Hit::Panel(name, !on)));
             }
             Control::Choice { table, key, options, get } => {
@@ -906,10 +917,10 @@ impl View {
         let w = r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 };
         let has_desc = !row.desc.is_empty();
         let top = if row.control.is_block() || has_desc { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
-        let label = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+        let label = TextStyle { size: 14.0, weight: 500, color: WHITE, ..TextStyle::default() };
         p.text(tr(row.label), RectF { x: r.x + INSET, y: top, w, h: 20.0 }, &label);
         if has_desc {
-            let d = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+            let d = TextStyle { size: 12.0, color: FOG, ..TextStyle::default() };
             p.text(tr(row.desc), RectF { x: r.x + INSET, y: top + 21.0, w, h: 18.0 }, &d);
         }
     }
@@ -925,7 +936,7 @@ impl View {
         let hit = RectF { x: track.x - 10.0, y: cy - 14.0, w: track.w + 20.0, h: 28.0 };
         let look = if dragged { Look::Pressed } else { self.ptr.look(hit) };
         widgets::slider(p, track, (v - min) / (max - min), look);
-        let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: true, ..TextStyle::default() };
+        let st = TextStyle { size: 12.0, weight: 600, color: SIGNAL, align: Align::Right, mono: true, ..TextStyle::default() };
         p.text(&format!("{}{unit}", slider_toml(v, *step)), RectF { x: track.x - VALUE_W, y: cy - 9.0, w: VALUE_W - 16.0, h: 18.0 }, &st);
         hits.push((hit, Hit::Slider(i, track)));
     }
@@ -939,7 +950,7 @@ impl View {
             let look = self.ptr.look(card);
             let ring = RectF { x: card.x - 3.5, y: card.y - 3.5, w: card.w + 7.0, h: card.h + 7.0 };
             if *name == self.cfg.theme {
-                p.round_rect_stroke(ring, R_CARD + 2.0, 2.0, p.theme.accent);
+                p.round_rect_stroke(ring, R_CARD + 2.0, 2.0, SIGNAL);
             } else if look != Look::Idle {
                 p.round_rect_stroke(ring, R_CARD + 2.0, 1.5, lit(0x40, look));
             }
@@ -1005,53 +1016,63 @@ impl View {
     }
 }
 
-/// A sidebar line, as Windows' navigation draws it: lit under the pointer;
-/// when chosen, on a lighter layer with a short accent bar at its start.
-fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph: char, name: &str) {
-    let fill = match (on, look) {
-        (true, Look::Pressed) | (false, Look::Hover) => 0x0A,
-        (true, _) => 0x0F,
-        (false, Look::Pressed) => 0x06,
-        (false, Look::Idle) => 0x00,
-    };
-    if fill > 0 {
-        p.round_rect(r, R_CONTROL, faint(fill));
-    }
+/// A sidebar line: lit under the pointer; the chosen one is a little
+/// island, a dark pill with a rim of the signal and its icon lit.
+fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, glyph: char, name: &str) {
+    let pill = r.h / 2.0;
     if on {
-        let bar = RectF { x: r.x, y: r.y + (r.h - NAV_BAR_H) / 2.0, w: NAV_BAR_W, h: NAV_BAR_H };
-        p.round_rect(bar, NAV_BAR_W / 2.0, p.theme.accent);
+        p.glow(r.x + 26.0, r.y + r.h / 2.0, r.h * 1.1, signal(0x22));
+        p.round_rect(r, pill, Rgba(0x02, 0x07, 0x05, 0xFF));
+        p.round_rect_stroke(r, pill, 1.0, signal(if look == Look::Idle { 0x60 } else { 0x90 }));
+    } else if look != Look::Idle {
+        p.round_rect(r, pill, signal(if look == Look::Pressed { 0x08 } else { 0x0E }));
     }
-    p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, colour);
-    let st = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
-    p.text(name, RectF { x: r.x + 44.0, w: r.w - 50.0, ..r }, &st);
+    let tone = if on { SIGNAL } else { FOG };
+    p.icon(glyph, RectF { x: r.x + 16.0, w: NAV_ICON, ..r }, NAV_ICON, tone);
+    let st = TextStyle { size: 14.0, weight: if on { 600 } else { 400 }, color: if on { WHITE } else { faint(0xC0) }, ..TextStyle::default() };
+    p.text(name, RectF { x: r.x + 46.0, w: r.w - 58.0, ..r }, &st);
+    if on {
+        // The island's camera dot, at the pill's end.
+        p.circle(r.x + r.w - 16.0, r.y + r.h / 2.0, 2.5, SIGNAL);
+    }
 }
 
-/// The app's name over "Settings", beside its little notch.
+/// The app's name over "Settings", beside its island: a black pill lit at
+/// its rim, its dot glowing, as in the logo.
 fn draw_brand(p: &mut Painter) {
-    let accent = p.theme.accent;
-    p.round_rect(RectF { x: 20.0, y: 32.0, w: 26.0, h: 10.0 }, 5.0, Rgba(0, 0, 0, 0xFF));
-    p.circle(41.0, 37.0, 2.0, accent);
-    let title = TextStyle { size: 14.0, weight: 600, color: WHITE, ..TextStyle::default() };
-    p.text("MWDesk", RectF { x: 56.0, y: 22.0, w: 160.0, h: 20.0 }, &title);
-    let sub = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
-    p.text(tr("Settings"), RectF { x: 56.0, y: 41.0, w: 160.0, h: 16.0 }, &sub);
+    let pill = RectF { x: 22.0, y: 30.0, w: 34.0, h: 14.0 };
+    p.glow(pill.x + pill.w - 7.0, pill.y + 7.0, 16.0, signal(0x50));
+    p.round_rect(pill, 7.0, Rgba(0, 0, 0, 0xFF));
+    p.round_rect_stroke(pill, 7.0, 1.0, signal(0x50));
+    p.circle(pill.x + pill.w - 7.0, pill.y + 7.0, 2.6, SIGNAL);
+    let title = TextStyle { size: 15.0, weight: 700, color: WHITE, ..TextStyle::default() };
+    p.text("MWDesk", RectF { x: 68.0, y: 20.0, w: 150.0, h: 20.0 }, &title);
+    let sub = TextStyle { size: 12.0, color: FOG, ..TextStyle::default() };
+    p.text(tr("Settings"), RectF { x: 68.0, y: 40.0, w: 150.0, h: 16.0 }, &sub);
 }
 
-/// The page's title, large as Windows' Settings has it, with its one line under it.
+/// The page's tile, its title large beside it, and its one line under it.
 fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
+    widgets::tile(p, RectF { x, y: TITLE_Y + 4.0, w: HEAD_TILE, h: HEAD_TILE }, page.colour, page.glyph);
+    let tx = x + HEAD_TILE + 16.0;
     let title = TextStyle { size: 28.0, weight: 600, color: WHITE, ..TextStyle::default() };
-    p.text(tr(page.title), RectF { x, y: TITLE_Y, w, h: 38.0 }, &title);
-    let sub = TextStyle { size: 13.0, color: faint(0xA8), ..TextStyle::default() };
-    p.text(tr(page.subtitle), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
+    p.text(tr(page.title), RectF { x: tx, y: TITLE_Y - 2.0, w: w - (tx - x), h: 38.0 }, &title);
+    let sub = TextStyle { size: 13.0, color: FOG, ..TextStyle::default() };
+    p.text(tr(page.subtitle), RectF { x: tx, y: SUBTITLE_Y - 6.0, w: w - (tx - x), h: 20.0 }, &sub);
 }
 
-/// Between two settings' cards in a group.
-const ROW_GAP: f32 = 4.0;
+/// The page's tile beside its title.
+const HEAD_TILE: f32 = 46.0;
+/// The sidebar's line with the version.
+const VERSION_H: f32 = 16.0;
+/// How far in from a row the wash under the pointer stays.
+const ROW_WASH: f32 = 3.0;
 
-/// A row's card: its rect, a little in from the next row on each side it has one.
+/// The wash under a row: in from the panel's edge, and from the lines
+/// between rows.
 fn row_card(r: RectF, first: bool, last: bool) -> RectF {
-    let top = if first { 0.0 } else { ROW_GAP / 2.0 };
-    let bottom = if last { 0.0 } else { ROW_GAP / 2.0 };
+    let top = if first { 0.0 } else { 1.0 };
+    let bottom = if last { 0.0 } else { 1.0 };
     RectF { y: r.y + top, h: r.h - top - bottom, ..r }
 }
 
@@ -1111,19 +1132,32 @@ fn labels(options: &[(&'static str, &'static str)]) -> Vec<&'static str> {
     options.iter().map(|(_, l)| tr(l)).collect()
 }
 
-/// With Windows' transparency off there is no acrylic: paint a deep
-/// background with soft colour glows so the frosted cards still read as glass.
+/// MWDesk's ground: carbon, lit far away by the signal from above and by
+/// the ion blue from below.
 pub fn aurora(p: &mut Painter, w: f32, h: f32) {
-    p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, Rgba(0x0E, 0x0E, 0x14, 0xFF));
-    let a = p.theme.accent;
-    for (cx, cy, r, c) in [
-        (w * 0.85, h * 0.10, h * 0.70, Rgba(a.0, a.1, a.2, 0x40)),
-        (w * 0.30, h * 1.00, h * 0.80, Rgba(0x8A, 0x3F, 0xFC, 0x55)),
-        (w * 0.02, h * 0.15, h * 0.45, Rgba(0xFF, 0x3D, 0x9A, 0x38)),
-    ] {
+    p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, CARBON);
+    let (s, i) = (SIGNAL, widgets::ION);
+    for (cx, cy, r, c) in [(w * 0.82, -h * 0.12, h * 0.85, Rgba(s.0, s.1, s.2, 0x26)), (w * 0.38, h * 1.1, h * 0.75, Rgba(i.0, i.1, i.2, 0x16))] {
         p.glow(cx, cy, r, c);
     }
 }
+
+/// A faint grid of points over `r`, as on a drawing board.
+fn dots(p: &mut Painter, r: RectF) {
+    let first = |a: f32| (a / DOT_STEP).ceil() * DOT_STEP;
+    let mut y = first(r.y) + DOT_STEP / 2.0;
+    while y < r.y + r.h {
+        let mut x = first(r.x) + DOT_STEP / 2.0;
+        while x < r.x + r.w {
+            p.circle(x, y, 0.8, signal(0x12));
+            x += DOT_STEP;
+        }
+        y += DOT_STEP;
+    }
+}
+
+/// Between two points of the grid.
+const DOT_STEP: f32 = 24.0;
 
 fn draw_data(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
     let mono = TextStyle { size: 12.0, color: faint(0xD8), mono: true, ..TextStyle::default() };
@@ -1245,7 +1279,7 @@ mod tests {
 
     fn drawn(name: &str, v: &View) -> Vec<(RectF, Hit)> {
         let mut hits = Vec::new();
-        crate::ui::painter::shot::take(name, W as u32, H as u32, |p| v.draw(p, true, &mut hits));
+        crate::ui::painter::shot::take(name, W as u32, H as u32, |p| v.draw(p, &mut hits));
         hits
     }
 
@@ -1334,7 +1368,7 @@ mod tests {
         let mut narrow = view("Taskbar", at(330.0, 210.0));
         narrow.size = (MIN_W, MIN_H - 32.0);
         let mut hits = Vec::new();
-        crate::ui::painter::shot::take("settings-narrow", MIN_W as u32, (MIN_H - 32.0) as u32, |p| narrow.draw(p, true, &mut hits));
+        crate::ui::painter::shot::take("settings-narrow", MIN_W as u32, (MIN_H - 32.0) as u32, |p| narrow.draw(p, &mut hits));
     }
 
     #[test]

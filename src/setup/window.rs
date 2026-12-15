@@ -391,9 +391,9 @@ impl Win {
     }
 }
 
+/// MWDesk's own colours, as in Settings.
 fn theme() -> Theme {
-    let accent = Theme::default().accent;
-    Theme { text: WHITE, subtext: faint(0x9E), accent: Rgba(accent.0, accent.1, accent.2, 0xFF), ..Theme::default() }
+    Theme { text: WHITE, subtext: crate::settings::widgets::FOG, accent: crate::settings::widgets::SIGNAL, ..Theme::default() }
 }
 
 fn draw(p: &mut Painter, page: &Page, hits: &mut Vec<(RectF, Hit)>) {
