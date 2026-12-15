@@ -27,9 +27,9 @@ with the place you typed for the weather.
 
 In the copy from the Microsoft Store, text that is kept (clipboard, notes,
 reminders, screen time, the shelf and Search) is encrypted for your Windows
-account. Copies from password managers are left out unless you switch them on.
-In the copy from GitHub, copies from password managers are encrypted, and you
-can leave them out. Pictures and settings are ordinary files in both.
+account. In both copies, copies from password managers are left out unless you switch
+them on in Settings; if you do, they are encrypted. Pictures and settings are
+ordinary files in both.
 
 ## What goes online
 

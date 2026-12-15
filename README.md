@@ -263,10 +263,10 @@ the Store has a folder of its own, which **Settings, Data & about** opens.
 | Where the files on the shelf are, not the files themselves | `shelf.json` |
 | How long each app was in front and in the background, for at most 14 days | `screentime.json` |
 
-Copies from password managers are encrypted, so only your Windows account can
-read them. You can also leave them out, in Settings. The copy from the Store
-leaves them out at first, and encrypts everything in this table except settings
-and pictures.
+Copies from password managers are left out unless you switch them on in
+Settings. If you do, they are encrypted, so only your Windows account can read
+them. The copy from the Store also encrypts everything in this table except
+settings and pictures.
 
 **Screen time** never leaves your PC. It counts only names of apps and minutes,
 not what you do in them. "Background" is how long an app ran behind another one,
