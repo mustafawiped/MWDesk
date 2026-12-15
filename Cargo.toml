@@ -1,6 +1,6 @@
 [package]
 name = "mwdesk"
-version = "1.0.0"
+version = "1.1.0"
 authors = ["mustafawiped"]
 description = "A light Dynamic-Island-style notch and dock for Windows 11"
 license = "MIT"
