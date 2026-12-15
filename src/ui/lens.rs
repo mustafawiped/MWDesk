@@ -21,10 +21,8 @@ pub fn draw(p: &mut Painter, area: RectF) -> f32 {
     let (cx, cy, ring) = place(area);
     p.circle(cx, cy, ring, Rgba(0x1E, 0x22, 0x2E, 0xFF));
     p.circle(cx, cy, area.h * GLASS, Rgba(0x07, 0x08, 0x0D, 0xFF));
+    // Flat circles only: no glint or glow.
     p.circle(cx, cy, area.h * 0.09, Rgba(0x18, 0x22, 0x46, 0xFF));
-    // A small glint up and to the left.
-    let g = area.h * 0.07;
-    p.circle(cx - g * 1.4, cy - g * 1.4, g * 0.7, Rgba(0x8C, 0xA6, 0xFF, 0x80));
     area.h
 }
 
