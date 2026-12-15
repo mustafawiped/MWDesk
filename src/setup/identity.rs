@@ -1,5 +1,5 @@
 //! Windows shows an app's notifications only to apps with a *package
-//! identity*. A tiny signed package (package\pixelperch.msix, in this exe)
+//! identity*. A tiny signed package (package\mwdesk.msix, in this exe)
 //! gives mwdesk.exe one while it stays in its own folder. Windows takes
 //! the package once its certificate is trusted on this PC: the one thing
 //! that asks for an administrator.
@@ -27,8 +27,8 @@ use windows::core::{Error, HRESULT, HSTRING, PCWSTR, Result, w};
 
 use crate::log;
 
-const PACKAGE: &[u8] = include_bytes!("../../package/pixelperch.msix");
-const CERTIFICATE: &[u8] = include_bytes!("../../package/pixelperch.cer");
+const PACKAGE: &[u8] = include_bytes!("../../package/mwdesk.msix");
+const CERTIFICATE: &[u8] = include_bytes!("../../package/mwdesk.cer");
 /// As in package\content\AppxManifest.xml.
 const NAME: &str = "mwdesk.Personal";
 const PUBLISHER: &str = "CN=MWDesk Dev";
