@@ -137,7 +137,7 @@ impl Offer {
 
 /// Made by sign-update.ps1 for a file with the words "not a program".
 #[cfg(test)]
-pub const SIGNED: &str = r#"{"version":"0.0.1","size":13,"sha256":"677c93aa613cf4ca6ad3b1083a7bbec27e691668a5eecb02e08a93ff55049589","signature":"175bbe45c57665c84f1c05f9b75adc502d78bf709e0b25245aabb597590693bc18b3ec5889d5be4be84c805b71e6ff01285c20925ff922512f798f9cbb85a6fb"}"#;
+pub const SIGNED: &str = r#"{"version":"0.0.1","size":13,"sha256":"677c93aa613cf4ca6ad3b1083a7bbec27e691668a5eecb02e08a93ff55049589","signature":"55ee5770b83837aa91d9100474ec34290124498d754c3d4a629b2ccd5f77faa91b447058cc143f8675e7cd5f84ec9888ebecbea21a310cda4063184c2954e2b9"}"#;
 
 #[cfg(test)]
 mod tests {
