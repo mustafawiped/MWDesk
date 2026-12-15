@@ -185,6 +185,8 @@ Heavy rain	Starkregen
 Hidden (password). Click to copy it again.	Ausgeblendet (Kennwort). Zum erneuten Kopieren klicken.
 Hidden on screen and encrypted for your Windows account	Ausgeblendet und für Ihr Windows-Konto verschlüsselt
 Hide in fullscreen	Im Vollbild ausblenden
+Hide the island	Insel ausblenden
+It shows when the pointer touches the top of the screen	Sie erscheint, wenn der Zeiger den oberen Bildschirmrand berührt
 Hide the dock	Dock ausblenden
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Blendet die Windows-Taskleiste aus, solange aktiv. Rechtsklick auf das Dock für „Windows-Taskleiste anzeigen“.
 Hold it down and drag	Gedrückt halten und ziehen

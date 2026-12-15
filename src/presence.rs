@@ -99,9 +99,70 @@ pub fn catch_zone(island: RectI, area_top: i32, monitor_top: i32, clear: i32, ca
     RectI { top: area_top - clear, bottom: island.bottom.max(area_top + catch), ..island }
 }
 
+/// Where the pointer calls a hidden island: its closed zone, up to the top
+/// of the space it has. A floating island sits a few px below the screen's
+/// edge, and the edge is where the pointer stops.
+pub fn tuck_zone(zone: RectI, area_top: i32) -> RectI {
+    RectI { top: zone.top.min(area_top), ..zone }
+}
+
+/// How long a hidden island stays in sight after the pointer left it, so
+/// it can shrink back to its closed size where it is seen.
+pub const TUCK_AFTER_MS: u64 = 700;
+
+/// Whether an island that hides (`island.autohide`) can be seen now.
+#[derive(Default)]
+pub struct Tuck {
+    left_at: Option<u64>,
+}
+
+impl Tuck {
+    /// `at_rest`: closed, without a popup. `inside`: the pointer is on its
+    /// place. Open, with a popup or under the pointer it shows; at rest it
+    /// goes `TUCK_AFTER_MS` after the pointer left.
+    pub fn shows(&mut self, at_rest: bool, inside: bool, now_ms: u64) -> bool {
+        if !at_rest || inside {
+            self.left_at = None;
+            return true;
+        }
+        let since = *self.left_at.get_or_insert(now_ms);
+        now_ms - since < TUCK_AFTER_MS
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_hidden_island_shows_under_the_pointer_and_goes_a_moment_after_it_left() {
+        let mut t = Tuck::default();
+        assert!(t.shows(true, true, 0), "the pointer is on its place");
+        assert!(t.shows(true, false, 100), "it has just left: the island shrinks in sight");
+        assert!(t.shows(true, false, 100 + TUCK_AFTER_MS - 1));
+        assert!(!t.shows(true, false, 100 + TUCK_AFTER_MS));
+        assert!(t.shows(true, true, 2000), "back again");
+    }
+
+    #[test]
+    fn a_hidden_island_shows_while_it_is_open_or_has_a_popup() {
+        let mut t = Tuck::default();
+        assert!(t.shows(true, false, 0));
+        assert!(!t.shows(true, false, TUCK_AFTER_MS), "at rest and the pointer elsewhere: hidden");
+        assert!(t.shows(false, false, 5000), "open or a popup, wherever the pointer is");
+        // Closed again: the moment counts from then, not from before.
+        assert!(t.shows(true, false, 5100));
+        assert!(!t.shows(true, false, 5100 + TUCK_AFTER_MS));
+    }
+
+    #[test]
+    fn a_hidden_island_is_called_from_the_screens_edge_even_when_it_floats_below_it() {
+        let floating = RectI { left: 860, top: 8, right: 1060, bottom: 42 };
+        assert_eq!(tuck_zone(floating, 0), RectI { top: 0, ..floating });
+        // Below a bar the zone already starts at the bar.
+        let below = RectI { left: 860, top: 48, right: 1060, bottom: 88 };
+        assert_eq!(tuck_zone(below, 53), below);
+    }
 
     #[test]
     fn below_a_bar_the_closed_island_catches_the_pointer_in_a_taller_strip() {

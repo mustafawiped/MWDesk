@@ -89,6 +89,11 @@ the thin line, whatever `dodge`, `idle` and `music_line` say. Its own colour
 readable on it; the outline (`outline`) is a shape visual in
 `render/island.rs` that follows the island's clip by expression.
 
+With `[island] autohide` the closed island is out of sight (`presence::Tuck`):
+its window is click-through and keeps the poll, so the pointer at its place
+on the top edge (`tuck_zone`) brings it back, and opening or a popup shows it
+too. Only the visual goes (`sync_tuck` in `app.rs`).
+
 | Folder | What is in it |
 |---|---|
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |

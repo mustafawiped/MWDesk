@@ -185,6 +185,8 @@ Heavy rain	भारी बारिश
 Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
 Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
 Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
+Hide the island	आइलैंड छिपाएँ
+It shows when the pointer touches the top of the screen	पॉइंटर स्क्रीन के ऊपरी किनारे को छूने पर यह दिखता है
 Hide the dock	डॉक छिपाएँ
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	चालू होने पर Windows का टास्कबार छिपाता है। Windows टास्कबार दिखाएँ के लिए डॉक पर राइट-क्लिक करें।
 Hold it down and drag	दबाए रखें और खींचें

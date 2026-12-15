@@ -185,6 +185,8 @@ Heavy rain	Chuva forte
 Hidden (password). Click to copy it again.	Oculto (senha). Clique para copiar de novo.
 Hidden on screen and encrypted for your Windows account	Ocultas na tela e criptografadas para sua conta do Windows
 Hide in fullscreen	Ocultar em tela cheia
+Hide the island	Ocultar a ilha
+It shows when the pointer touches the top of the screen	Ela aparece quando o ponteiro toca a borda superior da tela
 Hide the dock	Ocultar o dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Oculta a barra de tarefas do Windows enquanto ativado. Clique com o botão direito no dock para Mostrar barra de tarefas do Windows.
 Hold it down and drag	Mantenha pressionado e arraste

@@ -186,6 +186,8 @@ Heavy rain	Mưa lớn
 Hidden (password). Click to copy it again.	Đã ẩn (mật khẩu). Nhấp để sao chép lại.
 Hidden on screen and encrypted for your Windows account	Được ẩn trên màn hình và mã hóa cho tài khoản Windows của bạn
 Hide in fullscreen	Ẩn khi toàn màn hình
+Hide the island	Ẩn island
+It shows when the pointer touches the top of the screen	Hiện ra khi con trỏ chạm vào mép trên của màn hình
 Hide the dock	Ẩn dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Ẩn thanh tác vụ của Windows khi bật. Nhấp chuột phải vào dock để chọn Hiện thanh tác vụ Windows.
 Hold it down and drag	Giữ và kéo

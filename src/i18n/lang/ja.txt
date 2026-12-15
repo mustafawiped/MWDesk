@@ -185,6 +185,8 @@ Heavy rain	大雨
 Hidden (password). Click to copy it again.	非表示（パスワード）。クリックすると再度コピーします。
 Hidden on screen and encrypted for your Windows account	画面には表示せず、Windows アカウント用に暗号化します
 Hide in fullscreen	全画面表示で隠す
+Hide the island	アイランドを隠す
+It shows when the pointer touches the top of the screen	ポインターが画面の上端に触れると表示されます
 Hide the dock	ドックを隠す
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	オンの間は Windows のタスクバーを隠します。ドックを右クリックすると [Windows タスクバーを表示] を選べます。
 Hold it down and drag	押したままドラッグ

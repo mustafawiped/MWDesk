@@ -188,6 +188,7 @@ pub fn pages() -> Vec<Page> {
                     },
                 ).apart(),
                 row(k!("Fixed notch"), k!("Always the pill, like a phone's island: never a thin line"), toggle("island", "fixed", |c| c.island.fixed)),
+                row(k!("Hide the island"), k!("It shows when the pointer touches the top of the screen"), toggle("island", "autohide", |c| c.island.autohide)),
                 row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)),
                 row(
                     k!("Over maximised windows"),
@@ -711,7 +712,7 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..9, 9..12, 12..13]);
+        assert_eq!(cards_of("General"), [0..3, 3..10, 10..13, 13..14]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..6, 6..11, 11..14]);
         let behaviour = cards_of("Behaviour");

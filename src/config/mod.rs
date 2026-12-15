@@ -218,6 +218,9 @@ pub struct IslandCfg {
     pub outline: Paint,
     /// How thick that line is (DIP).
     pub outline_w: f32,
+    /// The closed island can't be seen until the pointer touches its place
+    /// at the top of the screen. It still shows popups and while it is open.
+    pub autohide: bool,
 }
 
 /// How thin and thick the outline may be (DIP).
@@ -257,6 +260,7 @@ impl Default for IslandCfg {
             color: Paint::None,
             outline: Paint::None,
             outline_w: 1.0,
+            autohide: false,
         }
     }
 }
@@ -1281,6 +1285,8 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     fn the_island_is_a_fixed_notch_in_the_themes_colour_without_an_outline_by_default() {
         let i = parse("").unwrap().island;
         assert!(i.fixed);
+        assert!(!i.autohide, "the island can be seen unless the user hides it");
+        assert!(parse("[island]\nautohide = true").unwrap().island.autohide);
         assert_eq!((i.color, i.outline), (Paint::None, Paint::None));
         assert_eq!(i.outline_of(ACCENT), None);
     }

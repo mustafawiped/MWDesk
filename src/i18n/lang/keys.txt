@@ -202,6 +202,7 @@ Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
 Hide in fullscreen
 Hide the dock
+Hide the island
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
 Hold it down and drag
 How fast the dock moves
@@ -235,6 +236,7 @@ It couldn't be saved
 It couldn't be started: {}
 It is in the AI tab already.
 It is in {}
+It shows when the pointer touches the top of the screen
 It starts with Windows, for this account only.
 It stays on your PC. Off in Settings, Tabs.
 Items to keep

@@ -185,6 +185,8 @@ Heavy rain	大雨
 Hidden (password). Click to copy it again.	已隐藏（密码）。单击可再次复制。
 Hidden on screen and encrypted for your Windows account	在屏幕上隐藏，并针对你的 Windows 帐户加密
 Hide in fullscreen	全屏时隐藏
+Hide the island	隐藏灵动岛
+It shows when the pointer touches the top of the screen	指针碰到屏幕顶边时显示
 Hide the dock	隐藏程序坞
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	开启后会隐藏 Windows 任务栏。右键单击程序坞可选择“显示 Windows 任务栏”。
 Hold it down and drag	按住并拖动

@@ -36,7 +36,7 @@ use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
 use crate::popups::{self as popup, PopupKind, PopupQueue};
 use crate::preview::{Preview, Signal};
-use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size};
+use crate::presence::{HoverDwell, Presence, Tuck, catch_zone, hover_zone, presence, rest_size, tuck_zone};
 use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
 use crate::search::panel::SearchAction;
@@ -143,6 +143,9 @@ pub struct App {
     size: SizeClass,
     presence: Presence,
     dwell: HoverDwell,
+    /// When an island that hides can be seen, and whether it is out of sight now.
+    tuck: Tuck,
+    tucked: bool,
     /// Where the window currently is (physical px).
     window_rect: RectI,
     /// Where the island is heading (physical px).
@@ -425,6 +428,8 @@ impl App {
             size: SizeClass::Collapsed,
             presence: Presence::Normal,
             dwell: HoverDwell::default(),
+            tuck: Tuck::default(),
+            tucked: false,
             window_rect: RectI::default(),
             target_rect: RectI::default(),
             area: RectI::default(),
@@ -886,7 +891,21 @@ impl App {
         self.area = area;
         self.keep_room();
         self.update_volume_keys();
+        // Opening, or a popup: a hidden island comes into sight with it.
+        self.sync_tuck(self.cursor_inside());
         Ok(())
+    }
+
+    /// An island that hides (`island.autohide`) goes out of sight while it
+    /// rests closed and the pointer is elsewhere. Its window is click-through
+    /// then, so only the visual goes.
+    fn sync_tuck(&mut self, inside: bool) {
+        let at_rest = self.size != SizeClass::Expanded && !self.size.is_popup();
+        let tucked = self.cfg.current.island.autohide && !self.tuck.shows(at_rest, inside, Self::now_ms());
+        if tucked != self.tucked {
+            self.tucked = tucked;
+            self.apply_visibility();
+        }
     }
 
     /// The screen less any bar along its top (#18).
@@ -1535,7 +1554,9 @@ impl App {
     fn apply_visibility(&mut self) {
         let show = !self.paused && self.presence != Presence::Hidden;
         self.update_volume_keys();
-        let _ = self.visual.set_visible(show);
+        // A hidden island keeps its window and poll: the pointer calls it.
+        let tucked = self.tucked && self.cfg.current.island.autohide;
+        let _ = self.visual.set_visible(show && !tucked);
         unsafe {
             let _ = ShowWindow(self.hwnd(), if show { SW_SHOWNOACTIVATE } else { SW_HIDE });
         }
@@ -1633,6 +1654,7 @@ impl App {
             return;
         }
         let inside = self.hot_zone().contains(pt.x, pt.y);
+        self.sync_tuck(inside);
         let now = unsafe { GetTickCount64() };
         let delay = self.cfg.current.island.hover_delay_ms;
         if self.size == SizeClass::Expanded {
@@ -1769,7 +1791,8 @@ impl App {
             hover_zone(self.target_rect, self.area.top)
         } else {
             let px = |d: f32| (d * self.monitor.scale).round() as i32;
-            catch_zone(self.target_rect, self.area.top, self.monitor.rect.top, px(BAR_CLEAR_DIP), px(BAR_CATCH_DIP))
+            let zone = catch_zone(self.target_rect, self.area.top, self.monitor.rect.top, px(BAR_CLEAR_DIP), px(BAR_CATCH_DIP));
+            if self.cfg.current.island.autohide { tuck_zone(zone, self.area.top) } else { zone }
         }
     }
 
