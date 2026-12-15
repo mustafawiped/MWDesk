@@ -6,7 +6,7 @@ pub fn eval(text: &str) -> Option<f64> {
     if is_date(text) {
         return None;
     }
-    let mut s = Sum { chars: text.chars().collect(), at: 0, worked: false };
+    let mut s = Sum { chars: text.chars().collect(), at: 0, worked: false, depth: 0 };
     let v = s.expr()?;
     s.skip_spaces();
     (s.at == s.chars.len() && s.worked && v.is_finite()).then_some(v)
@@ -49,7 +49,13 @@ struct Sum {
     at: usize,
     /// There was something to work out: a bare number is no sum.
     worked: bool,
+    /// How deep unary signs and brackets are nested right now.
+    depth: usize,
 }
+
+/// Deeper than any real sum. The reader calls itself for every sign and
+/// bracket, so without a limit "((((..." would overflow the stack.
+const MAX_DEPTH: usize = 64;
 
 impl Sum {
     fn skip_spaces(&mut self) {
@@ -96,10 +102,23 @@ impl Sum {
 
     /// A minus in front is taken after the power, as calculators do: -2^2 is -4.
     fn unary(&mut self) -> Option<f64> {
-        if self.eat(&['-']).is_some() {
-            return Some(-self.unary()?);
+        self.nested(|s| {
+            if s.eat(&['-']).is_some() {
+                return Some(-s.unary()?);
+            }
+            s.power()
+        })
+    }
+
+    /// Runs `f` one level deeper; no answer when that is too deep.
+    fn nested(&mut self, f: impl FnOnce(&mut Self) -> Option<f64>) -> Option<f64> {
+        if self.depth >= MAX_DEPTH {
+            return None;
         }
-        self.power()
+        self.depth += 1;
+        let v = f(self);
+        self.depth -= 1;
+        v
     }
 
     /// `^` groups to the right: 2^3^2 is 2^9, and 2^-1 is a half.
@@ -123,7 +142,7 @@ impl Sum {
 
     fn atom(&mut self) -> Option<f64> {
         if self.eat(&['(']).is_some() {
-            let v = self.expr()?;
+            let v = self.nested(Self::expr)?;
             self.eat(&[')'])?;
             return Some(v);
         }
@@ -139,6 +158,20 @@ impl Sum {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn very_deep_brackets_and_signs_give_no_answer_instead_of_a_crash() {
+        assert_eq!(eval(&format!("{}1{}", "(".repeat(10_000), ")".repeat(10_000))), None);
+        assert_eq!(eval(&format!("{}1", "-".repeat(10_000))), None);
+        assert_eq!(eval(&format!("1+{}", "(".repeat(10_000))), None);
+        assert_eq!(eval(&format!("2{}", "^-".repeat(10_000))), None);
+    }
+
+    #[test]
+    fn reasonable_nesting_still_works() {
+        assert_eq!(eval(&format!("{}2+3{}", "(".repeat(20), ")".repeat(20))), Some(5.0));
+        assert_eq!(eval("--4+1"), Some(5.0));
+    }
 
     #[test]
     fn sums_follow_the_usual_order() {
