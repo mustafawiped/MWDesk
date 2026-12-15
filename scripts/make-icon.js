@@ -1,5 +1,7 @@
-// Draws the MWDesk logo: a teal rounded tile with a dark island pill near the
-// top (a small light dot at its right end) and a light desk below it. Writes
+// Draws the MWDesk logo: a flat graphite tile with a black island pill near the
+// top (a small grey dot at its right end) and a light grey desk below it, in
+// the black and grey of Settings. A thin lighter rim keeps the tile apart
+// from a black taskbar. Writes
 // res/mwdesk.ico (every size Windows asks for, each drawn on its own so the
 // small ones stay crisp) and the package logos. Needs only node.
 //
@@ -12,10 +14,11 @@ const ROOT = path.dirname(__dirname);
 const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
 const SS = 8; // supersampling per axis
 
-const TILE = [0x0f, 0x6e, 0x56];
-const PILL = [0x04, 0x34, 0x2c];
-const DOT = [0x9f, 0xe1, 0xcb];
-const DESK = [0xe1, 0xf5, 0xee];
+const TILE = [0x2c, 0x2c, 0x2e];
+const RIM = [0x48, 0x48, 0x4a];
+const PILL = [0x00, 0x00, 0x00];
+const DOT = [0x8e, 0x8e, 0x93];
+const DESK = [0xc7, 0xc7, 0xcc];
 
 function inRect(x, y, [x0, y0, x1, y1], r) {
   if (x < x0 || x >= x1 || y < y0 || y >= y1) return false;
@@ -55,7 +58,8 @@ function layout(size) {
 function draw(size) {
   const L = layout(size);
   const out = Buffer.alloc(size * size * 4);
-  const sheenH = L.w / 2;
+  const rim = Math.max(1, L.w * 0.02);
+  const inner = [L.tile[0] + rim, L.tile[1] + rim, L.tile[2] - rim, L.tile[3] - rim];
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
       let r = 0, g = 0, b = 0, a = 0;
@@ -63,9 +67,7 @@ function draw(size) {
         for (let sx = 0; sx < SS; sx++) {
           const x = px + (sx + 0.5) / SS, y = py + (sy + 0.5) / SS;
           if (!inRect(x, y, L.tile, L.tileR)) continue;
-          let c = TILE;
-          const t = (y - L.tile[1]) / sheenH;
-          if (t < 1 && size >= 32) c = c.map((v) => v + (255 - v) * 0.1 * (1 - t));
+          let c = inRect(x, y, inner, L.tileR - rim) ? TILE : RIM;
           if (inRect(x, y, L.pill, L.pillR)) c = PILL;
           if (L.dot && (x - L.dot[0]) ** 2 + (y - L.dot[1]) ** 2 <= L.dot[2] ** 2) c = DOT;
           if (inRect(x, y, L.bar, L.barR) || L.legs.some((l) => inRect(x, y, l, L.legR))) c = DESK;
