@@ -18,8 +18,17 @@ $root = Split-Path $PSScriptRoot
 # Always the owner's repository: a clone with an `upstream` remote must not
 # make gh pick the other one.
 $Repo = 'mustafawiped/MWDesk'
-$origin = (git -C $root remote get-url origin 2>$null)
-if ($origin -match 'github\.com[:/]([^/]+/[^/]+?)(\.git)?$') { $Repo = $Matches[1] }
+# The remote that points there (in the owner's checkout `origin` may still
+# be the PixelPerch fork); in a clone of somebody else's, their `origin`.
+$Remote = $null
+foreach ($r in (git -C $root remote)) {
+    if ((git -C $root remote get-url $r) -match "github\.com[:/]$([regex]::Escape($Repo))(\.git)?$") { $Remote = $r; break }
+}
+if (-not $Remote) {
+    $Remote = 'origin'
+    $origin = (git -C $root remote get-url origin 2>$null)
+    if ($origin -match 'github\.com[:/]([^/]+/[^/]+?)(\.git)?$') { $Repo = $Matches[1] }
+}
 if (-not $Keys) { $Keys = Join-Path (Split-Path $root) 'mwdesk-Keys' }
 # The owner's Rust; elsewhere the usual one is used.
 if (Test-Path 'E:\Rust\cargo\bin') {
@@ -70,7 +79,7 @@ try {
         Step 'Commit' { git commit -q -m "chore: release $Version" -- Cargo.toml Cargo.lock }
     }
     Step 'Tag' { git tag "v$Version" }
-    Step 'Push' { git push origin HEAD "v$Version" }
+    Step 'Push' { git push $Remote "HEAD:main" "v$Version" }
     # Both files at once: "latest" must never have one without the other.
     $text = Join-Path $dist 'notes.md'
     [IO.File]::WriteAllText($text, $(if ($Notes) { $Notes } else { "MWDesk $Version" }))
