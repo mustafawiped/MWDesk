@@ -67,6 +67,8 @@ pub enum SizeClass {
     Collapsed,
     /// Closed while music plays, wider for the song's title and artist.
     Music,
+    /// Closed while a timer runs: its ring at one end, what is left at the other.
+    Timer,
     /// A brief small popup: an icon with a level or one word.
     Level,
     /// A brief popup with two lines of text (a notification).
@@ -77,7 +79,7 @@ pub enum SizeClass {
 }
 
 impl SizeClass {
-    pub const ALL: [SizeClass; 8] = [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Level, SizeClass::Popup, SizeClass::Message, SizeClass::Expanded];
+    pub const ALL: [SizeClass; 9] = [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Timer, SizeClass::Level, SizeClass::Popup, SizeClass::Message, SizeClass::Expanded];
 
     pub fn is_popup(self) -> bool {
         matches!(self, SizeClass::Level | SizeClass::Popup | SizeClass::Message)
@@ -93,6 +95,9 @@ const IDLE_WIDTH: f32 = 148.0;
 const IDLE_HEIGHT: f32 = 30.0;
 /// What the song's title and artist add to the closed island.
 pub const MUSIC_TITLE_W: f32 = 150.0;
+/// What a running timer adds to the closed island: room between its ring
+/// and its digits, as on a phone's island.
+pub const TIMER_EXTRA_W: f32 = 64.0;
 /// Open and narrower than this, the tabs' contents would overlap.
 pub const OPEN_WIDTH_MIN: f32 = 520.0;
 /// How thin and thick the thin line may be (DIP).
@@ -106,6 +111,7 @@ pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
         SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).min(cfg.collapsed_w), IDLE_HEIGHT.min(cfg.collapsed_h)),
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
         SizeClass::Music => ((cfg.collapsed_w + MUSIC_TITLE_W).min(cfg.expanded_w.max(OPEN_WIDTH_MIN)), cfg.collapsed_h),
+        SizeClass::Timer => ((cfg.collapsed_w + TIMER_EXTRA_W).min(cfg.expanded_w.max(OPEN_WIDTH_MIN)), cfg.collapsed_h),
         SizeClass::Level | SizeClass::Popup | SizeClass::Message => {
             let (w, h) = match size {
                 SizeClass::Level => LEVEL_SIZE,
@@ -184,7 +190,7 @@ pub fn shoulder_dip(cfg: &IslandCfg, size: SizeClass) -> f32 {
 pub fn corner_radius(cfg: &IslandCfg, size: SizeClass, scale: f32) -> f32 {
     let (_, h) = island_size_dip(cfg, size);
     let r = match size {
-        SizeClass::Slim | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music => cfg.radius_collapsed,
+        SizeClass::Slim | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Music | SizeClass::Timer => cfg.radius_collapsed,
         SizeClass::Level | SizeClass::Popup | SizeClass::Message | SizeClass::Expanded => cfg.radius_expanded,
     };
     r.min(h / 2.0) * scale

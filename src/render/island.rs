@@ -35,6 +35,16 @@ use crate::render::shoulder::{Edge, Shoulders, body_clip};
 /// Spring feel: slightly under-damped, quick.
 const SPRING_DAMPING: f32 = 0.82;
 const SPRING_PERIOD_100NS: i64 = 450_000; // 45 ms
+/// Something arriving (a popup, a timer): a softer spring that overshoots
+/// and settles back, as a phone's island stretches when it grows.
+const BOUNCE_DAMPING: f32 = 0.6;
+const BOUNCE_PERIOD_100NS: i64 = 720_000; // 72 ms
+/// New content grows from this scale at the island's top centre.
+const CONTENT_POP: f32 = 0.78;
+const CONTENT_POP_MS: i64 = 460;
+/// A shake from side to side, when a timer has run out (DIP, ms).
+const NUDGE: [f32; 6] = [0.0, 7.0, -6.0, 4.0, -2.0, 0.0];
+const NUDGE_MS: i64 = 520;
 
 pub struct IslandVisual {
     _target: DesktopWindowTarget,
@@ -73,6 +83,8 @@ pub struct IslandVisual {
     shape_size: Vector2,
     /// How long its animations take next to the usual ones.
     pace: f32,
+    /// The next shape springs with the softer, bouncing spring.
+    bounce_next: bool,
 }
 
 fn color(c: Rgba) -> Color {
@@ -118,18 +130,37 @@ fn period(pace: f32) -> TimeSpan {
 }
 
 fn spring2(c: &windows::UI::Composition::Compositor, pace: f32, v: Vector2) -> Result<windows::UI::Composition::SpringVector2NaturalMotionAnimation> {
+    spring2_as(c, pace, v, false)
+}
+
+/// A spring, the usual one or (`bounce`) the softer one that overshoots.
+fn spring2_as(c: &windows::UI::Composition::Compositor, pace: f32, v: Vector2, bounce: bool) -> Result<windows::UI::Composition::SpringVector2NaturalMotionAnimation> {
     let a = c.CreateSpringVector2Animation()?;
     a.SetFinalValue(&IReference::from(v))?;
-    a.SetDampingRatio(SPRING_DAMPING)?;
-    a.SetPeriod(period(pace))?;
+    let (damping, p) = feel(pace, bounce);
+    a.SetDampingRatio(damping)?;
+    a.SetPeriod(p)?;
     Ok(a)
 }
 
+fn feel(pace: f32, bounce: bool) -> (f32, TimeSpan) {
+    if bounce {
+        (BOUNCE_DAMPING, TimeSpan { duration: (BOUNCE_PERIOD_100NS as f32 * pace) as i64 })
+    } else {
+        (SPRING_DAMPING, period(pace))
+    }
+}
+
 fn spring3(c: &windows::UI::Composition::Compositor, pace: f32, v: Vector3) -> Result<windows::UI::Composition::SpringVector3NaturalMotionAnimation> {
+    spring3_as(c, pace, v, false)
+}
+
+fn spring3_as(c: &windows::UI::Composition::Compositor, pace: f32, v: Vector3, bounce: bool) -> Result<windows::UI::Composition::SpringVector3NaturalMotionAnimation> {
     let a = c.CreateSpringVector3Animation()?;
     a.SetFinalValue(&IReference::from(v))?;
-    a.SetDampingRatio(SPRING_DAMPING)?;
-    a.SetPeriod(period(pace))?;
+    let (damping, p) = feel(pace, bounce);
+    a.SetDampingRatio(damping)?;
+    a.SetPeriod(p)?;
     Ok(a)
 }
 
@@ -233,6 +264,7 @@ impl IslandVisual {
             snap_content: false,
             shape_size: Vector2 { x: 0.0, y: 0.0 },
             pace: 1.0,
+            bounce_next: false,
         })
     }
 
@@ -249,6 +281,41 @@ impl IslandVisual {
     /// size: waiting for the shrink would show it at the old place first.
     pub fn snap_content_next_shape(&mut self) {
         self.snap_content = true;
+    }
+
+    /// The next `set_shape` springs softly and overshoots a little: for
+    /// something arriving or leaving, not for opening and closing.
+    pub fn bounce_next_shape(&mut self) {
+        self.bounce_next = true;
+    }
+
+    /// New content grows into place from the island's top centre, a little
+    /// past its size and back, while it fades in (`fade_content`).
+    pub fn pop_content(&self) -> Result<()> {
+        let c = &self.dev_compositor;
+        self.content.SetCenterPoint(Vector3 { x: self.shape_size.x / 2.0, y: 0.0, z: 0.0 })?;
+        let at = |k: f32| Vector3 { x: k, y: k, z: 1.0 };
+        let a = c.CreateVector3KeyFrameAnimation()?;
+        a.InsertKeyFrame(0.0, at(CONTENT_POP))?;
+        a.InsertKeyFrame(0.62, at(1.025))?;
+        a.InsertKeyFrame(1.0, at(1.0))?;
+        a.SetDuration(TimeSpan { duration: (CONTENT_POP_MS as f32 * self.pace) as i64 * 10_000 })?;
+        self.content.SetScale(at(1.0))?;
+        self.content.StartAnimation(&HSTRING::from("Scale"), &a)
+    }
+
+    /// Shakes the island from side to side, for something that wants to be
+    /// seen (a timer that has run out). `scale`: pixels to a DIP.
+    pub fn nudge(&self, scale: f32) -> Result<()> {
+        let c = &self.dev_compositor;
+        let a = c.CreateVector3KeyFrameAnimation()?;
+        let last = (NUDGE.len() - 1) as f32;
+        for (i, x) in NUDGE.iter().enumerate() {
+            a.InsertKeyFrame(i as f32 / last, Vector3 { x: x * scale, y: 0.0, z: 0.0 })?;
+        }
+        a.SetDuration(TimeSpan { duration: NUDGE_MS * 10_000 })?;
+        a.SetDelayTime(TimeSpan { duration: (CONTENT_POP_MS as f32 * self.pace) as i64 * 10_000 })?;
+        self.root.StartAnimation(&HSTRING::from("Offset"), &a)
     }
 
     /// A shrink has settled: the content goes where the island now is.
@@ -309,6 +376,7 @@ impl IslandVisual {
         let sh = if hang.is_some() { shoulder } else { 0.0 };
         self.shoulders.set_size(hang.unwrap_or(Edge::Top), sh)?;
         let snap = std::mem::take(&mut self.snap_content);
+        let bounce = std::mem::take(&mut self.bounce_next);
         if self.content_from_island {
             let shrinks = animate && !snap && size.x * size.y < self.shape_size.x * self.shape_size.y;
             if shrinks {
@@ -333,11 +401,13 @@ impl IslandVisual {
             return self.geometry.StartAnimation(&HSTRING::from("CornerRadius"), &at_once2(c, r)?);
         }
 
+        let b = bounce;
         let batch = c.CreateScopedBatch(CompositionBatchTypes::Animation)?;
-        self.island.StartAnimation(&HSTRING::from("Size"), &spring2(c, self.pace, size)?)?;
-        self.island.StartAnimation(&HSTRING::from("Offset"), &spring3(c, self.pace, off3)?)?;
-        self.geometry.StartAnimation(&HSTRING::from("Size"), &spring2(c, self.pace, geo_size)?)?;
-        self.geometry.StartAnimation(&HSTRING::from("Offset"), &spring2(c, self.pace, geo_off)?)?;
+        self.island.StartAnimation(&HSTRING::from("Size"), &spring2_as(c, self.pace, size, b)?)?;
+        self.island.StartAnimation(&HSTRING::from("Offset"), &spring3_as(c, self.pace, off3, b)?)?;
+        self.geometry.StartAnimation(&HSTRING::from("Size"), &spring2_as(c, self.pace, geo_size, b)?)?;
+        self.geometry.StartAnimation(&HSTRING::from("Offset"), &spring2_as(c, self.pace, geo_off, b)?)?;
+        // The corners don't overshoot: a radius past half the height shows.
         self.geometry.StartAnimation(&HSTRING::from("CornerRadius"), &spring2(c, self.pace, r)?)?;
         batch.End()?;
 

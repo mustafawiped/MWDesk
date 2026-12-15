@@ -85,8 +85,15 @@ fn button(p: &mut Painter, r: RectF, a: WidgetAction, hits: &mut Vec<HitRegion>)
     hits.push(HitRegion { rect: r, action: Action::Widget(a), drag: false });
 }
 
+/// The timer as the closed island shows it: while it runs or waits paused.
+fn countdown_of(t: Timer, now: u64) -> Option<crate::panels::Countdown> {
+    let paused = matches!(t.state, State::Paused { .. });
+    let left_ms = t.left(now)?;
+    Some(crate::panels::Countdown { left: left_text(left_ms), left_ms, fraction: t.fraction(now), paused })
+}
+
 /// Points round a circle from the top, clockwise, for `part` (0..=1) of it.
-fn arc(cx: f32, cy: f32, r: f32, part: f32) -> Vec<Vector2> {
+pub(crate) fn arc(cx: f32, cy: f32, r: f32, part: f32) -> Vec<Vector2> {
     const STEPS: f32 = 96.0;
     let n = (STEPS * part.clamp(0.0, 1.0)).ceil().max(1.0) as usize;
     (0..=n)
@@ -390,8 +397,8 @@ impl Panel for WidgetsPanel {
         std::mem::take(&mut self.popups)
     }
 
-    fn countdown(&self) -> Option<String> {
-        matches!(self.timer.state, State::Running { .. }).then(|| left_text(self.timer.left(now_ms()).unwrap_or(0)))
+    fn countdown(&self) -> Option<crate::panels::Countdown> {
+        countdown_of(self.timer, now_ms())
     }
 }
 
@@ -406,6 +413,17 @@ mod tests {
         assert!(stale(Some(0), false, FRESH_MS));
         assert!(!stale(Some(0), true, RETRY_MS - 1));
         assert!(stale(Some(0), true, RETRY_MS));
+    }
+
+    #[test]
+    fn the_closed_island_shows_a_running_or_paused_timer_and_nothing_else() {
+        let t = Timer::default().start(5, 0);
+        let running = countdown_of(t, 60_000).unwrap();
+        assert_eq!((running.left.as_str(), running.paused), ("4:00", false));
+        assert!((running.fraction - 0.8).abs() < 0.001);
+        assert!(countdown_of(t.pause_or_go_on(60_000), 900_000).unwrap().paused);
+        assert_eq!(countdown_of(t.stop(), 0), None);
+        assert_eq!(countdown_of(t.ended(t.run).unwrap(), 0), None);
     }
 
     #[test]

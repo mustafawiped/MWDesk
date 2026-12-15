@@ -94,6 +94,7 @@ const BAR_CATCH_DIP: f32 = 30.0;
 const DAILY_MS: u32 = 30 * 60_000;
 /// The idle island while a timer runs.
 const COUNTDOWN_MS: u32 = 1000;
+const SLIM_COUNTDOWN_MS: u32 = 5000;
 /// The idle island's text (DIP), and the gap between time and day.
 const IDLE_TEXT: f32 = 12.5;
 const IDLE_GAP: f32 = 8.0;
@@ -108,6 +109,10 @@ const LIVE_ART: f32 = 22.0;
 const LIVE_BARS_W: f32 = 19.5;
 const LIVE_BARS_H: f32 = 14.0;
 const LIVE_PAD: f32 = 7.0;
+/// A running timer's ring on the closed island (DIP), and from when it is
+/// drawn warm (ms left).
+const TIMER_RING: f32 = 20.0;
+const TIMER_LAST_MS: u64 = 10_000;
 const WM_INPUT: u32 = 0x00FF;
 const WM_POWERBROADCAST: u32 = 0x0218;
 /// Cursor poll while the island is visible: hover dwell and monitor follow.
@@ -239,12 +244,12 @@ fn draw_live_title(p: &mut Painter, area: RectF, l: &crate::panels::Live, theme:
     p.text(&l.artist, RectF { y: mid, h: 14.0, ..area }, &artist);
 }
 
-/// The closed island with nothing going on: the time, the day (or what is
-/// left of a running timer), and a dot for unread notifications.
-fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Option<crate::panels::StripIndicator>, countdown: Option<String>) {
+/// The closed island with nothing going on: the time, the day, and a dot
+/// for unread notifications. A running timer has a size of its own.
+fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, dot: Option<crate::panels::StripIndicator>) {
     let time = clock::clock_text().0;
-    let soft_color = if countdown.is_some() { theme.accent } else { theme.subtext };
-    let day = countdown.unwrap_or_else(clock::day_text);
+    let soft_color = theme.subtext;
+    let day = clock::day_text();
     let bold = TextStyle { size: IDLE_TEXT, weight: 600, color: theme.text, ..TextStyle::default() };
     let soft = TextStyle { size: IDLE_TEXT, color: soft_color, ..TextStyle::default() };
     let mark = if dot.is_some() { 14.0 } else { 0.0 };
@@ -278,6 +283,48 @@ fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
         return (k, true);
     }
     ((room / (tw + mark)).min(1.0), false)
+}
+
+/// A timer that runs or waits takes the closed island, as a live activity
+/// does on a phone; over a maximised window it stays a thin line, which
+/// shows it as a bar that empties.
+fn with_timer(rest: SizeClass, timer: bool, slim: bool) -> SizeClass {
+    if timer && !slim { SizeClass::Timer } else { rest }
+}
+
+/// The light a timer is drawn in: dim while it waits, warm in its last seconds.
+fn timer_light(c: &crate::panels::Countdown, theme: &crate::config::Theme) -> crate::config::Rgba {
+    if c.paused {
+        theme.subtext
+    } else if c.left_ms <= TIMER_LAST_MS {
+        popup::TIMER_ALARM
+    } else {
+        popup::TIMER_LIGHT
+    }
+}
+
+/// The closed island while a timer runs: a ring that empties at one end,
+/// what is left at the other, and the island's black between them.
+fn draw_timer_live(p: &mut Painter, area: RectF, c: &crate::panels::Countdown, theme: &crate::config::Theme) {
+    let light = timer_light(c, theme);
+    let faint = |a: u8| crate::config::Rgba(light.0, light.1, light.2, a);
+    let r = TIMER_RING / 2.0;
+    let (cx, cy) = (area.x + LIVE_PAD + 3.0 + r, area.y + area.h / 2.0);
+    if !c.paused {
+        p.glow(cx, cy, TIMER_RING * 0.95, faint(0x38));
+    }
+    let arc = |part| crate::widgets::panel::arc(cx, cy, r - 1.5, part);
+    p.stroke(&arc(1.0), 2.6, faint(0x40));
+    if c.fraction > 0.0 {
+        p.stroke(&arc(c.fraction), 2.6, light);
+    }
+    if c.paused {
+        p.icon('\u{E769}', RectF { x: cx - r, y: cy - r, w: 2.0 * r, h: 2.0 * r }, 8.0, light);
+    }
+    let digits = TextStyle { size: 15.0, weight: 600, color: light, align: crate::ui::painter::Align::Right, mono: true, ..TextStyle::default() };
+    let end = area.x + area.w - LIVE_PAD - 3.0;
+    let w = p.text_width(&c.left, &digits).ceil() + 2.0;
+    p.text(&c.left, RectF { x: end - w, y: area.y, w, h: area.h }, &digits);
 }
 
 fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
@@ -701,9 +748,10 @@ impl App {
     fn show_current_popup(&mut self) {
         let now = Self::now_ms();
         let current = self.popups.current(now);
-        // A notification can be clicked to open its app; the rest let
-        // clicks through to what is under them.
-        let clickable = app_of_popup(current).is_some();
+        // A notification can be clicked to open its app, a timer's alarm
+        // answered; the rest let clicks through to what is under them.
+        let clickable = app_of_popup(current).is_some() || matches!(current, Some(PopupKind::Timer { .. }));
+        let alarm = matches!(current, Some(PopupKind::Timer { .. }));
         let showing = current.map(PopupKind::size);
         if self.size != SizeClass::Expanded {
             overlay::set_click_through(self.hwnd(), !clickable);
@@ -727,12 +775,19 @@ impl App {
             // A shrink (from the music's wider island) would show the popup at
             // its old place, on the left, until the shape settled.
             self.visual.snap_content_next_shape();
+            // It arrives as on a phone: the island stretches past its size
+            // and settles, and what it says grows in from the top.
+            self.visual.bounce_next_shape();
             if let Err(e) = self.place(size, true) {
                 log::debug(&format!("popup place failed: {e}"));
                 return;
             }
             self.redraw();
             let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
+            let _ = self.visual.pop_content();
+            if alarm {
+                let _ = self.visual.nudge(self.monitor.scale);
+            }
         } else {
             self.redraw();
         }
@@ -747,6 +802,7 @@ impl App {
     /// Back to the closed island from a popup.
     fn close_popup(&mut self) {
         let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
+        self.visual.bounce_next_shape();
         if let Err(e) = self.place(self.rest_size(), true) {
             log::debug(&format!("popup close failed: {e}"));
         }
@@ -760,7 +816,13 @@ impl App {
     fn rest_size(&self) -> SizeClass {
         let live = self.panels.iter().any(|p| p.live().is_some());
         let island = &self.cfg.current.island;
-        rest_size(self.presence, live, island.idle, island.music_line, island.music_title)
+        let rest = rest_size(self.presence, live, island.idle, island.music_line, island.music_title);
+        with_timer(rest, self.countdown().is_some(), self.presence == Presence::Slim)
+    }
+
+    /// The timer that runs or waits, if any.
+    fn countdown(&self) -> Option<crate::panels::Countdown> {
+        self.panels.iter().find_map(|p| p.countdown())
     }
 
     /// Whether music started or ended while closed, for another size.
@@ -776,8 +838,23 @@ impl App {
         }
         let _ = self.visual.fade_content(0.0, FADE_OUT_MS, 0);
         let _ = self.visual.set_bars(None);
-        if let Err(e) = self.place(self.rest_size(), true) {
+        let to = self.rest_size();
+        let arrives = to == SizeClass::Timer;
+        if arrives || self.size == SizeClass::Timer {
+            self.visual.bounce_next_shape();
+        }
+        if arrives {
+            self.visual.snap_content_next_shape();
+        }
+        if let Err(e) = self.place(to, true) {
             log::debug(&format!("rest size failed: {e}"));
+            return;
+        }
+        // A live activity arrives: its content comes with the island.
+        if arrives {
+            self.redraw();
+            let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
+            let _ = self.visual.pop_content();
         }
     }
 
@@ -880,6 +957,7 @@ impl App {
         let marker = self.tab_slide.frame(Self::now_ms());
         let order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
         let popup_kind = self.popups.current(Self::now_ms()).cloned();
+        let countdown = self.countdown();
         let live = self.panels.iter().find_map(|p| p.live());
         let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
         // Without a picture there is no colour of its own to take.
@@ -900,14 +978,24 @@ impl App {
                     if let Some(c) = glow {
                         p.round_rect(full, full.h / 2.0, c);
                     }
+                    // A timer's line empties as it runs.
+                    if let Some(c) = &countdown {
+                        let w = (full.w * c.fraction).max(full.h);
+                        p.round_rect(RectF { w, ..full }, full.h / 2.0, timer_light(c, &theme));
+                    }
                 }
                 SizeClass::Idle => {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
-                    draw_idle(p, full, &theme, dot, panels.iter().find_map(|p| p.countdown()));
+                    draw_idle(p, full, &theme, dot);
+                }
+                SizeClass::Timer => {
+                    if let Some(c) = &countdown {
+                        draw_timer_live(p, full, c, &theme);
+                    }
                 }
                 SizeClass::Level | SizeClass::Popup | SizeClass::Message if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
-                        popup::draw(p, full, k);
+                        popup::draw(p, full, k, &mut hits);
                     }
                 }
                 SizeClass::Collapsed | SizeClass::Music if live.is_some() => {
@@ -955,9 +1043,13 @@ impl App {
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
             }
-            if self.size == SizeClass::Idle {
-                let counting = self.panels.iter().any(|p| p.countdown().is_some());
-                SetTimer(Some(self.hwnd()), TIMER_IDLE, if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
+            let counting = self.countdown().is_some_and(|c| !c.paused);
+            if matches!(self.size, SizeClass::Timer | SizeClass::Slim) && counting {
+                // The thin line moves by a pixel or so in that time.
+                let ms = if self.size == SizeClass::Slim { SLIM_COUNTDOWN_MS } else { COUNTDOWN_MS };
+                SetTimer(Some(self.hwnd()), TIMER_IDLE, ms, None);
+            } else if self.size == SizeClass::Idle {
+                SetTimer(Some(self.hwnd()), TIMER_IDLE, clock::delay_now(), None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
             }
@@ -1191,6 +1283,26 @@ impl App {
         if self.with_active(|p, ctx| p.on_action(a, ctx)) {
             self.redraw();
         }
+    }
+
+    /// A button of a timer's alarm under (x, y) px.
+    fn popup_answer(&self, x_px: i32, y_px: i32) -> Option<Action> {
+        let s = self.monitor.scale;
+        let hit = hit_test(&self.hits, x_px as f32 / s, y_px as f32 / s)?;
+        matches!(hit.action, Action::Widget(_)).then(|| hit.action.clone())
+    }
+
+    /// Starts the timer again or puts it away, as its alarm's buttons say;
+    /// then the next popup shows, or the island closes.
+    fn answer_alarm(&mut self, a: Action) {
+        if let Some(i) = self.panels.iter().position(|p| p.id() == PanelId::Widgets) {
+            let hwnd = self.tx.hwnd();
+            let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
+            self.panels[i].on_action(&a, &mut ctx);
+        }
+        self.popups.skip(Self::now_ms());
+        self.dwell.block_until_leave();
+        self.show_current_popup();
     }
 
     fn on_click(&mut self, x_px: i32, y_px: i32) {
@@ -1970,7 +2082,10 @@ impl App {
                 Some(LRESULT(1))
             }
             WM_LBUTTONUP if self.size.is_popup() => {
-                if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
+                let (x, y) = self.island_px(lparam);
+                if let Some(a) = self.popup_answer(x, y) {
+                    self.answer_alarm(a);
+                } else if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
                     // Checked and opened as a shell item, never as a command line.
                     crate::taskbar::pins::launch_app(&id);
                     self.waiting.extend(self.popups.clear());
@@ -2339,6 +2454,55 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_closed() {
         let theme = crate::config::Theme::default();
-        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, None, None));
+        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, None));
+    }
+
+    #[test]
+    fn a_timer_takes_the_closed_island_but_not_the_line_over_a_maximised_window() {
+        assert_eq!(with_timer(SizeClass::Idle, true, false), SizeClass::Timer);
+        assert_eq!(with_timer(SizeClass::Music, true, false), SizeClass::Timer);
+        // Only a line when idle is wanted; a timer still shows.
+        assert_eq!(with_timer(SizeClass::Slim, true, false), SizeClass::Timer);
+        assert_eq!(with_timer(SizeClass::Slim, true, true), SizeClass::Slim);
+        assert_eq!(with_timer(SizeClass::Idle, false, false), SizeClass::Idle);
+    }
+
+    #[test]
+    fn a_timer_is_warm_in_its_last_seconds_and_dim_while_it_waits() {
+        let theme = crate::config::Theme::default();
+        let c = |left_ms, paused| crate::panels::Countdown { left: String::new(), left_ms, fraction: 0.5, paused };
+        assert_eq!(timer_light(&c(60_000, false), &theme), popup::TIMER_LIGHT);
+        assert_eq!(timer_light(&c(9_000, false), &theme), popup::TIMER_ALARM);
+        assert_eq!(timer_light(&c(9_000, true), &theme), theme.subtext);
+    }
+
+    /// The closed island while a timer runs, waits and ends, at the usual
+    /// width and the widest the island takes. Run with NP_SHOTS set.
+    #[test]
+    #[ignore = "draws pictures into NP_SHOTS"]
+    fn picture_timer_island() {
+        let theme = crate::config::Theme::default();
+        let island = crate::config::IslandCfg::default();
+        let (w, h) = island_size_dip(&island, SizeClass::Timer);
+        let sh = crate::layout::shoulder_dip(&island, SizeClass::Timer);
+        let body = w - 2.0 * sh;
+        let c = |left: &str, left_ms, fraction, paused| crate::panels::Countdown { left: left.into(), left_ms, fraction, paused };
+        for (name, cd) in [
+            ("timer-running", c("24:12", 1_452_000, 0.97, false)),
+            ("timer-half", c("12:30", 750_000, 0.5, false)),
+            ("timer-last", c("0:07", 7_000, 0.01, false)),
+            ("timer-paused", c("8:41", 521_000, 0.35, true)),
+            ("timer-hour", c("1:59:59", 7_199_000, 1.0, false)),
+        ] {
+            crate::ui::painter::shot::clear(name, body as u32, h as u32, |p| draw_timer_live(p, RectF { x: 0.0, y: 0.0, w: body, h }, &cd, &theme));
+        }
+        let (w, h) = island_size_dip(&island, SizeClass::Message);
+        let body = w - 2.0 * crate::layout::shoulder_dip(&island, SizeClass::Message);
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::clear("timer-done", body as u32, h as u32, |p| {
+            popup::draw(p, RectF { x: 0.0, y: 0.0, w: body, h }, &PopupKind::Timer { minutes: 25 }, &mut hits)
+        });
+        assert_eq!(hits.len(), 2, "start again and close");
+        assert!(hits.iter().all(|hit| hit.rect.x + hit.rect.w <= body && hit.rect.y >= 0.0 && hit.rect.y + hit.rect.h <= h));
     }
 }

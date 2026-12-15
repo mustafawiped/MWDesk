@@ -211,14 +211,26 @@ pub trait Panel {
     fn take_popups(&mut self) -> Vec<crate::popups::PopupKind> {
         Vec::new()
     }
-    /// A countdown to show on the closed island while nothing plays.
-    fn countdown(&self) -> Option<String> {
+    /// A running or paused timer, shown as a live activity on the closed island.
+    fn countdown(&self) -> Option<Countdown> {
         None
     }
     /// Something live to show on the closed island (music playing).
     fn live(&self) -> Option<Live> {
         None
     }
+}
+
+/// A timer as the closed island shows it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Countdown {
+    /// What is left, as a clock reads ("4:59").
+    pub left: String,
+    /// What is left in ms, to colour the last seconds.
+    pub left_ms: u64,
+    /// How much is left, 1 to 0, for the ring.
+    pub fraction: f32,
+    pub paused: bool,
 }
 
 /// What the closed island shows for a live activity.

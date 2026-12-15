@@ -14,7 +14,9 @@ use std::mem::discriminant;
 use crate::i18n::{tr, trf};
 use crate::config::{PopupsCfg, Rgba};
 use crate::layout::{RectF, SizeClass};
+use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
+use crate::widgets::panel::WidgetAction;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PopupKind {
@@ -36,7 +38,9 @@ pub enum PopupKind {
 }
 
 const ERROR_MS: u64 = 5000;
-const TIMER_MS: u64 = 8000;
+/// A timer that ran out stays a while, as an alarm would: until it is
+/// answered or half a minute has gone.
+const TIMER_MS: u64 = 30_000;
 const REMINDER_MS: u64 = 12_000;
 const LONG_MS: u64 = 3000;
 /// What `popups.notification_ms` may be: long enough to see, short enough
@@ -65,7 +69,8 @@ impl PopupKind {
         match self {
             PopupKind::Volume { .. } | PopupKind::Brightness(_) | PopupKind::Mic(_) | PopupKind::Caps(_) => SizeClass::Level,
             PopupKind::Notification { body, .. } if !fits_one_line(body) => SizeClass::Message,
-            PopupKind::Bluetooth { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => {
+            PopupKind::Timer { .. } => SizeClass::Message,
+            PopupKind::Bluetooth { .. } | PopupKind::Error(_) | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => {
                 SizeClass::Popup
             },
         }
@@ -78,7 +83,7 @@ impl PopupKind {
 
     /// Waits until it can be seen, when the island is hidden or open.
     pub fn can_wait(&self) -> bool {
-        matches!(self, PopupKind::Reminder { .. })
+        matches!(self, PopupKind::Reminder { .. } | PopupKind::Timer { .. })
     }
 
     /// `other` takes its place; two reminders both show.
@@ -139,6 +144,11 @@ impl PopupQueue {
             self.showing = self.waiting.pop_front().map(|(k, d)| (k, deadline + d));
         }
         self.showing.as_ref().map(|(k, _)| k)
+    }
+
+    /// The showing popup has been answered: the next one starts now.
+    pub fn skip(&mut self, now_ms: u64) {
+        self.showing = self.waiting.pop_front().map(|(k, d)| (k, now_ms + d));
     }
 
     /// When the showing popup ends (for arming a one-shot timer).
@@ -237,7 +247,10 @@ fn draw_small(p: &mut Painter, r: RectF, c: &PopupContent) {
 }
 
 /// Draws a popup filling `r` (the island at the popup's size).
-pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind) {
+pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind, hits: &mut Vec<HitRegion>) {
+    if let PopupKind::Timer { minutes } = k {
+        return draw_timer_done(p, r, *minutes, hits);
+    }
     let c = popup_content(k);
     if k.size() == SizeClass::Level {
         return draw_small(p, r, &c);
@@ -281,6 +294,43 @@ pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind) {
         Some((l, _)) => p.draw_lines(l, text_x, top + 20.0, sub.color),
         None => p.text(&c.detail, RectF { x: text_x, y: top + 20.0, w: text_w, h: 18.0 }, &sub),
     }
+}
+
+/// A running timer's light, on the closed island and its ring.
+pub const TIMER_LIGHT: Rgba = Rgba(0x5E, 0xF2, 0xC2, 0xFF);
+/// The last seconds, and a timer that has run out.
+pub const TIMER_ALARM: Rgba = Rgba(0xFF, 0xB0, 0x3B, 0xFF);
+const ALARM_RING: f32 = 56.0;
+const ALARM_BUTTON: f32 = 40.0;
+
+/// A timer that ran out: a full ring that glows, what it was, and two round
+/// buttons, as a phone's island shows an alarm. Starting again or closing
+/// answers it.
+fn draw_timer_done(p: &mut Painter, r: RectF, minutes: u32, hits: &mut Vec<HitRegion>) {
+    let theme = p.theme.clone();
+    let (cx, cy) = (r.x + 16.0 + ALARM_RING / 2.0, r.y + r.h / 2.0);
+    p.glow(cx, cy, ALARM_RING * 0.8, Rgba(TIMER_ALARM.0, TIMER_ALARM.1, TIMER_ALARM.2, 0x50));
+    let ring = ALARM_RING / 2.0 - 3.0;
+    p.stroke(&crate::widgets::panel::arc(cx, cy, ring, 1.0), 3.5, TIMER_ALARM);
+    let around = RectF { x: cx - ring, y: cy - ring, w: 2.0 * ring, h: 2.0 * ring };
+    p.icon('\u{E916}', around, 20.0, TIMER_ALARM);
+
+    let size = ALARM_BUTTON;
+    let close = RectF { x: r.x + r.w - 16.0 - size, y: cy - size / 2.0, w: size, h: size };
+    let again = RectF { x: close.x - 10.0 - size, ..close };
+    p.round_rect(again, size / 2.0, Rgba(TIMER_ALARM.0, TIMER_ALARM.1, TIMER_ALARM.2, 0x30));
+    p.icon('\u{E72C}', again, 16.0, TIMER_ALARM);
+    hits.push(HitRegion { rect: again, action: Action::Widget(WidgetAction::Start(minutes)), drag: false });
+    p.round_rect(close, size / 2.0, Rgba(0xFF, 0xFF, 0xFF, 0x1C));
+    p.icon('\u{E711}', close, 14.0, theme.text);
+    hits.push(HitRegion { rect: close, action: Action::Widget(WidgetAction::Stop), drag: false });
+
+    let x = cx + ALARM_RING / 2.0 + 16.0;
+    let w = (again.x - 12.0 - x).max(0.0);
+    let title = TextStyle { size: 17.0, weight: 600, color: theme.text, ..TextStyle::default() };
+    let sub = TextStyle { size: 12.5, color: theme.subtext, ..TextStyle::default() };
+    p.text(tr("Time's up"), RectF { x, y: cy - 23.0, w, h: 23.0 }, &title);
+    p.text(&trf("Your {} minute timer", &[&minutes]), RectF { x, y: cy + 1.0, w, h: 18.0 }, &sub);
 }
 
 #[cfg(test)]
@@ -346,13 +396,14 @@ mod tests {
     }
 
     #[test]
-    fn opening_the_island_keeps_the_reminders_not_shown_yet() {
+    fn opening_the_island_keeps_the_reminders_and_alarms_not_shown_yet() {
         let r = |what: &str| PopupKind::Reminder { what: what.into(), when: "Today, 18:00".into() };
         let mut q = PopupQueue::default();
         q.push(r("seen"), 0, &ms(1000));
+        q.push(PopupKind::Caps(true), 0, &ms(1000));
         q.push(PopupKind::Timer { minutes: 5 }, 0, &ms(1000));
         q.push(r("next"), 0, &ms(1000));
-        assert_eq!(q.clear(), [r("next")]);
+        assert_eq!(q.clear(), [PopupKind::Timer { minutes: 5 }, r("next")]);
         assert_eq!(q.current(0), None);
     }
 
@@ -434,7 +485,7 @@ mod tests {
         crate::ui::painter::shot::take(name, body as u32, h as u32, |p| {
             let bmp = crate::ui::painter::shot::app_icon(p, 64, '\u{E8BD}', Rgba(0x25, 0xA8, 0x5A, 0xFF));
             crate::ui::app_icons::put_for_test("chat.app", bmp);
-            draw(p, RectF { x: 0.0, y: 0.0, w: body, h }, k)
+            draw(p, RectF { x: 0.0, y: 0.0, w: body, h }, k, &mut Vec::new())
         });
     }
 
@@ -453,6 +504,26 @@ mod tests {
             picture(&format!("popup-notification-cut-{w}"), &with("Anna Lindqvist", &format!("{LONG} {LONG}")), cfg);
             picture(&format!("popup-notification-wide-letters-{w}"), &with("李明", &"明天下午三点在咖啡馆见面，别忘了带上那本书。".repeat(4)), cfg);
         }
+    }
+
+    #[test]
+    fn an_answered_popup_makes_way_for_the_next_at_once() {
+        let mut q = PopupQueue::default();
+        q.push(PopupKind::Timer { minutes: 5 }, 0, &ms(1000));
+        q.push(PopupKind::Caps(true), 0, &ms(1000));
+        q.skip(500);
+        assert_eq!(q.current(1400), Some(&PopupKind::Caps(true)));
+        assert_eq!(q.current(1600), None);
+        q.skip(2000);
+        assert_eq!(q.current(2000), None);
+    }
+
+    #[test]
+    fn a_timer_that_ran_out_waits_to_be_seen_and_stays_longer() {
+        let t = PopupKind::Timer { minutes: 5 };
+        assert!(t.can_wait());
+        assert_eq!(t.size(), SizeClass::Message);
+        assert!(t.duration(&PopupsCfg::default()) >= 30_000);
     }
 
     #[test]
