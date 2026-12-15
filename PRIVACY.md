@@ -1,9 +1,9 @@
 # Privacy
 
-Last changed: 9 December 2026. This is for PixelPerch from GitHub.
+Last changed: 9 December 2026. This is for MWDesk from GitHub.
 
-**In short:** PixelPerch has no account, no advertising and no tracking. Its
-maker, Rover1218, receives nothing about you. What the app keeps stays on your
+**In short:** MWDesk has no account, no advertising and no tracking. Its
+maker, mustafawiped, receives nothing about you. What the app keeps stays on your
 PC.
 
 ## What the app uses on your PC
@@ -15,7 +15,7 @@ PC.
 | Which app is in front and which run behind it | screen time: names of apps, the path of each app's program (for its icon and to find apps in the background) and minutes | at most 14 days |
 | Wi-Fi networks nearby, when you open their list | to show and join them. Windows counts this as your location and asks you first | not saved |
 | What plays on your PC | the music tab | not saved |
-| Notes you write | to show them. They are encrypted with your password: nobody, PixelPerch included, can read them without it or one of your reset codes. A short or common password can still be guessed from a copy of the file | until you delete them |
+| Notes you write | to show them. They are encrypted with your password: nobody, MWDesk included, can read them without it or one of your reset codes. A short or common password can still be guessed from a copy of the file | until you delete them |
 | Reminders you write | to remind you | until a week after their time |
 | The link of each calendar you follow | to show its events | until you remove it, always encrypted for your Windows account; the events are not saved |
 | Files you put on the shelf | to drag them out again | only where they are, not the files |
@@ -54,5 +54,5 @@ privacy rules apply. Nothing is sold or given to anyone else.
 
 ## Questions
 
-[Open an issue](https://github.com/Rover1218/PixelPerch/issues). Don't put
+[Open an issue](https://github.com/mustafawiped/PixelPerch/issues). Don't put
 anything private in it: everyone can read it.
