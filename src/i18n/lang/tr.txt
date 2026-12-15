@@ -736,6 +736,7 @@ Start again	Baştan başla
 That code doesn't work.	Bu kod çalışmıyor.
 That didn't work. Try again.	Olmadı. Tekrar deneyin.
 The notes couldn't be deleted.	Notlar silinemedi.
+The notes file couldn't be set aside.	Not dosyası kenara alınamadı.
 Not saved yet. Trying again.	Henüz kaydedilmedi. Yeniden deneniyor.
 The notes file can't be read.	Not dosyası okunamıyor.
 The notes file can't be read. It is set aside, and you start again with a new password.	Not dosyası okunamıyor. Kenara alındı; yeni bir parolayla baştan başlayacaksınız.

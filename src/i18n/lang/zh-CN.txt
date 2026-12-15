@@ -736,6 +736,7 @@ Start again	重新开始
 That code doesn't work.	此代码无效。
 That didn't work. Try again.	没有成功,请重试。
 The notes couldn't be deleted.	无法删除笔记。
+The notes file couldn't be set aside.	无法将笔记文件搁置。
 Not saved yet. Trying again.	尚未保存。正在重试。
 The notes file can't be read.	无法读取笔记文件。
 The notes file can't be read. It is set aside, and you start again with a new password.	无法读取笔记文件。它会被搁置,你将用新密码重新开始。

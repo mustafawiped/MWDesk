@@ -16,7 +16,7 @@ PC.
 | Which app is in front and which run behind it | screen time: names of apps and minutes | at most 14 days |
 | Wi-Fi networks nearby, when you open their list | to show and join them. Windows counts this as your location and asks you first | not saved |
 | What plays on your PC | the music tab | not saved |
-| Notes you write | to show them. They are encrypted with your password: nobody, PixelPerch included, can read them without it | until you delete them |
+| Notes you write | to show them. They are encrypted with your password: nobody, PixelPerch included, can read them without it or one of your reset codes. A short or common password can still be guessed from a copy of the file | until you delete them |
 | Reminders you write | to remind you | until a week after their time |
 | The link of each calendar you follow | to show its events | until you remove it, always encrypted for your Windows account; the events are not saved |
 | Files you put on the shelf | to drag them out again | only where they are, not the files |

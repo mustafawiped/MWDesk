@@ -736,6 +736,7 @@ Start again	Bắt đầu lại
 That code doesn't work.	Mã này không dùng được.
 That didn't work. Try again.	Không được. Hãy thử lại.
 The notes couldn't be deleted.	Không thể xóa ghi chú.
+The notes file couldn't be set aside.	Không thể để tệp ghi chú sang một bên.
 Not saved yet. Trying again.	Chưa lưu được. Đang thử lại.
 The notes file can't be read.	Không đọc được tệp ghi chú.
 The notes file can't be read. It is set aside, and you start again with a new password.	Không đọc được tệp ghi chú. Tệp được để sang một bên và bạn bắt đầu lại với mật khẩu mới.

@@ -353,16 +353,21 @@ pub fn write_private_text(hwnd: HWND, text: &str) -> Result<()> {
     if !open(hwnd) {
         return Err(windows::core::Error::from_thread());
     }
+    // The marks go first, and anything half done is taken off again: the
+    // text must never be on the clipboard without them.
     let res = (|| unsafe {
         EmptyClipboard()?;
-        let wide: Vec<u8> = text.encode_utf16().chain([0]).flat_map(|u| u.to_le_bytes()).collect();
-        set(CF_UNICODETEXT.0 as u32, &wide)?;
         for mark in OWN_PRIVATE_MARKS {
             set(format(mark), &[0])?;
         }
-        set(format("CanIncludeInClipboardHistory"), &0u32.to_le_bytes())
+        set(format("CanIncludeInClipboardHistory"), &0u32.to_le_bytes())?;
+        let wide: Vec<u8> = text.encode_utf16().chain([0]).flat_map(|u| u.to_le_bytes()).collect();
+        set(CF_UNICODETEXT.0 as u32, &wide)
     })();
     unsafe {
+        if res.is_err() {
+            let _ = EmptyClipboard();
+        }
         let _ = CloseClipboard();
     }
     res

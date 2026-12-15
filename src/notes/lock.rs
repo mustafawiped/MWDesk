@@ -3,6 +3,7 @@
 //! so every try runs on a thread as a `Job` and comes back as an `Answer`.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::DirectWrite::DWRITE_TEXT_METRICS;
@@ -194,6 +195,14 @@ impl Job {
     }
 }
 
+/// Tickets are never given twice in a run, so a tab made anew can't take
+/// the answer to an older one's try.
+static TICKETS: AtomicU64 = AtomicU64::new(0);
+
+fn next_ticket() -> u64 {
+    TICKETS.fetch_add(1, Ordering::Relaxed) + 1
+}
+
 /// Where wrong tries are counted, next to the notes.
 pub fn tries_file(notes: &Path) -> PathBuf {
     let stem = notes.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
@@ -243,7 +252,7 @@ impl Lock {
             unreadable: false,
             key: None,
             tries: Tries::default(),
-            ticket: 0,
+            ticket: next_ticket(),
             fields,
             said: None,
             unkept: false,
@@ -303,6 +312,16 @@ impl Lock {
         }
     }
 
+    /// A typed character for the field `s`. While a try runs it goes
+    /// nowhere: no field is shown, and nothing should wait in one unseen.
+    pub fn type_char(&mut self, s: Slot, c: char) {
+        if self.screen == Screen::Working {
+            return;
+        }
+        self.fields[s as usize].type_char(c);
+        self.said = None;
+    }
+
     pub fn release_fields(&mut self) {
         self.fields.iter_mut().for_each(Field::release);
     }
@@ -342,7 +361,7 @@ impl Lock {
         self.said = None;
         self.copied = false;
         self.wipe_armed = None;
-        self.ticket += 1;
+        self.ticket = next_ticket();
     }
 
     pub fn copied(&mut self) {
@@ -432,7 +451,7 @@ impl Lock {
         };
         self.clear_fields();
         self.said = None;
-        self.ticket += 1;
+        self.ticket = next_ticket();
         self.from = std::mem::replace(&mut self.screen, Screen::Working);
         Some(Job { ticket: self.ticket, request })
     }

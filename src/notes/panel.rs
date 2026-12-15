@@ -209,6 +209,7 @@ impl NotesPanel {
             Answer::Changed { locked, codes, .. } => {
                 self.passed();
                 self.lock.release_fields();
+                self.lock.clear_fields();
                 self.lock.locked = Some(locked);
                 self.keep_now();
                 self.lock.screen = codes.map_or(Screen::Open, Screen::Codes);
@@ -237,7 +238,9 @@ impl NotesPanel {
 
     fn unlocked(&mut self, locked: vault::Locked, key: vault::Key, notes: Vec<Note>) {
         self.passed();
+        // Nothing typed stays behind the open notes.
         self.lock.release_fields();
+        self.lock.clear_fields();
         self.lock.locked = Some(locked);
         self.lock.key = Some(key);
         self.notes = tidied(&notes);
@@ -320,7 +323,7 @@ impl NotesPanel {
         let gone = if self.lock.unreadable { std::fs::rename(&file, set_aside(&file)) } else { std::fs::remove_file(&file) };
         if let Err(e) = gone.or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) }) {
             log::debug(&format!("starting the notes again failed: {e}"));
-            self.lock.said = Some(k!("The notes couldn't be deleted."));
+            self.lock.said = Some(if self.lock.unreadable { k!("The notes file couldn't be set aside.") } else { k!("The notes couldn't be deleted.") });
             return;
         }
         // Or an older write would bring them back.
@@ -586,10 +589,7 @@ impl Panel for NotesPanel {
             }
             '\u{1b}' => self.lock.field_mut(s).release(),
             '\t' => self.lock.next_field(s, ctx.hwnd),
-            c => {
-                self.lock.field_mut(s).type_char(c);
-                self.lock.said = None;
-            }
+            c => self.lock.type_char(s, c),
         }
         true
     }
@@ -843,6 +843,37 @@ mod tests {
     }
 
     #[test]
+    fn a_tab_made_anew_never_takes_an_older_tabs_answer() {
+        let file = locked_file("notes-anew", &[]);
+        let mut old = fresh("notes-anew");
+        type_in(&mut old, Slot::Pw, "pw");
+        let job = old.lock.request(now_unix_ms(), &old.notes, false).unwrap();
+        // The new one waits for its own first try.
+        let mut new = fresh("notes-anew");
+        type_in(&mut new, Slot::Pw, "nope");
+        let _mine = new.lock.request(now_unix_ms(), &new.notes, false).unwrap();
+        assert!(!new.answered(job.run(), now_unix_ms()));
+        assert!(new.lock.screen == Screen::Working && new.lock.key.is_none());
+        tidy(&file);
+    }
+
+    #[test]
+    fn nothing_typed_while_a_try_runs_is_kept() {
+        let file = locked_file("notes-busy", &[]);
+        let mut n = fresh("notes-busy");
+        type_in(&mut n, Slot::Pw, "pw");
+        let job = n.lock.request(now_unix_ms(), &n.notes, false).unwrap();
+        n.lock.type_char(Slot::Pw, 'x');
+        assert!(n.lock.field_mut(Slot::Pw).text.is_empty());
+        // Whatever is in a field when the notes open is gone.
+        n.lock.field_mut(Slot::Pw2).type_char('y');
+        n.answered(job.run(), now_unix_ms());
+        assert!(n.lock.screen == Screen::Open);
+        assert!([Slot::Old, Slot::Code, Slot::Pw, Slot::Pw2].into_iter().all(|s| n.lock.field_mut(s).text.is_empty()));
+        tidy(&file);
+    }
+
+    #[test]
     fn different_new_passwords_are_refused_at_once() {
         let mut n = fresh("notes-differ");
         type_in(&mut n, Slot::Pw, "a");
@@ -892,6 +923,24 @@ mod tests {
         for f in [&older, &aside] {
             std::fs::remove_file(f).unwrap();
         }
+        tidy(&file);
+    }
+
+    #[test]
+    fn a_file_that_cant_be_set_aside_says_so() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let file = kept::test_file("notes-held");
+        std::fs::write(&file, "garbage").unwrap();
+        // Held by "another program" that shares it with nobody.
+        let held = std::fs::OpenOptions::new().read(true).share_mode(0).open(&file).unwrap();
+        let mut n = fresh("notes-held");
+        let now = now_unix_ms();
+        n.act(&NoteAction::Forgot, HWND::default(), now);
+        n.act(&NoteAction::WipeAll, HWND::default(), now);
+        n.act(&NoteAction::WipeAll, HWND::default(), now);
+        assert_eq!(n.lock.said, Some("The notes file couldn't be set aside."));
+        drop(held);
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "garbage");
         tidy(&file);
     }
 

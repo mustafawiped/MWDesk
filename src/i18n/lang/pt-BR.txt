@@ -736,6 +736,7 @@ Start again	Começar de novo
 That code doesn't work.	Esse código não funciona.
 That didn't work. Try again.	Não deu certo. Tente de novo.
 The notes couldn't be deleted.	Não foi possível excluir as notas.
+The notes file couldn't be set aside.	Não foi possível separar o arquivo de notas.
 Not saved yet. Trying again.	Ainda não foi salvo. Tentando novamente.
 The notes file can't be read.	Não é possível ler o arquivo de notas.
 The notes file can't be read. It is set aside, and you start again with a new password.	Não é possível ler o arquivo de notas. Ele é separado e você começa de novo com uma nova senha.

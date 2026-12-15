@@ -121,18 +121,22 @@ impl Field {
         self.keys.release();
     }
 
+    /// Edits the text where it is: a password typed here must not leave
+    /// copies of itself behind in memory that was given up.
     pub fn type_char(&mut self, c: char) {
         if c == CTRL_A {
             self.selected = !self.text.is_empty();
             return;
         }
-        let was = std::mem::take(&mut self.selected);
-        self.text = match c {
-            // Backspace or a typed key takes the chosen text away.
-            '\u{8}' if was => String::new(),
-            c if was && !c.is_control() => edited("", c),
-            c => edited(&self.text, c),
-        };
+        roomy(&mut self.text);
+        // Backspace or a typed key takes the chosen text away.
+        if std::mem::take(&mut self.selected) && (c == '\u{8}' || !c.is_control()) {
+            wipe(&mut self.text);
+            if c == '\u{8}' {
+                return;
+            }
+        }
+        edit(&mut self.text, c);
     }
 
     /// Whether Ctrl+A chose all of the text.
@@ -187,18 +191,34 @@ fn shown(text: &str, masked: bool) -> Cow<'_, str> {
     if masked { Cow::Owned("\u{2022}".repeat(text.chars().count())) } else { Cow::Borrowed(text) }
 }
 
-/// `text` after typing `c`(Backspace deletes, Esc clears; other control
-/// characters are ignored). At most `MAX_TEXT` characters.
-fn edited(text: &str, c: char) -> String {
+/// Room for the longest text up front, so typing never moves it (and leaves
+/// the old copy behind). What was there is wiped when it does move.
+fn roomy(text: &mut String) {
+    if text.capacity() < MAX_TEXT * 4 {
+        let mut room = String::with_capacity(MAX_TEXT * 4);
+        room.push_str(text);
+        wipe(text);
+        *text = room;
+    }
+}
+
+/// Types `c` into `text` (Backspace deletes, Esc clears; other control
+/// characters are ignored). At most `MAX_TEXT` characters. What is taken
+/// away is zeroed.
+fn edit(text: &mut String, c: char) {
     match c {
         '\u{8}' => {
-            let mut s = text.to_string();
-            s.pop();
-            s
+            let Some(last) = text.chars().next_back() else { return };
+            let at = text.len() - last.len_utf8();
+            // Zero bytes are valid UTF-8, so the string stays valid.
+            for b in unsafe { &mut text.as_bytes_mut()[at..] } {
+                unsafe { std::ptr::write_volatile(b, 0) };
+            }
+            text.truncate(at);
         }
-        '\u{1b}' => String::new(),
-        c if c.is_control() || text.chars().count() >= MAX_TEXT => text.to_string(),
-        c => format!("{text}{c}"),
+        '\u{1b}' => wipe(text),
+        c if c.is_control() || text.chars().count() >= MAX_TEXT => {}
+        c => text.push(c),
     }
 }
 
@@ -236,8 +256,11 @@ mod tests {
     fn clearing_leaves_nothing() {
         let mut f = Field::default();
         "secret".chars().for_each(|c| f.type_char(c));
+        let at = f.text.as_ptr();
         f.clear();
         assert!(f.text.is_empty());
+        // Nothing of it is left in the buffer either.
+        assert!((0..6).all(|i| unsafe { *at.add(i) } == 0));
     }
 
     #[test]
@@ -247,16 +270,48 @@ mod tests {
         assert_eq!(caret_x(100.0, 80.0, 500.0), 179.0);
     }
 
+    fn edited(text: &str, c: char) -> String {
+        let mut s = text.to_string();
+        edit(&mut s, c);
+        s
+    }
+
     #[test]
     fn typing_edits_the_text() {
         assert_eq!(edited("ab", 'c'), "abc");
         assert_eq!(edited("abc", '\u{8}'), "ab");
+        assert_eq!(edited("abé", '\u{8}'), "ab");
         assert_eq!(edited("", '\u{8}'), "");
         assert_eq!(edited("abc", '\u{1b}'), "");
         assert_eq!(edited("ab", '\r'), "ab");
         assert_eq!(edited("ab", 'é'), "abé");
         let long = "x".repeat(MAX_TEXT);
         assert_eq!(edited(&long, 'y'), long);
+    }
+
+    #[test]
+    fn typing_never_moves_the_text_so_no_copy_is_left_behind() {
+        let mut f = Field::default();
+        f.type_char('a');
+        let at = f.text.as_ptr();
+        // The widest characters, as many as fit, then taken away again.
+        (0..MAX_TEXT + 5).for_each(|_| f.type_char('😀'));
+        assert_eq!(f.text.chars().count(), MAX_TEXT);
+        (0..10).for_each(|_| f.type_char('\u{8}'));
+        f.type_char(CTRL_A);
+        f.type_char('b');
+        assert_eq!(f.text, "b");
+        assert_eq!(f.text.as_ptr(), at);
+    }
+
+    #[test]
+    fn backspace_zeroes_what_it_takes_away() {
+        let mut s = String::with_capacity(8);
+        s.push_str("pw");
+        edit(&mut s, '\u{8}');
+        assert_eq!(s, "p");
+        // The byte after the end, still in the buffer.
+        assert_eq!(unsafe { *s.as_ptr().add(1) }, 0);
     }
 
     #[test]

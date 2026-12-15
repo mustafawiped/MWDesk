@@ -19,7 +19,12 @@ pub fn write(file: &Path, bytes: Vec<u8>) -> io::Result<()> {
     let bytes = if STORE { sealed(&bytes).ok_or_else(|| io::Error::other("not encrypted"))? } else { bytes };
     let mut new = file.as_os_str().to_owned();
     new.push(".tmp");
-    std::fs::write(&new, bytes)?;
+    // On the disk before the rename, or a power cut could leave an empty
+    // file where the old one was.
+    let mut f = std::fs::File::create(&new)?;
+    io::Write::write_all(&mut f, &bytes)?;
+    f.sync_all()?;
+    drop(f);
     std::fs::rename(&new, file)
 }
 

@@ -21,7 +21,7 @@ const SALT: usize = 16;
 
 /// How many rounds the slow step takes. A code is random, so it needs fewer
 /// than a password somebody chose.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cost {
     pub password: u32,
     pub code: u32,
@@ -31,6 +31,19 @@ pub const REAL: Cost = Cost { password: 600_000, code: 100_000 };
 
 #[cfg(test)]
 pub const CHEAP: Cost = Cost { password: 1_000, code: 1_000 };
+
+/// The least anything is wrapped or tried with; tests go cheaper.
+#[cfg(not(test))]
+const FLOOR: Cost = REAL;
+#[cfg(test)]
+const FLOOR: Cost = CHEAP;
+
+/// A cost as read from the file, kept between `floor` and ten times the
+/// real one: a changed file can't get a new password wrapped cheaply, nor
+/// make a try run for ever.
+fn bounded(c: Cost, floor: Cost) -> Cost {
+    Cost { password: c.password.clamp(floor.password, REAL.password * 10), code: c.code.clamp(floor.code, REAL.code * 10) }
+}
 
 /// 32 secret bytes, wiped when dropped.
 pub struct Key([u8; 32]);
@@ -100,6 +113,13 @@ pub struct Locked {
     password: Wrap,
     codes: Vec<Wrap>,
     notes: Sealed,
+}
+
+impl Locked {
+    /// What the file says, within bounds.
+    fn cost(&self) -> Cost {
+        bounded(Cost { password: self.cost_password, code: self.cost_code }, FLOOR)
+    }
 }
 
 /// The file as it may be found: locked, or the old plain list.
@@ -251,6 +271,7 @@ pub fn create(password: &str, notes: &[Note], cost: Cost) -> Option<(Locked, Key
     if password.is_empty() {
         return None;
     }
+    let cost = bounded(cost, FLOOR);
     let mut raw = [0u8; 32];
     random(&mut raw)?;
     let master = Key(raw);
@@ -281,7 +302,7 @@ pub fn unwrap_password(l: &Locked, password: &str) -> Option<Key> {
     if password.is_empty() {
         return None;
     }
-    unwrap_key(&l.password, password.as_bytes(), l.cost_password)
+    unwrap_key(&l.password, password.as_bytes(), l.cost().password)
 }
 
 pub fn unlock(l: &Locked, password: &str) -> Option<(Key, Vec<Note>)> {
@@ -293,7 +314,8 @@ pub fn unlock(l: &Locked, password: &str) -> Option<(Key, Vec<Note>)> {
 /// The key, and which of the codes it was.
 pub fn unlock_with_code(l: &Locked, code: &str) -> Option<(Key, usize)> {
     let code = plain_code(code)?;
-    l.codes.iter().enumerate().find_map(|(i, w)| unwrap_key(w, code.as_bytes(), l.cost_code).map(|k| (k, i)))
+    let rounds = l.cost().code;
+    l.codes.iter().enumerate().find_map(|(i, w)| unwrap_key(w, code.as_bytes(), rounds).map(|k| (k, i)))
 }
 
 /// After a code: a new password, and that code is spent.
@@ -308,14 +330,18 @@ pub fn set_password(l: &mut Locked, key: &Key, new_password: &str) -> Option<()>
     if new_password.is_empty() {
         return None;
     }
-    l.password = wrap(key, new_password.as_bytes(), l.cost_password)?;
+    let rounds = l.cost().password;
+    l.password = wrap(key, new_password.as_bytes(), rounds)?;
+    l.cost_password = rounds;
     Some(())
 }
 
 /// Replaces all of them; the new ones are shown once.
 pub fn new_codes(l: &mut Locked, key: &Key) -> Option<Vec<String>> {
-    let (wraps, shown) = fresh_codes(key, l.cost_code)?;
+    let rounds = l.cost().code;
+    let (wraps, shown) = fresh_codes(key, rounds)?;
     l.codes = wraps;
+    l.cost_code = rounds;
     Some(shown)
 }
 
@@ -353,6 +379,23 @@ mod tests {
         let s = hex(&big);
         println!("hex of 1 MB took {:?}", t.elapsed());
         assert_eq!(s.len(), 2 << 20);
+    }
+
+    #[test]
+    fn costs_from_the_file_are_kept_within_bounds() {
+        assert_eq!(bounded(Cost { password: 1, code: 0 }, REAL), REAL);
+        assert_eq!(bounded(Cost { password: u32::MAX, code: u32::MAX }, REAL), Cost { password: 6_000_000, code: 1_000_000 });
+        assert_eq!(bounded(REAL, REAL), REAL);
+    }
+
+    #[test]
+    fn a_cheap_cost_in_the_file_is_never_used_to_wrap_again() {
+        let (mut l, key, _) = create("pw", &[], CHEAP).unwrap();
+        (l.cost_password, l.cost_code) = (1, 1);
+        set_password(&mut l, &key, "new").unwrap();
+        new_codes(&mut l, &key).unwrap();
+        assert_eq!(Cost { password: l.cost_password, code: l.cost_code }, FLOOR);
+        assert!(unlock(&l, "new").is_some());
     }
 
     #[test]
