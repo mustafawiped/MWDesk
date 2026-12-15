@@ -15,7 +15,7 @@ $file = Join-Path $Keys 'update-key.txt'
 if (-not (Test-Path $file)) {
     $p = New-Object Security.Cryptography.CngKeyCreationParameters
     $p.ExportPolicy = [Security.Cryptography.CngExportPolicies]::AllowPlaintextExport
-    $new = [Security.Cryptography.CngKey]::Create([Security.Cryptography.CngAlgorithm]::ECDsaP256, $null, $p)
+    $new = [Security.Cryptography.CngKey]::Create([Security.Cryptography.CngAlgorithm]::ECDsaP256, [NullString]::Value, $p)
     [IO.File]::WriteAllText($file, [Convert]::ToBase64String($new.Export([Security.Cryptography.CngKeyBlobFormat]::EccPrivateBlob)))
 }
 $key = [Security.Cryptography.CngKey]::Import([Convert]::FromBase64String([IO.File]::ReadAllText($file)), [Security.Cryptography.CngKeyBlobFormat]::EccPrivateBlob)
