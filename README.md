@@ -18,9 +18,9 @@
 
 MWDesk is based on [PixelPerch](https://github.com/Rover1218/PixelPerch) by Rover1218 (MIT).
 
-MWDesk sits at the top of your screen as a small pill with the time. Point
-at it and it opens: music, search, clipboard history, notes, reminders, quick
-settings and more. If you like, it also replaces the taskbar with a glass dock.
+MWDesk sits at the top of your screen as a small black pill, like a
+phone's island. Point at it and it opens: music, search, clipboard history,
+notes, reminders, quick settings and more. If you like, it also replaces the taskbar with a glass dock.
 
 - **Light.** The download is about 2 MB. It usually takes 15 to 40 MB of memory
   and next to no processor time.
@@ -107,7 +107,8 @@ never shrinks to a line (switch off **Fixed notch** in **Settings, General**
 for the thin line over maximised windows). In **Settings, Appearance** the
 closed island can have a colour of its own (black, as on a phone), a thin
 outline, and a size: Phone, Compact, Standard or Wide, or your own with the
-sliders. **When nothing is playing** can show a camera dot at its end.
+sliders. It shows a camera dot at its end when nothing is playing; **When nothing
+is playing** can show the time instead, or nothing.
 
 *The pictures are drawn by the app itself with made-up content.*
 

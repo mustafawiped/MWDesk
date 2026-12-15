@@ -67,7 +67,6 @@ pub enum Shape {
 #[serde(rename_all = "lowercase")]
 pub enum Idle {
     /// A small pill with the time and the day.
-    #[default]
     Clock,
     /// Only the thin line at the top edge.
     Line,
@@ -75,6 +74,7 @@ pub enum Idle {
     Pill,
     /// The empty pill with a small round lens at one end, like a phone's
     /// camera in its island.
+    #[default]
     Lens,
 }
 
@@ -249,7 +249,7 @@ impl Default for IslandCfg {
             hover_delay_ms: 250,
             hide_in_fullscreen: true,
             dodge: Dodge::Slim,
-            idle: Idle::Clock,
+            idle: Idle::Lens,
             slim_w: 120.0,
             slim_h: 6.0,
             solid: false,
@@ -715,7 +715,7 @@ pub struct TaskbarCfg {
     pub start: bool,
     /// Fitted to its contents, or the screen's whole width (#21).
     pub width: BarWidth,
-    /// The time and date on the dock too (the notch shows them when idle).
+    /// The time and date on the dock too (the notch can show them when idle).
     pub clock: bool,
     /// The mouse wheel over the dock turns the volume.
     pub wheel_volume: bool,
