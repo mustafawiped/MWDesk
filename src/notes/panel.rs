@@ -35,6 +35,18 @@ const TEXT: f32 = 13.5;
 const WHEEL_STEP: f32 = 33.0;
 /// What was written is kept this long after at the latest.
 const SAVE_MS: u64 = 1000;
+
+/// How soon a save happens, and whether it waits for the disk.
+#[derive(Clone, Copy, PartialEq)]
+enum Save {
+    /// While drawing, at most once per `SAVE_MS`: on the UI thread while
+    /// typing, so it never waits for the disk.
+    Timed,
+    /// At once, as when a note is deleted.
+    Now,
+    /// At once and on the disk: closing, a new password or new codes.
+    ForGood,
+}
 const DANGER: Rgba = Rgba(0xFF, 0x6B, 0x62, 0xFF);
 
 const GLYPH_NEW: char = '\u{E710}';
@@ -125,7 +137,7 @@ impl NotesPanel {
     /// or damaged. A damaged one is left exactly as it is. What still waits
     /// to be written is newer than the file, so it is read instead.
     pub(super) fn open_file(&mut self, file: PathBuf) {
-        self.flush();
+        self.flush(false);
         self.lock.tries = tries::load(&tries_file(&file));
         self.lock.locked = None;
         self.lock.unreadable = false;
@@ -169,7 +181,7 @@ impl NotesPanel {
         self.text.keys.release();
         if self.lock.key.is_some() {
             self.written();
-            self.save(true);
+            self.save(Save::ForGood);
         }
         self.lock.forget();
         self.notes.iter_mut().for_each(|n| wipe(&mut n.text));
@@ -361,13 +373,13 @@ impl NotesPanel {
 
     fn keep_now(&mut self) {
         self.dirty = true;
-        self.save(true);
+        self.save(Save::ForGood);
     }
 
     /// Sealed with the key, then written; a write that failed is tried again
     /// with the next save.
-    fn save(&mut self, at_once: bool) {
-        if !(self.dirty || self.pending.is_some()) || (!at_once && tick_ms().saturating_sub(self.saved_at) < SAVE_MS) {
+    fn save(&mut self, how: Save) {
+        if !(self.dirty || self.pending.is_some()) || (how == Save::Timed && tick_ms().saturating_sub(self.saved_at) < SAVE_MS) {
             return;
         }
         self.saved_at = tick_ms();
@@ -377,7 +389,7 @@ impl NotesPanel {
             self.pending = Some(sealed);
             self.dirty = false;
         }
-        self.flush();
+        self.flush(how == Save::ForGood);
     }
 
     /// The file as it is to be written, with the notes sealed anew.
@@ -391,10 +403,12 @@ impl NotesPanel {
     }
 
     /// Writes what waits, through `kept` so the Store's seal is on top. It
-    /// stays for another try when that fails.
-    fn flush(&mut self) {
+    /// stays for another try when that fails. `durable`: on the disk before
+    /// it returns.
+    fn flush(&mut self, durable: bool) {
         if let Some((file, bytes)) = &self.pending {
-            match kept::write(file, bytes.clone()) {
+            let kept = if durable { kept::write_durable(file, bytes) } else { kept::write(file, bytes) };
+            match kept {
                 Ok(()) => self.pending = None,
                 Err(e) => log::debug(&format!("keeping the notes failed: {e}")),
             }
@@ -420,7 +434,7 @@ impl NotesPanel {
         self.notes.remove(self.open);
         self.dirty = true;
         self.open_note(self.open);
-        self.save(true);
+        self.save(Save::Now);
     }
 
     /// Does the slow part here and now, as the thread would.
@@ -529,7 +543,7 @@ impl Panel for NotesPanel {
             self.open_file(self.file.clone().unwrap_or_else(|| data_dir().join("notes.json")));
         }
         // On every screen: a write that failed may wait.
-        self.save(false);
+        self.save(Save::Timed);
         if self.lock.screen != Screen::Open {
             self.lock.draw(p, area, now_unix_ms(), hits);
             return;
@@ -645,7 +659,7 @@ impl Panel for NotesPanel {
 impl Drop for NotesPanel {
     fn drop(&mut self) {
         self.written();
-        self.save(true);
+        self.save(Save::ForGood);
     }
 }
 
