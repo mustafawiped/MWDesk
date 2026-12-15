@@ -13,7 +13,7 @@ PC.
 |---|---|---|
 | What you copy | the clipboard history | at most 200 items unless you choose another number, until you delete them |
 | Your notifications, if Windows gives it access | to show them in the island | not saved |
-| Which app is in front and which run behind it | screen time: names of apps and minutes | at most 14 days |
+| Which app is in front and which run behind it | screen time: names of apps, the path of each app's program (for its icon and to find apps in the background) and minutes | at most 14 days |
 | Wi-Fi networks nearby, when you open their list | to show and join them. Windows counts this as your location and asks you first | not saved |
 | What plays on your PC | the music tab | not saved |
 | Notes and reminders you write | to show them and remind you | until you delete them; reminders until a week after their time |
@@ -37,7 +37,7 @@ ordinary files in both.
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com) | in the Widgets tab, once you typed a place | that place |
 | [Wallhaven](https://wallhaven.cc), [Picsum](https://picsum.photos), [Bing](https://www.bing.com) | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
-| [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
+| [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first) | the song's title, artist, album and length |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …", in your browser | the words you typed |
 | GitHub | only the copy from GitHub: every ten minutes, with "Look for updates" on | a request for the newest version |

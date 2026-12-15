@@ -237,7 +237,7 @@ files is sent.
 | GitHub | only with the setup file's copy: every ten minutes, with "Look for updates" on | a request for the newest version |
 | Open-Meteo | in the Widgets tab, once you typed a place | that place |
 | Wallhaven, Picsum, Bing | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
-| LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
+| LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title, artist, album and length |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …" | the words you typed |
 
@@ -261,15 +261,16 @@ the Store has a folder of its own, which **Settings, Data & about** opens.
 | Reminders, until a week after their time | `reminders.json` |
 | The links of the calendars you follow, always encrypted (their events are not kept) | `calendars.json` |
 | Where the files on the shelf are, not the files themselves | `shelf.json` |
-| How long each app was in front and in the background, for at most 14 days | `screentime.json` |
+| How long each app was in front and in the background, and where its program is, for at most 14 days | `screentime.json` |
 
 Copies from password managers are left out unless you switch them on in
 Settings. If you do, they are encrypted, so only your Windows account can read
 them. The copy from the Store also encrypts everything in this table except
 settings and pictures.
 
-**Screen time** never leaves your PC. It counts only names of apps and minutes,
-not what you do in them. "Background" is how long an app ran behind another one,
+**Screen time** never leaves your PC. It keeps each app's name, the path of its
+program (to show its icon and to find apps running in the background) and
+minutes, not what you do in them. "Background" is how long an app ran behind another one,
 also in the tray, while you were at the PC; it counts for apps you have opened in
 the last days, and isn't part of the total. To stop it, switch the tab off in **Settings, Tabs**; the
 bin in the tab deletes what was counted.

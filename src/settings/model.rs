@@ -492,7 +492,7 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(
                     k!("Synced lyrics"),
-                    k!("Fetched from LRCLIB using only the song title and artist"),
+                    k!("Fetched from LRCLIB using the song's title, artist, album and length"),
                     toggle("music", "lyrics", |c| c.music.lyrics),
                 ),
                 row(k!("Island in the music's colour"), k!("While something plays"), toggle("music", "tint", |c| c.music.tint)),

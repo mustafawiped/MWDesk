@@ -135,7 +135,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Entrar abre  ·  Ct
 Events from the calendars you use	Eventos de los calendarios que usas
 Every screen	Todas las pantallas
 Extend	Extender
-Fetched from LRCLIB using only the song title and artist	Obtenida de LRCLIB solo con el título y el artista
+Fetched from LRCLIB using the song's title, artist, album and length	Obtenida de LRCLIB con el título, el artista, el álbum y la duración de la canción
 File shelf	Estante de archivos
 Files	Archivos
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Busca “URL de suscripción al calendario” (o el “Feed del calendario del proyecto” de un proyecto).

@@ -136,7 +136,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter để mở  �
 Events from the calendars you use	Sự kiện từ các lịch bạn dùng
 Every screen	Mọi màn hình
 Extend	Mở rộng
-Fetched from LRCLIB using only the song title and artist	Lấy từ LRCLIB chỉ bằng tên bài hát và nghệ sĩ
+Fetched from LRCLIB using the song's title, artist, album and length	Lấy từ LRCLIB bằng tên bài hát, nghệ sĩ, album và thời lượng
 File shelf	Ngăn tệp
 Files	Tệp
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).

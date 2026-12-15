@@ -141,7 +141,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Events from the calendars you use
 Every screen
 Extend
-Fetched from LRCLIB using only the song title and artist
+Fetched from LRCLIB using the song's title, artist, album and length
 File shelf
 Files
 Find an app

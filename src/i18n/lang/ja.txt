@@ -135,7 +135,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter で開く  ·
 Events from the calendars you use	使っているカレンダーの予定
 Every screen	すべての画面
 Extend	拡張
-Fetched from LRCLIB using only the song title and artist	曲名とアーティスト名だけで LRCLIB から取得
+Fetched from LRCLIB using the song's title, artist, album and length	曲名、アーティスト名、アルバム名、曲の長さを使って LRCLIB から取得
 File shelf	ファイル シェルフ
 Files	ファイル
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。

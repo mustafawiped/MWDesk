@@ -139,7 +139,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter açar  ·  Ct
 Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
 Every screen	Her ekran
 Extend	Genişlet
-Fetched from LRCLIB using only the song title and artist	Yalnızca şarkı adı ve sanatçı kullanılarak LRCLIB'den alındı
+Fetched from LRCLIB using the song's title, artist, album and length	LRCLIB'den şarkının adı, sanatçısı, albümü ve süresi kullanılarak alındı
 File shelf	Dosya rafı
 Files	Dosyalar
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” öğesini (veya bir projedeki “Project calendar feed” öğesini) bulun.

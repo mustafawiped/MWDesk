@@ -135,7 +135,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter: खोले
 Events from the calendars you use	आपके कैलेंडर के इवेंट
 Every screen	हर स्क्रीन
 Extend	विस्तारित करें
-Fetched from LRCLIB using only the song title and artist	केवल गाने के शीर्षक और कलाकार से LRCLIB से लाए गए
+Fetched from LRCLIB using the song's title, artist, album and length	गाने के शीर्षक, कलाकार, एल्बम और अवधि से LRCLIB से लाए गए
 File shelf	फ़ाइल शेल्फ़
 Files	फ़ाइलें
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
