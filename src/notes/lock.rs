@@ -32,6 +32,8 @@ const GLYPH_LOCK: char = '\u{E72E}';
 
 /// Said when the file is there but can't be understood or opened.
 pub const UNREADABLE: &str = k!("The notes file can't be read.");
+/// Said while sealed notes wait to be written: they are tried again.
+pub const UNKEPT: &str = k!("Not saved yet. Trying again.");
 
 /// What the tab shows.
 #[derive(PartialEq)]
@@ -221,6 +223,8 @@ pub struct Lock {
     fields: [Field; 4],
     /// A short line to show (a key for `tr`).
     pub said: Option<&'static str>,
+    /// Sealed notes wait to be written; set by the panel.
+    pub unkept: bool,
     copied: bool,
     wipe_armed: Option<u64>,
     pub cost: Cost,
@@ -242,6 +246,7 @@ impl Lock {
             ticket: 0,
             fields,
             said: None,
+            unkept: false,
             copied: false,
             wipe_armed: None,
             cost: vault::REAL,
@@ -466,7 +471,8 @@ impl Lock {
         y += paragraph(p, title, left.x, y, left.w, &TextStyle { size: 14.0, weight: 600, color: theme.text, ..TextStyle::default() }) + 4.0;
         y += paragraph(p, &about, left.x, y, left.w, &TextStyle { size: 11.5, color: theme.subtext, ..TextStyle::default() }) + 8.0;
         let broken = (self.screen == Screen::Locked && self.unreadable).then_some(UNREADABLE);
-        if let Some(line) = self.wait_line(now).or_else(|| self.said.or(broken).map(|s| tr(s).to_string())) {
+        let unkept = self.unkept.then_some(UNKEPT);
+        if let Some(line) = self.wait_line(now).or_else(|| self.said.or(broken).or(unkept).map(|s| tr(s).to_string())) {
             paragraph(p, &line, left.x, y, left.w, &TextStyle { size: 11.5, weight: 600, color: DANGER, ..TextStyle::default() });
         }
         let link = match self.screen {

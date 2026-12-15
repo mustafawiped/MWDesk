@@ -736,6 +736,7 @@ Start again	नए सिरे से शुरू करें
 That code doesn't work.	यह कोड काम नहीं करता।
 That didn't work. Try again.	नहीं हुआ। फिर से कोशिश करें।
 The notes couldn't be deleted.	नोट्स मिटाए नहीं जा सके।
+Not saved yet. Trying again.	अभी सहेजा नहीं गया। फिर से कोशिश हो रही है।
 The notes file can't be read.	नोट्स की फ़ाइल पढ़ी नहीं जा सकती।
 The notes file can't be read. It is set aside, and you start again with a new password.	नोट्स की फ़ाइल पढ़ी नहीं जा सकती। उसे अलग रख दिया गया है, और आप नए पासवर्ड से नए सिरे से शुरू करेंगे।
 The passwords don't match.	पासवर्ड मेल नहीं खाते।

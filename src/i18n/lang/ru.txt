@@ -736,6 +736,7 @@ Start again	Начать заново
 That code doesn't work.	Этот код не подходит.
 That didn't work. Try again.	Не получилось. Попробуйте ещё раз.
 The notes couldn't be deleted.	Не удалось удалить заметки.
+Not saved yet. Trying again.	Ещё не сохранено. Повторяем попытку.
 The notes file can't be read.	Не удаётся прочитать файл заметок.
 The notes file can't be read. It is set aside, and you start again with a new password.	Не удаётся прочитать файл заметок. Он отложен, а вы начнёте заново с новым паролем.
 The passwords don't match.	Пароли не совпадают.

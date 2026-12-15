@@ -736,6 +736,7 @@ Start again	Neu beginnen
 That code doesn't work.	Dieser Code funktioniert nicht.
 That didn't work. Try again.	Das hat nicht geklappt. Versuchen Sie es erneut.
 The notes couldn't be deleted.	Die Notizen konnten nicht gelöscht werden.
+Not saved yet. Trying again.	Noch nicht gespeichert. Wird erneut versucht.
 The notes file can't be read.	Die Notizdatei kann nicht gelesen werden.
 The notes file can't be read. It is set aside, and you start again with a new password.	Die Notizdatei kann nicht gelesen werden. Sie wird beiseitegelegt, und Sie beginnen mit einem neuen Passwort neu.
 The passwords don't match.	Die Passwörter stimmen nicht überein.

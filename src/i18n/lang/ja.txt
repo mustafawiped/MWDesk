@@ -736,6 +736,7 @@ Start again	最初からやり直す
 That code doesn't work.	このコードは使えません。
 That didn't work. Try again.	うまくいきませんでした。もう一度お試しください。
 The notes couldn't be deleted.	メモを削除できませんでした。
+Not saved yet. Trying again.	まだ保存されていません。再試行しています。
 The notes file can't be read.	メモのファイルを読み取れません。
 The notes file can't be read. It is set aside, and you start again with a new password.	メモのファイルを読み取れません。ファイルは別に保管され、新しいパスワードで最初からやり直します。
 The passwords don't match.	パスワードが一致しません。

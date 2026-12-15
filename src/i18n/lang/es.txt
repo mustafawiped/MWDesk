@@ -736,6 +736,7 @@ Start again	Empezar de nuevo
 That code doesn't work.	Ese código no funciona.
 That didn't work. Try again.	No funcionó. Inténtalo de nuevo.
 The notes couldn't be deleted.	No se pudieron eliminar las notas.
+Not saved yet. Trying again.	Aún no se ha guardado. Se volverá a intentar.
 The notes file can't be read.	No se puede leer el archivo de notas.
 The notes file can't be read. It is set aside, and you start again with a new password.	No se puede leer el archivo de notas. Se aparta y empiezas de nuevo con una contraseña nueva.
 The passwords don't match.	Las contraseñas no coinciden.

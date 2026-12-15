@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
 
-use super::lock::{Job, Lock, Screen, Slot, UNREADABLE, tries_file};
+use super::lock::{Job, Lock, Screen, Slot, UNKEPT, UNREADABLE, tries_file};
 use super::vault::{self, Stored};
 use super::{MOST, Note, tidied, tries};
 use crate::clipboard::panel::{clear_confirmed, now_unix_ms, relative_time, tick_ms};
@@ -71,6 +71,9 @@ pub struct NotesPanel {
     file: Option<PathBuf>,
     /// Written in since it was saved.
     pub(super) dirty: bool,
+    /// Sealed but not yet written, and where to: only ciphertext, so it
+    /// may outlive the key and is tried again until it is kept.
+    pending: Option<(PathBuf, Vec<u8>)>,
     saved_at: u64,
     delete_armed: Option<u64>,
     scroll: f32,
@@ -108,6 +111,7 @@ impl NotesPanel {
             text: TextBox::default(),
             file: None,
             dirty: false,
+            pending: None,
             saved_at: 0,
             delete_armed: None,
             scroll: 0.0,
@@ -118,14 +122,20 @@ impl NotesPanel {
     }
 
     /// Reads `file` as it is now: locked, plain (no password yet), missing,
-    /// or damaged. A damaged one is left exactly as it is.
+    /// or damaged. A damaged one is left exactly as it is. What still waits
+    /// to be written is newer than the file, so it is read instead.
     pub(super) fn open_file(&mut self, file: PathBuf) {
+        self.flush();
         self.lock.tries = tries::load(&tries_file(&file));
         self.lock.locked = None;
         self.lock.unreadable = false;
         self.lock.said = None;
         self.notes.clear();
-        self.lock.screen = match kept::read(&file) {
+        let stored = match &self.pending {
+            Some((to, bytes)) if *to == file => Ok(bytes.clone()),
+            _ => kept::read(&file),
+        };
+        self.lock.screen = match stored {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Screen::New,
             Ok(bytes) => match serde_json::from_slice::<Stored>(&bytes) {
                 Ok(Stored::Plain(notes)) => {
@@ -153,7 +163,8 @@ impl NotesPanel {
         self.file = Some(file);
     }
 
-    /// Saved, then everything of them out of memory: locked again.
+    /// Saved, then everything of them out of memory: locked again. A write
+    /// that failed stays sealed in `pending`.
     pub(super) fn close(&mut self) {
         self.text.keys.release();
         if self.lock.key.is_some() {
@@ -312,6 +323,9 @@ impl NotesPanel {
             self.lock.said = Some(k!("The notes couldn't be deleted."));
             return;
         }
+        // Or an older write would bring them back.
+        self.pending = None;
+        self.lock.unkept = false;
         self.lock.tries.passed();
         self.save_tries();
         self.lock.unreadable = false;
@@ -347,21 +361,42 @@ impl NotesPanel {
         self.save(true);
     }
 
-    /// Sealed with the key, and through `kept` so the Store's seal is on top.
+    /// Sealed with the key, then written; a write that failed is tried again
+    /// with the next save.
     fn save(&mut self, at_once: bool) {
-        if !self.dirty || (!at_once && tick_ms().saturating_sub(self.saved_at) < SAVE_MS) {
+        if !(self.dirty || self.pending.is_some()) || (!at_once && tick_ms().saturating_sub(self.saved_at) < SAVE_MS) {
             return;
         }
-        let (Some(file), Some(locked), Some(key)) = (&self.file, &mut self.lock.locked, &self.lock.key) else { return };
         self.saved_at = tick_ms();
-        let kept = vault::put_notes(locked, key, &tidied(&self.notes))
-            .ok_or_else(|| std::io::Error::other("not encrypted"))
-            .and_then(|()| Ok(serde_json::to_vec(locked)?))
-            .and_then(|bytes| kept::write(file, bytes));
-        match kept {
-            Ok(()) => self.dirty = false,
-            Err(e) => log::debug(&format!("keeping the notes failed: {e}")),
+        if self.dirty
+            && let Some(sealed) = self.sealed()
+        {
+            self.pending = Some(sealed);
+            self.dirty = false;
         }
+        self.flush();
+    }
+
+    /// The file as it is to be written, with the notes sealed anew.
+    fn sealed(&mut self) -> Option<(PathBuf, Vec<u8>)> {
+        let (Some(file), Some(locked), Some(key)) = (&self.file, &mut self.lock.locked, &self.lock.key) else { return None };
+        let bytes = vault::put_notes(locked, key, &tidied(&self.notes)).and_then(|()| serde_json::to_vec(locked).ok());
+        if bytes.is_none() {
+            log::debug("sealing the notes failed");
+        }
+        Some((file.clone(), bytes?))
+    }
+
+    /// Writes what waits, through `kept` so the Store's seal is on top. It
+    /// stays for another try when that fails.
+    fn flush(&mut self) {
+        if let Some((file, bytes)) = &self.pending {
+            match kept::write(file, bytes.clone()) {
+                Ok(()) => self.pending = None,
+                Err(e) => log::debug(&format!("keeping the notes failed: {e}")),
+            }
+        }
+        self.lock.unkept = self.pending.is_some();
     }
 
     fn new_note(&mut self) {
@@ -438,11 +473,19 @@ impl NotesPanel {
             p.icon(GLYPH_KEY, key, 12.0, theme.subtext);
             hits.push(HitRegion { rect: key, action: Action::Note(NoteAction::ChangePassword), drag: false });
         }
-        let Some(n) = self.notes.get(self.open).filter(|n| !n.is_blank()) else { return };
         let small = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
+        let said = RectF { w: foot.w - 110.0, ..foot };
+        if self.lock.unkept {
+            // Up to the key, or to the bin's question while it is asked.
+            let r = RectF { w: foot.w - if asking { 110.0 } else { 54.0 }, ..foot };
+            p.text(tr(UNKEPT), r, &TextStyle { weight: 600, color: DANGER, ..small });
+        }
+        let Some(n) = self.notes.get(self.open).filter(|n| !n.is_blank()) else { return };
         let now = now_unix_ms();
         let words = if now - n.at_ms < 60_000 { tr("Saved just now").to_string() } else { trf("Saved {} ago", &[&relative_time(now, n.at_ms)]) };
-        p.text(if self.dirty { "…" } else { &words }, RectF { w: foot.w - 110.0, ..foot }, &small);
+        if !self.lock.unkept {
+            p.text(if self.dirty { "…" } else { &words }, said, &small);
+        }
         let bin = if asking {
             let b = RectF { x: foot.x + foot.w - 96.0, w: 100.0, ..foot };
             p.round_rect(b, b.h / 2.0, faint(DANGER, 0x33));
@@ -482,11 +525,12 @@ impl Panel for NotesPanel {
         if self.lock.screen == Screen::Unread {
             self.open_file(self.file.clone().unwrap_or_else(|| data_dir().join("notes.json")));
         }
+        // On every screen: a write that failed may wait.
+        self.save(false);
         if self.lock.screen != Screen::Open {
             self.lock.draw(p, area, now_unix_ms(), hits);
             return;
         }
-        self.save(false);
         self.delete_armed = self.delete_armed.filter(|t| clear_confirmed(Some(*t), tick_ms()));
         self.draw_list(p, RectF { w: LIST_W, ..area }, hits);
         self.draw_note(p, RectF { x: area.x + LIST_W + GAP, w: area.w - LIST_W - GAP, ..area }, hits);
@@ -513,8 +557,9 @@ impl Panel for NotesPanel {
     /// has run out.
     fn tick_ms(&self) -> Option<u32> {
         match self.lock.screen {
-            Screen::Open => (self.dirty || self.delete_armed.is_some()).then_some(500),
+            Screen::Open => (self.dirty || self.pending.is_some() || self.delete_armed.is_some()).then_some(500),
             _ if self.lock.wipe_armed() => Some(500),
+            _ if self.pending.is_some() => Some(1000),
             _ => self.lock.wait_line(now_unix_ms()).map(|_| 1000),
         }
     }
@@ -595,14 +640,12 @@ impl Panel for NotesPanel {
     }
 }
 
-/// Saved once more, but only what was open: a locked or damaged file is
-/// never written.
+/// Saved once more, but only what was open or sealed before: a locked or
+/// damaged file is never written.
 impl Drop for NotesPanel {
     fn drop(&mut self) {
-        if self.lock.key.is_some() {
-            self.written();
-            self.save(true);
-        }
+        self.written();
+        self.save(true);
     }
 }
 
@@ -934,6 +977,47 @@ mod tests {
     }
 
     #[test]
+    fn what_is_written_is_there_after_closing_and_opening_again() {
+        let file = kept::test_file("notes-reopen");
+        let mut n = panel("notes-reopen");
+        write(&mut n, "Milk");
+        n.new_note();
+        write(&mut n, "Bread");
+        n.close();
+        n.open_file(file.clone());
+        type_in(&mut n, Slot::Pw, "pw");
+        n.answer_now();
+        assert_eq!(titles(&n), ["Bread", "Milk"]);
+        tidy(&file);
+    }
+
+    #[test]
+    fn a_write_that_failed_is_tried_again_and_nothing_is_lost() {
+        let file = kept::test_file("notes-retry");
+        let mut n = panel("notes-retry");
+        // Nothing can be written while a folder stands where the file goes.
+        std::fs::remove_file(&file).unwrap();
+        std::fs::create_dir(&file).unwrap();
+        write(&mut n, "Milk");
+        n.close();
+        assert!(n.lock.unkept && n.lock.key.is_none(), "locked, with the sealed notes kept back");
+        // Opening again reads what waits, not the folder.
+        n.open_file(file.clone());
+        assert!(n.lock.screen == Screen::Locked && !n.lock.unreadable && n.lock.unkept);
+        type_in(&mut n, Slot::Pw, "pw");
+        n.answer_now();
+        assert_eq!(titles(&n), ["Milk"]);
+        // Once it can be written, it is.
+        std::fs::remove_dir(&file).unwrap();
+        drop(n);
+        assert_eq!(titles(&panel("notes-retry")), ["Milk"]);
+        let mut tmp = file.as_os_str().to_owned();
+        tmp.push(".tmp");
+        let _ = std::fs::remove_file(tmp);
+        tidy(&file);
+    }
+
+    #[test]
     fn new_ones_dont_pile_up_while_blank() {
         let mut n = panel("notes-blank");
         n.new_note();
@@ -986,6 +1070,10 @@ mod tests {
         ];
         n.open_note(0);
         crate::ui::painter::shot::tab(PanelId::Notes, |p, area, hits| n.draw(p, area, hits));
+        // A write that failed waits to be tried again.
+        n.lock.unkept = true;
+        shot("tab-notes-unkept", &mut n);
+        n.lock.unkept = false;
         // Opening the door to the password and codes.
         n.lock.show(Screen::Change);
         *n.lock.field_mut(Slot::Old) = typed(Slot::Old, "my old one");

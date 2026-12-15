@@ -736,6 +736,7 @@ Start again	Recommencer
 That code doesn't work.	Ce code ne fonctionne pas.
 That didn't work. Try again.	Ça n'a pas marché. Réessayez.
 The notes couldn't be deleted.	Les notes n'ont pas pu être supprimées.
+Not saved yet. Trying again.	Pas encore enregistré. Nouvel essai en cours.
 The notes file can't be read.	Le fichier de notes est illisible.
 The notes file can't be read. It is set aside, and you start again with a new password.	Le fichier de notes est illisible. Il est mis de côté et vous recommencez avec un nouveau mot de passe.
 The passwords don't match.	Les mots de passe ne correspondent pas.
