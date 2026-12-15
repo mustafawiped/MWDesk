@@ -701,7 +701,6 @@ When several apps have music, the island shows this one	Quand plusieurs apps ont
 Which assistants the AI tab shows	Les assistants que montre l'onglet IA
 Pop up when Windows' banners are off	Afficher même si les bannières de Windows sont désactivées
 Turn off an app's banners in Windows to see it only here	Désactivez les bannières d'une app dans Windows pour la voir seulement ici
-Support MWDesk	Soutenir MWDesk
 Start on the dock	Démarrer sur le dock
 Off: the Windows key still opens Start	Désactivé : la touche Windows ouvre toujours Démarrer
 Todo	Tâches

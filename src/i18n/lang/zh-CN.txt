@@ -701,7 +701,6 @@ When several apps have music, the island shows this one	多个应用都有音乐
 Which assistants the AI tab shows	AI 标签页显示哪些助手
 Pop up when Windows' banners are off	即使 Windows 横幅已关闭也弹出
 Turn off an app's banners in Windows to see it only here	在 Windows 中关闭某个应用的横幅，即可只在这里看到它
-Support MWDesk	支持 MWDesk
 Start on the dock	在程序坞上显示“开始”
 Off: the Windows key still opens Start	关闭：仍可用 Windows 键打开“开始”
 Todo	待办

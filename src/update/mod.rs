@@ -19,14 +19,12 @@ use crate::net::{self, Net};
 use crate::window::tray::TrayCommand;
 use offer::{Found, Offer};
 
-pub const PAGE: &str = "https://github.com/Rover1218/PixelPerch";
-/// Where people can support the project with a coffee or a monthly amount.
-pub const SPONSOR: &str = "https://github.com/sponsors/Rover1218";
+pub const PAGE: &str = "https://github.com/mustafawiped/PixelPerch";
 /// Where the newest release keeps its files. Set while building to try
 /// updates without GitHub.
-const FEED: &str = match option_env!("PIXELPERCH_FEED") {
+const FEED: &str = match option_env!("MWDESK_FEED") {
     Some(f) => f,
-    None => "https://github.com/Rover1218/PixelPerch/releases/latest/download/",
+    None => "https://github.com/mustafawiped/PixelPerch/releases/latest/download/",
 };
 const SETUP: &str = "mwdesk-Setup.exe";
 const EVERY: Duration = Duration::from_secs(10 * 60);
@@ -134,8 +132,8 @@ fn fetched(offer: &Offer) -> Option<Vec<u8>> {
 /// Looks at the newest release, and fetches its setup if it is newer.
 fn look(ready: &Option<Offer>) -> Result<Status, String> {
     let net = Net::new().map_err(|e| e.to_string())?;
-    let json = net.json(&format!("{FEED}update.json")).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
-    let offer = match offer::read(json, offer::current()) {
+    let json = net.json(&format!("{FEED}update.json")).map_err(|e| e.to_string())?;
+    let offer = match offer::read_feed(json, offer::current()) {
         Found::Latest => return Ok(Status::Latest),
         Found::Refused => return Err("the release isn't signed by the project".into()),
         Found::Newer(o) => o,
@@ -237,5 +235,18 @@ mod tests {
         assert!(!note(Status::Latest));
         assert!(note(Status::Ready(o.clone())));
         assert!(!note(Status::Ready(o)));
+    }
+
+    #[test]
+    fn the_feed_is_the_owners_repository() {
+        if option_env!("MWDESK_FEED").is_none() {
+            assert!(FEED.starts_with("https://github.com/mustafawiped/PixelPerch/releases/latest/download/"));
+        }
+    }
+
+    #[test]
+    fn a_missing_release_is_no_update() {
+        // A 404 or an empty body comes out of `Net::json` as None.
+        assert_eq!(offer::read_feed(None, [0, 0, 0]), Found::Latest);
     }
 }

@@ -701,7 +701,6 @@ When several apps have music, the island shows this one	여러 앱에 음악이 
 Which assistants the AI tab shows	AI 탭에 표시할 어시스턴트
 Pop up when Windows' banners are off	Windows 배너가 꺼져 있어도 팝업
 Turn off an app's banners in Windows to see it only here	앱의 배너를 Windows에서 끄면 여기에서만 표시됩니다
-Support MWDesk	MWDesk 후원하기
 Start on the dock	독에 시작 단추
 Off: the Windows key still opens Start	끄기: Windows 키로 계속 시작을 열 수 있습니다
 Todo	할 일

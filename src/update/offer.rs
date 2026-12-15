@@ -42,7 +42,7 @@ pub struct Offer {
 }
 
 fn signed_text(r: &Raw) -> String {
-    format!("PixelPerch update\n{}\n{}\n{}", r.version, r.size, r.sha256)
+    format!("MWDesk update\n{}\n{}\n{}", r.version, r.size, r.sha256)
 }
 
 fn unhex(s: &str) -> Option<Vec<u8>> {
@@ -99,6 +99,12 @@ pub fn read(json: serde_json::Value, now: Version) -> Found {
     }
 }
 
+/// The answer of the feed: no release yet (a 404, or nothing to read) is
+/// simply no update, not trouble.
+pub fn read_feed(json: Option<serde_json::Value>, now: Version) -> Found {
+    json.map_or(Found::Latest, |j| read(j, now))
+}
+
 impl Offer {
     /// `file` is the very setup file the offer is about.
     pub fn matches(&self, file: &[u8]) -> bool {
@@ -108,7 +114,7 @@ impl Offer {
 
 /// Made by sign-update.ps1 for a file with the words "not a program".
 #[cfg(test)]
-pub const SIGNED: &str = r#"{"version":"0.0.1","size":13,"sha256":"677c93aa613cf4ca6ad3b1083a7bbec27e691668a5eecb02e08a93ff55049589","signature":"442aa2c1b7df6d5315118b4d0398e1f618d26c39e3568541255d2645a19b5d632083260768b504a0c567cb53195d81cf2172eba748dd7de9ba6294ee71c54385"}"#;
+pub const SIGNED: &str = r#"{"version":"0.0.1","size":13,"sha256":"677c93aa613cf4ca6ad3b1083a7bbec27e691668a5eecb02e08a93ff55049589","signature":"175bbe45c57665c84f1c05f9b75adc502d78bf709e0b25245aabb597590693bc18b3ec5889d5be4be84c805b71e6ff01285c20925ff922512f798f9cbb85a6fb"}"#;
 
 #[cfg(test)]
 mod tests {

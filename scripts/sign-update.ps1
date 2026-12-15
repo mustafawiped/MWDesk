@@ -18,6 +18,6 @@ if ($public -ne [IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot) 're
 $ecdsa = New-Object Security.Cryptography.ECDsaCng($key)
 $ecdsa.HashAlgorithm = [Security.Cryptography.CngAlgorithm]::Sha256
 # The same words as `signed_text` in src/update/offer.rs.
-$text = [Text.Encoding]::UTF8.GetBytes("PixelPerch update`n$Version`n$size`n$hash")
+$text = [Text.Encoding]::UTF8.GetBytes("MWDesk update`n$Version`n$size`n$hash")
 $signature = ($ecdsa.SignData($text) | ForEach-Object { $_.ToString('x2') }) -join ''
 [IO.File]::WriteAllText($Out, "{`"version`":`"$Version`",`"size`":$size,`"sha256`":`"$hash`",`"signature`":`"$signature`"}`n")

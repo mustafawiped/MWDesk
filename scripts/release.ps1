@@ -28,7 +28,7 @@ function Step([string]$what, [scriptblock]$do) {
     if ($LASTEXITCODE -ne 0) { throw "$what failed" }
 }
 # A test feed must never end up in a release.
-Remove-Item Env:PIXELPERCH_FEED -ErrorAction SilentlyContinue
+Remove-Item Env:MWDESK_FEED -ErrorAction SilentlyContinue
 Push-Location $root
 try {
     if ($Publish) {
